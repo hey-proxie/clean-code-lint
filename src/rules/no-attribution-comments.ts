@@ -43,11 +43,8 @@ export default defineRule({
   name: "no-attribution-comments",
   type: "suggestion",
   description: "Delete bylines and `@author` tags; version control records who changed what.",
-  book: {
-    entry: "CMT-08",
-    chapter: "5 Comments § Attributions and Bylines",
-    passage: "Source code control systems are very good at remembering who added what, when. There is no need to pollute the code with little bylines.",
-  },
+  why: "Version control already records who wrote each line, and it stays right when the code changes hands; a byline does not.",
+  source: { entry: "CMT-08", title: "Clean Code, 2nd Edition", section: "chapter 5 Comments § Attributions and Bylines" },
   fixable: "code",
   messages: {
     byline: {

@@ -5,12 +5,11 @@ Methods share state through instance fields, not through static fields they assi
 - **Config:** `recommended`
 - **Fix:** none
 - **Catalog entry:** ONE-05
+- **Source:** *Clean Code, 2nd Edition*, chapter 10 One Thing § Extraction and Classes
 
-## What the book says
+## Why it matters
 
-> "The bottom line is that sometimes when we extract functions, it is convenient and clean to allow those functions to communicate through variables in the scope (the class) that contains them."
-
-*Clean Code, 2nd Edition*, chapter 10 One Thing § Extraction and Classes (bookCTX chunk 19). The book's caveat is the reason for this rule: "Those static variables could get corrupted in a multithreaded environment. This is easy enough to correct by changing all the functions and variables from `static` to instance methods and variables."
+A static field is shared by every caller, so two uses at once, or two tests in a row, overwrite each other's values.
 
 ## What it reports
 

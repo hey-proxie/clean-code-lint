@@ -5,14 +5,13 @@ A doc comment names every parameter: in its description as a code span, or with 
 - **Config:** `jsdoc`
 - **Fix:** no
 - **Catalog entry:** DOC-05 in [`docs/catalog-jsdoc.md`](../../catalog-jsdoc.md)
+- **Source:** *Clean Code, 2nd Edition*, chapter 5 Comments, § Javadocs (and Their Ilk) in Public APIs
 
-## What the book says
+## Why it matters
 
-> "If you are writing a public API, then you should certainly write good document comments for it. But keep in mind the rest of the advice in this chapter. Document comments can be just as misleading, nonlocal, and dishonest as any other kind of comment."
+A caller reads the doc comment instead of the code, so a parameter it leaves out is one they have to guess.
 
-*Clean Code, 2nd Edition*, chapter 5 Comments, § Javadocs (and Their Ilk) in Public APIs (bookCTX `clean-code-a-handbook-of-agile-software-craftsmanship-second-edition` chunk 9).
-
-A doc comment that says what a function does but skips one of its parameters is incomplete: the reader of the editor's hover, or of the generated documentation, cannot tell what to pass, and nothing shows that the comment left it out. The same chapter, in § Redundancy and Imprecision, is just as hard on the opposite mistake, a tag that repeats what is already said: "The redundancy is painful. The variable name says more than the comment." (chunk 10). So the rule asks for each parameter to be named once, where it reads best: in the description, when the sentence already says what it is for, or in an `@param` tag that describes it.
+A doc comment that says what a function does but skips one of its parameters is incomplete: the reader of the editor's hover, or of the generated documentation, cannot tell what to pass, and nothing shows that the comment left it out. A tag that only repeats what is already said is the opposite mistake. So the rule asks for each parameter to be named once, where it reads best: in the description, when the sentence already says what it is for, or in an `@param` tag that describes it.
 
 ## What it reports
 
@@ -78,4 +77,4 @@ function reads({ computed, optional }: Keys) {}
 
 ## Why there is no autofix
 
-A fix would have to write what the parameter is for, and only the author knows that. An `@param first` with no description, or a sentence that only repeats the name, would silence the rule while adding the noise the book warns of.
+A fix would have to write what the parameter is for, and only the author knows that. An `@param first` with no description, or a sentence that only repeats the name, would silence the rule while adding the noise that makes readers skip comments.

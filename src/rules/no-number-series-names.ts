@@ -53,11 +53,8 @@ export default defineRule({
   name: "no-number-series-names",
   type: "suggestion",
   description: "Make meaningful distinctions: no bindings in one scope that differ only by a trailing number (`list1`, `list2`).",
-  book: {
-    entry: "NAM-04",
-    chapter: "4 Meaningful Names § Make Meaningful Distinctions",
-    passage: "Number-series naming ( `a1` , `a2` , ... `aN` ) is the opposite of intentional naming. Such names are not dis-informative, they are uninformative; they provide no clue to the author's intention.",
-  },
+  why: "`list1` and `list2` do not say how the two differ, so a reader has to trace both, and mixing them up looks right.",
+  source: { entry: "NAM-04", title: "Clean Code, 2nd Edition", section: "chapter 4 Meaningful Names § Make Meaningful Distinctions" },
   messages: {
     series: {
       problem: "`{{name}}` differs from {{others}} in the same scope only by its number.",

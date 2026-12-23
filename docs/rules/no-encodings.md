@@ -5,16 +5,11 @@ Leave type and scope encodings out of names: no `m_` member prefix, no Hungarian
 - **Config:** `recommended`
 - **Fix:** yes (partial)
 - **Catalog entry:** NAM-09, NAM-10
+- **Source:** *Clean Code, 2nd Edition*, chapter 4 Meaningful Names § Member Prefixes; *Clean Code, 2nd Edition*, chapter 4 Meaningful Names § Interfaces and Implementations
 
-## What the book says
+## Why it matters
 
-> "Prefixing member variables with something like `m_` is another form of type encoding that is no longer necessary. Your classes and functions should be small enough that you don't need such a crutch."
-
-*Clean Code, 2nd Edition*, chapter 4 Meaningful Names § Member Prefixes (bookCTX chunk 8).
-
-> "We do not recommend prefixing interfaces with `I` , because that's just another kind of type encoding."
-
-*Clean Code, 2nd Edition*, chapter 4 Meaningful Names § Interfaces and Implementations (bookCTX chunk 8).
+The editor and the compiler already know the type and the scope; a prefix makes the name harder to read, and goes stale when they change.
 
 ## What it reports
 
@@ -29,7 +24,7 @@ It does not report:
 - a leading `_` (`_unused`): in TypeScript that marks an intentionally unused binding, a different convention;
 - `str` followed by a lower-case letter, which is a word (`strokeWidth`, `string`);
 - acronyms after an `I`, whose second capital is followed by another capital (`IPAddress`, `IOStream`), and names that start with the word `IFrame` (`IFrameProps`);
-- a type alias (`type IShape = …`), which the book's passage does not name;
+- a type alias (`type IShape = …`), which this rule does not check;
 - object literal keys (`{ m_count: 1 }`), which are data shapes, often someone else's, rather than declarations.
 
 An imported name is reported in the file that imports it without a fix; `import type { IShape }` is not reported, because only the declaring file knows it is an interface.

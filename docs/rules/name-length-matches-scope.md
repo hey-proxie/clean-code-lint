@@ -5,12 +5,11 @@ Use one-letter names only for local variables in very short scopes.
 - **Config:** `recommended`
 - **Fix:** none
 - **Catalog entry:** NAM-02
+- **Source:** *Clean Code, 2nd Edition*, chapter 4 Meaningful Names § Use Searchable Names, § Variable Names
 
-## What the book says
+## Why it matters
 
-> "Our preference is that very short, or single-letter, names ought *only* to be used as local variables inside very short scopes. If a variable or constant might be seen or used in multiple places in a body of code, it is best to give it a search-friendly name."
-
-*Clean Code, 2nd Edition*, chapter 4 Meaningful Names § Use Searchable Names, § Variable Names (bookCTX chunk 8).
+A one-letter name only works while its declaration is in sight; used further away, it cannot be searched for or understood.
 
 ## What it reports
 
@@ -22,7 +21,7 @@ A one-letter binding (a variable, parameter, catch parameter or function name, `
 
 It does not report:
 
-- `catch (e)`, which the book allows: "The name `e` is often used to denote the specific error that was raised in a `try` / `catch` block";
+- `catch (e)`, the usual name for the error in a `catch` block;
 - `_` and `$`, which are not letters;
 - type parameters (`<T>`), imports (`import * as z`) and class names, which are not variables, parameters or functions.
 
@@ -58,7 +57,7 @@ export const doubled = [1, 2].map((x) => x * 2);
 { "maxLines": 3 }
 ```
 
-- `maxLines` (default `3`): the longest scope, in lines, in which a one-letter local is allowed. The book's example is `n` in a scope "two lines long", and it gives no maximum; 3 covers a one-line callback or a three-line loop, and nothing longer.
+- `maxLines` (default `3`): the longest scope, in lines, in which a one-letter local is allowed. 3 covers a one-line callback or a three-line loop, and nothing longer.
 
 ## Why there is no autofix
 

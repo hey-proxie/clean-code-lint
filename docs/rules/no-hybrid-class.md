@@ -5,16 +5,15 @@ A class is either an object (hidden data, public behaviour) or a data structure 
 - **Config:** `recommended`
 - **Fix:** none
 - **Catalog entry:** OBJ-04
+- **Source:** *Clean Code, 2nd Edition*, chapter 12 Objects and Data Structures § Hybrids
 
-## What the book says
+## Why it matters
 
-> "Such hybrids make it hard to add new functions but also make it hard to add new data structures. They are the worst of both worlds. Avoid creating them."
-
-*Clean Code, 2nd Edition*, chapter 12 Objects and Data Structures § Hybrids (bookCTX chunk 20).
+With public data and behaviour in one class, callers go round its methods, and neither a new method nor a new field is easy to add.
 
 ## What it reports
 
-A class that has both a public mutable field and a method with behaviour. The book's convention is: "data structures had public variables and no functions, whereas objects had private variables and public functions".
+A class that has both a public mutable field and a method with behaviour. A data structure has public fields and no behaviour; an object has private fields and public methods.
 
 - A public mutable field is an instance field declaration, a TypeScript `public` parameter property, or a `this.x =` (or `(this as T).x =`) assignment in the constructor to a field the class does not declare, without `private`, `#`, `protected` or `readonly`. A `declare` field is not one: it only gives a type, and creates nothing at run time.
 - A method has behaviour unless it is the constructor, a `get` or `set` accessor, or a method whose every `return` returns `this`, including through a type assertion, `satisfies` or `!` (`return this as this`). A method with no `return` has behaviour. A field initialised with a function counts as a method.

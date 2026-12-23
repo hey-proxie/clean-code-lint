@@ -10,8 +10,6 @@ Say it in the code, not in a comment: only `/** */` doc comments on declarations
 
 Generated code narrates itself: a comment above each step says what the next line does (`// Loop through the users`). The comment repeats the code, goes stale when the code changes, and hides that the step wants a name of its own.
 
-*Clean Code, 2nd Edition* supports this, in chapter 5 Comments § Comments Do Not Make Up for Bad Code (bookCTX chunk 9): "Clear and expressive code with few comments is far superior to cluttered and complex code with lots of comments."
-
 **Language basis:** universal. Every language lets a name or a function say what a comment says.
 
 ## What it reports

@@ -5,18 +5,17 @@ Avoid `protected` fields: they let code in other files, in subclasses, depend on
 - **Config:** `recommended`
 - **Fix:** none
 - **Catalog entry:** FMT-02
+- **Source:** *Clean Code, 2nd Edition*, chapter 6 Formatting § Vertical Distance
 
-## What the book says
+## Why it matters
 
-> "But then closely related concepts should not be separated into different files unless you have a very good reason. Indeed, this is one of the reasons that `protected` variables should be avoided."
-
-*Clean Code, 2nd Edition*, chapter 6 Formatting § Vertical Distance (bookCTX chunk 11).
+Any subclass, in any file, can read or change the field, so the class can no longer keep its own data correct.
 
 ## What it reports
 
 A TypeScript field declared `protected`: a property (static, `readonly` or `abstract` too), an auto-accessor (`protected accessor x`), which holds a variable behind its getter and setter, and a constructor parameter property (`constructor(protected name: string)`).
 
-It does not report protected methods, getters, setters or constructors, because the book's reason is about variables, nor `private`, `#private` or public fields.
+It does not report protected methods, getters, setters or constructors, because the reason is about data that others can change, nor `private`, `#private` or public fields.
 
 ## Examples
 

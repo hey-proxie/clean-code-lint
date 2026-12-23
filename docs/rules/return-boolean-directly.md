@@ -5,12 +5,11 @@ Return a boolean expression directly instead of branching to `return true` and `
 - **Config:** `recommended`
 - **Fix:** yes
 - **Catalog entry:** CD-01
+- **Source:** *Clean Code, 2nd Edition*, chapter 21 Continuous Design § Return Boolean Expressions
 
-## What the book says
+## Why it matters
 
-> "We rarely say that things are flat-out wrong in programming, but this is one of those cases. Simply (and we don't use that word lightly) return the boolean expression:"
-
-*Clean Code, 2nd Edition*, chapter 21 Continuous Design § Return Boolean Expressions (bookCTX chunk 30).
+The condition already is the answer; branching on it adds lines to read and a chance to get the two results the wrong way round.
 
 ## What it reports
 

@@ -65,12 +65,8 @@ export default defineReactRule({
   name: "react-no-state-mutation",
   type: "problem",
   description: "Don't mutate a value from `useState` or `useReducer`; pass a new value to its setter.",
-  source: {
-    entry: "RCT-06",
-    book: "Learn React with TypeScript",
-    section: "§ Understanding useReducer",
-    passage: "Mutating the state would result in the component not re-rendering.",
-  },
+  why: "React compares the old and new value to decide what to draw, so a value changed in place looks unchanged and the screen stays stale.",
+  source: { entry: "RCT-06", title: "Learn React with TypeScript", section: "§ Understanding useReducer" },
   messages: {
     mutated: {
       problem: "This {{mutation}} `{{name}}`, a state value, in place, so React does not see the change and does not re-render.",

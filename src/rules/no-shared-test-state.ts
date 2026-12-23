@@ -10,11 +10,8 @@ export default defineRule({
   name: "no-shared-test-state",
   type: "problem",
   description: "A test does not assign variables declared outside it, so no test sets up the conditions for the next.",
-  book: {
-    entry: "TST-04",
-    chapter: "15 Clean Tests § Isolated",
-    passage: "Tests should not depend on each other. One test should not set up the conditions for the next test. You should be able to run each test independently and run the tests in any order you like.",
-  },
+  why: "A test that relies on what another left behind fails when it runs alone or in another order, and the cause is hard to find.",
+  source: { entry: "TST-04", title: "Clean Code, 2nd Edition", section: "chapter 15 Clean Tests § Isolated" },
   messages: {
     sharedState: {
       problem: "This test assigns `{{name}}`, which is declared outside the test and not reset in a `beforeEach` or `afterEach` hook, so the next test starts with whatever this one left in it.",

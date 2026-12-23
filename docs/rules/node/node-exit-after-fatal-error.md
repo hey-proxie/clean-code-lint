@@ -5,14 +5,13 @@ A handler for an uncaught exception or an unhandled rejection ends the process; 
 - **Config:** `node`
 - **Fix:** no
 - **Catalog entry:** NODE-04 in [`docs/catalog-node.md`](../../catalog-node.md)
+- **Source:** *Distributed Systems with Node.js*, Thomas Hunter II, § Exceptions, Rejections, and Emitted Errors
 
-## What the book says
+## Why it matters
 
-> "Much like with the `uncaughtException` event, it's important to not allow the process to continue running since it is likely in an invalid state."
+After an error nobody caught, the process may hold half-finished work and wrong state, and carrying on can damage real data.
 
-*Distributed Systems with Node.js*, Thomas Hunter II, § Exceptions, Rejections, and Emitted Errors (bookCTX `distributed-systems-with-node-js` chunk 21).
-
-*JavaScript: The Definitive Guide* registers a handler "If you don't want these exceptions to cause your program to completely crash", and its example only logs (§ 16.1.3 Program Life Cycle, chunk 53). This rule follows *Distributed Systems with Node.js*, because the guide itself expects that "In some future version of Node, unhandled Promise rejections are expected to become fatal errors", and because a log-only handler is the process-wide form of the log-and-swallow `catch` that `ai-no-ceremonial-catch` reports.
+Some guides show a handler that only logs. That is the process-wide form of the log-and-swallow `catch` that `ai-no-ceremonial-catch` reports.
 
 ## What it reports
 

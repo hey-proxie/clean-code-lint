@@ -93,11 +93,8 @@ export default defineRule({
   name: "no-commented-out-code",
   type: "suggestion",
   description: "Delete commented-out code; version control keeps it.",
-  book: {
-    entry: "CMT-11",
-    chapter: "5 Comments § Commented-Out Code",
-    passage: "Few practices are as odious as commenting-out code. Commented-out code is an abomination before nature and nature's God. Don't check this stuff in!",
-  },
+  why: "Nobody dares to delete it, because nobody knows whether it still matters, so it piles up; version control has every old line.",
+  source: { entry: "CMT-11", title: "Clean Code, 2nd Edition", section: "chapter 5 Comments § Commented-Out Code" },
   fixable: "code",
   messages: {
     commentedOutCode: {

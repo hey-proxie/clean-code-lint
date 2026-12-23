@@ -5,12 +5,11 @@ Don't mutate a value from `useState` or `useReducer`; pass a new value to its se
 - **Config:** `react`
 - **Fix:** no
 - **Catalog entry:** RCT-06 in [`docs/catalog-react.md`](../../catalog-react.md)
+- **Source:** *Learn React with TypeScript*, 3rd edition, Carl Rippon, § Understanding useReducer
 
-## What the book says
+## Why it matters
 
-> "A new state object is created during the state change - the current state is never mutated. Mutating the state would result in the component not re-rendering."
-
-*Learn React with TypeScript*, 3rd edition, Carl Rippon, § Understanding useReducer (bookCTX `learn-react-with-typescript-third-edition` chunk 6).
+React compares the old and new value to decide what to draw, so a value changed in place looks unchanged and the screen stays stale.
 
 ## What it reports
 
@@ -24,7 +23,7 @@ It does not report:
 
 - a copy: `[...x].sort()`, `x.toSorted()`, `{ ...x, total: 1 }`;
 - a different binding with the same name in an inner scope, such as a parameter named `x`;
-- a `useRef` value, which the book describes as "a mutable value" that "doesn't cause a re-render when changed" (chunk 7, § Summary);
+- a `useRef` value, which is there to be changed, and never causes a re-render;
 - a value from any other hook, or from a `let` declaration.
 
 A reducer's own `state` parameter is checked by `no-param-reassign` in `recommended` (RCT-05), not by this rule.

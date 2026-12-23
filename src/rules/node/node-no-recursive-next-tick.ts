@@ -20,12 +20,8 @@ export default defineNodeRule({
   name: "node-no-recursive-next-tick",
   type: "problem",
   description: "Don't break work up by having a function schedule itself again with `process.nextTick()`.",
-  source: {
-    entry: "NODE-03",
-    book: "Distributed Systems with Node.js",
-    section: "§ Event Loop Tips",
-    passage: "You should never break up such work using `process.nextTick()` . Doing so will lead to a microtask queue that never empties",
-  },
+  why: "Node empties this queue before it does anything else, so a function that keeps refilling it stops all timers, files and requests.",
+  source: { entry: "NODE-03", title: "Distributed Systems with Node.js", section: "§ Event Loop Tips" },
   messages: {
     recursive: {
       problem: "`{{name}}` schedules itself again with `process.nextTick()`, so the queue it runs from never empties and the event loop never moves on.",

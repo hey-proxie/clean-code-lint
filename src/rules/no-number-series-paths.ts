@@ -47,11 +47,8 @@ export default defineRule<Options>({
   name: "no-number-series-paths",
   type: "suggestion",
   description: "Name files and directories after what they hold: no numbered pieces (`gh-ledger-m2.ts`, `part3/`).",
-  book: {
-    entry: "NAM-23",
-    chapter: "4 Meaningful Names § Make Meaningful Distinctions",
-    passage: "Such names are not dis-informative, they are uninformative; they provide no clue to the author's intention.",
-  },
+  why: "A number says which piece a file is, not what is in it, so a reader has to open every piece to find the code they need.",
+  source: { entry: "NAM-23", title: "Clean Code, 2nd Edition", section: "chapter 4 Meaningful Names § Make Meaningful Distinctions" },
   messages: {
     file: {
       problem: "The file `{{name}}` is a numbered piece: `{{marker}}` says which piece it is, not what it holds.",

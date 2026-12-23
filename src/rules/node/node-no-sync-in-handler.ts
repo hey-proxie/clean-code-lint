@@ -42,12 +42,8 @@ export default defineNodeRule({
   name: "node-no-sync-in-handler",
   type: "problem",
   description: "Don't call a blocking `…Sync()` function inside an event handler or a server's request handler.",
-  source: {
-    entry: "NODE-01",
-    book: "JavaScript: The Definitive Guide",
-    section: "§ 16.4 Events and EventEmitter",
-    passage: "it is important that you keep your event handler functions nonblocking and fast.",
-  },
+  why: "Node runs handlers one at a time, so while one waits for a disk or a process, every other request waits too.",
+  source: { entry: "NODE-01", title: "JavaScript: The Definitive Guide", section: "§ 16.4 Events and EventEmitter" },
   messages: {
     blocking: {
       problem: "`{{call}}` blocks inside an event handler: no other event is handled until it returns.",

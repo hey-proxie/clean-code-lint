@@ -142,11 +142,8 @@ export default defineRule({
   name: "no-container-in-name",
   type: "suggestion",
   description: "Do not end a name in `List`, `Array`, `Map` or `Set` unless the value is that kind of container.",
-  book: {
-    entry: "NAM-03",
-    chapter: "4 Meaningful Names § Avoid Disinformation",
-    passage: "Programmers must avoid leaving false clues that obscure the meaning of code. For example, do not refer to a grouping of accounts as an `accountList` unless it's actually a `List` .",
-  },
+  why: "A name that promises a list, and holds something else, makes the next person call methods that are not there.",
+  source: { entry: "NAM-03", title: "Clean Code, 2nd Edition", section: "chapter 4 Meaningful Names § Avoid Disinformation" },
   requiresTypeChecking: true,
   messages: {
     falseContainer: {

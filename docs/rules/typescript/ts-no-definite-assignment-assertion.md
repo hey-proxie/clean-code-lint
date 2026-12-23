@@ -5,12 +5,11 @@ Assign a variable or a class field where it is declared, instead of asserting wi
 - **Config:** `typescript`
 - **Fix:** no
 - **Catalog entry:** TS-04 in [`docs/catalog-typescript.md`](../../catalog-typescript.md)
+- **Source:** *Programming TypeScript*, Boris Cherny, § Definite Assignment Assertions
 
-## What the book says
+## Why it matters
 
-> "As with type assertions and non `null` assertions, if you find yourself using definite assignment assertions often, you might be doing something wrong."
-
-*Programming TypeScript*, Boris Cherny, § Definite Assignment Assertions (bookCTX `programming-typescript` chunk 11).
+The `!` turns off the check that would catch a missing assignment, so the mistake shows up as `undefined` at run time.
 
 ## What it reports
 
@@ -52,4 +51,4 @@ const userId: string = fetchUser();
 
 ## Why there is no autofix
 
-Removing the `!` makes the code fail to compile until the value is assigned where it is declared, and where that assignment goes is a design decision. The book's own exercise asks the reader to rewrite the example to avoid the assertion, which is not a mechanical change.
+Removing the `!` makes the code fail to compile until the value is assigned where it is declared, and where that assignment goes is a design decision.

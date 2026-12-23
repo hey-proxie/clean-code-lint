@@ -5,12 +5,11 @@ Declare a function below the first function that calls it, so the code reads top
 - **Config:** `recommended`
 - **Fix:** yes, for function declarations (partial)
 - **Catalog entry:** FMT-04
+- **Source:** *Clean Code, 2nd Edition*, chapter 10 One Thing § 4. Bouncing Around
 
-## What the book says
+## Why it matters
 
-> "I like to organize my extracted functions in the order that they are called. So, when one function calls another, all you have to do is scroll down to see the called function-right there. If function A calls B and C, then their order in the source file should be A, B, C."
-
-*Clean Code, 2nd Edition*, chapter 10 One Thing § 4. Bouncing Around (bookCTX chunk 17). The same rule is in chapter 6 Formatting § Dependent Functions (chunk 11) and chapter 7 Clean Functions § Reading Code from Top to Bottom: The Stepdown Rule (chunk 12).
+A reader meets the main idea first and finds each detail just below where it is used, instead of jumping up and down the file.
 
 ## What it reports
 

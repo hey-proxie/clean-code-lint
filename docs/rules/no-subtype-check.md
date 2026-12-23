@@ -5,13 +5,12 @@ Do not test whether a value is a particular subtype of its declared type.
 - **Config:** `recommended-type-checked`
 - **Fix:** none
 - **Catalog entry:** SOL-03
+- **Source:** *Clean Code, 2nd Edition*, chapter 19 The SOLID Principles § LSP
 - **Type information:** required. The rule reads types through typescript-eslint's `projectService`. Without type information it reports nothing.
 
-## What the book says
+## Why it matters
 
-> "The only way to defend against this kind of LSP violation is to add mechanisms to the `User` (such as an `if` statement) that detect whether the `Rectangle` is, in fact, a `Square` . Since the behavior of the `User` depends on the types it uses, those types are not substitutable."
-
-*Clean Code, 2nd Edition*, chapter 19 The SOLID Principles § LSP (bookCTX chunk 26).
+Code that asks which subtype it was given has to be found and changed again for every new subtype.
 
 ## What it reports
 

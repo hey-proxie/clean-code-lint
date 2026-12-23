@@ -19,7 +19,7 @@ function reportAroundTry(context: Rule.RuleContext, body: TSESTree.BlockStatemen
 }
 
 /**
- * Whether `statement` may come before the `try`: the book's "some variable declarations", and TypeScript type declarations,
+ * Whether `statement` may come before the `try`: variable declarations, and TypeScript type declarations,
  * which do nothing at run time.
  */
 function isDeclarationOnly(statement: Statement): boolean {
@@ -48,11 +48,8 @@ export default defineRule({
   name: "error-handling-is-one-thing",
   type: "suggestion",
   description: "A function that handles errors does nothing else: its `try` comes first and nothing follows the `catch` or `finally`.",
-  book: {
-    entry: "FH-07",
-    chapter: "8 Function Heuristics § Error Handling Is One Thing",
-    passage: "if the keyword `try` exists in a function, it should be the very first word in the function (after, perhaps, some variable declarations) and that there should be nothing after the `catch` / `finally` blocks.",
-  },
+  why: "When a function does its work and also recovers from failure, a reader cannot follow either path alone, and neither can be tested alone.",
+  source: { entry: "FH-07", title: "Clean Code, 2nd Edition", section: "chapter 8 Function Heuristics § Error Handling Is One Thing" },
   messages: {
     beforeTry: {
       problem: "This statement runs before the function's `try`; only variable declarations may come first.",

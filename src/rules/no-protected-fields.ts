@@ -23,11 +23,8 @@ export default defineRule({
   name: "no-protected-fields",
   type: "suggestion",
   description: "Avoid `protected` fields: they let code in other files, in subclasses, depend on a class's variables.",
-  book: {
-    entry: "FMT-02",
-    chapter: "6 Formatting § Vertical Distance",
-    passage: "But then closely related concepts should not be separated into different files unless you have a very good reason. Indeed, this is one of the reasons that `protected` variables should be avoided.",
-  },
+  why: "Any subclass, in any file, can read or change the field, so the class can no longer keep its own data correct.",
+  source: { entry: "FMT-02", title: "Clean Code, 2nd Edition", section: "chapter 6 Formatting § Vertical Distance" },
   messages: {
     protectedField: {
       problem: "Field `{{name}}` is `protected`, so subclasses, usually in other files, read and write this class's variable.",

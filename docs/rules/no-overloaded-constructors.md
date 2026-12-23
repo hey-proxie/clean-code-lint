@@ -5,12 +5,11 @@ Use named static factory methods instead of overloaded constructors.
 - **Config:** `recommended`
 - **Fix:** none
 - **Catalog entry:** NAM-13
+- **Source:** *Clean Code, 2nd Edition*, chapter 4 Meaningful Names § Method Names
 
-## What the book says
+## Why it matters
 
-> "When such constructors are overloaded, it is better to use static factory methods with names that describe the arguments."
-
-*Clean Code, 2nd Edition*, chapter 4 Meaningful Names § Method Names (bookCTX chunk 8).
+Every overload is called with the same `new`, so only the arguments hint at which one runs; a named factory says it.
 
 ## What it reports
 

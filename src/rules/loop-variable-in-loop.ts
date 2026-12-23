@@ -117,16 +117,13 @@ export default defineRule({
   name: "loop-variable-in-loop",
   type: "suggestion",
   description: "Declare a loop's control variable in the loop statement instead of before it.",
-  book: {
-    entry: "FMT-05",
-    chapter: "6 Formatting § Variable Declarations",
-    passage: "Variables should be declared as close to their usage as possible.",
-  },
+  why: "A control variable declared before the loop is still in reach after it, so later code can read or change it by mistake.",
+  source: { entry: "FMT-05", title: "Clean Code, 2nd Edition", section: "chapter 6 Formatting § Variable Declarations" },
   fixable: "code",
   messages: {
     declaredBeforeLoop: {
       problem: "`{{name}}` is the loop's control variable, but it is declared before the loop and not read after it.",
-      refactor: "declare it in the loop statement, `for (let {{name}} = …; …)`, which the book says control variables usually are.",
+      refactor: "declare it in the loop statement, `for (let {{name}} = …; …)`, so that it ends with the loop.",
     },
   },
   create(context) {

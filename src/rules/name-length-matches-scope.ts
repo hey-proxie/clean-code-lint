@@ -13,7 +13,7 @@ function isCheckedOneLetterBinding(variable: VariableT): boolean {
   return ONE_LETTER.test(variable.name) && BINDING_DEFS.has(variable.defs[0].type) && !isAllowed(variable);
 }
 
-/** Whether `variable` is the `e` the book allows for the error in a `catch`. */
+/** Whether `variable` is the `e` that by convention names the error in a `catch`. */
 function isAllowed(variable: VariableT): boolean {
   const def = variable.defs[0];
   return def.type === "CatchClause" && variable.name === "e";
@@ -37,11 +37,8 @@ export default defineRule<Options>({
   name: "name-length-matches-scope",
   type: "suggestion",
   description: "Use one-letter names only for local variables in very short scopes.",
-  book: {
-    entry: "NAM-02",
-    chapter: "4 Meaningful Names § Use Searchable Names",
-    passage: "Our preference is that very short, or single-letter, names ought *only* to be used as local variables inside very short scopes. If a variable or constant might be seen or used in multiple places in a body of code, it is best to give it a search-friendly name.",
-  },
+  why: "A one-letter name only works while its declaration is in sight; used further away, it cannot be searched for or understood.",
+  source: { entry: "NAM-02", title: "Clean Code, 2nd Edition", section: "chapter 4 Meaningful Names § Use Searchable Names" },
   schema: [
     {
       type: "object",

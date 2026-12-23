@@ -466,11 +466,8 @@ export default defineRule({
   name: "stepdown-order",
   type: "suggestion",
   description: "Declare a function below the first function that calls it, so the code reads top to bottom (the Stepdown Rule).",
-  book: {
-    entry: "FMT-04",
-    chapter: "10 One Thing § 4. Bouncing Around",
-    passage: "If function A calls B and C, then their order in the source file should be A, B, C.",
-  },
+  why: "A reader meets the main idea first and finds each detail just below where it is used, instead of jumping up and down the file.",
+  source: { entry: "FMT-04", title: "Clean Code, 2nd Edition", section: "chapter 10 One Thing § 4. Bouncing Around" },
   fixable: "code",
   messages: {
     functionAboveCaller: {

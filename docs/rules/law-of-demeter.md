@@ -5,29 +5,28 @@ Do not call methods on objects returned by other method calls: talk to friends, 
 - **Config:** `recommended-type-checked`
 - **Fix:** none
 - **Catalog entry:** OBJ-01
+- **Source:** *Clean Code, 2nd Edition*, chapter 12 Objects and Data Structures § The Law of Demeter
 - **Type information:** required. The rule reads types through typescript-eslint's `projectService`. Without type information it reports nothing.
 
-## What the book says
+## Why it matters
 
-> "The method should not invoke methods on objects that are returned by any of the allowed functions. In other words, be shy, talk to friends, and don't talk to strangers."
+A call that reaches through one object into another depends on how both are built, so a change deep inside breaks code far away.
 
-*Clean Code, 2nd Edition*, chapter 12 Objects and Data Structures § The Law of Demeter (bookCTX chunk 20).
-
-The book's allowed targets for a method *f* of a class *C* are: "*C*", "An object created by *f*", "An object passed as an argument to *f*", "An object held in an instance variable of *C*".
+A method may call its own class, an object it created, an object it was passed, and an object its class holds in a field.
 
 ## What it reports
 
-A method call on the result of another method call, `a.b().c()`, when what `b()` returns is an *object* in the book's sense: an instance of a class declared in the project that has methods and non-public state (a `private`, `protected` or `#private` field, or such a parameter property). The object returned by `b()` was not created by the calling code, passed to it, or held in its fields, so by the book's list it is a stranger.
+A method call on the result of another method call, `a.b().c()`, when what `b()` returns is an *object*, which hides its data: an instance of a class declared in the project that has methods and non-public state (a `private`, `protected` or `#private` field, or such a parameter property). The object returned by `b()` was not created by the calling code, passed to it, or held in its fields, so it is a stranger.
 
 `registry.getOrCreate(key).add(item)` is reported when `getOrCreate` returns such an object. The `getOrCreate` method itself is never reported.
 
 It does not report:
 
-- **data structures**: interfaces, type aliases, and classes with only public fields. The book: "if `ctxt` , `Options` , and `ScratchDir` are just data structures with no behavior, then they naturally expose their internal structure, and so Demeter does not apply."
+- **data structures**: interfaces, type aliases, and classes with only public fields. They have no behaviour and expose their structure on purpose, so there is nothing to protect.
 - **property access** of any kind (`opts.limits.max`, destructuring), which is how parameter objects are read.
 - **fluent APIs**, where `b()` returns the type of `a` (`query.where(x).limit(1).run()`), and static factory methods, where `a` is a class and `b()` returns an instance of it (`Complex.fromRealNumber(1).plus(z)`).
 - **types from the TypeScript standard library and `node_modules`**: `Promise`, `Array`, `string`, `Map`, and the classes of the packages the project uses. This covers both the returned type and the method called first: `this.buckets.get(key)?.add(item)` and `items.find(isOpen)?.close()` take an object out of a standard container the code holds, which is how a class keeps the objects in its fields.
-- **a free function's result** (`makeBucket().add(item)`): the rule checks the book's `a.b().c()` shape only.
+- **a free function's result** (`makeBucket().add(item)`): the rule checks the `a.b().c()` shape only.
 - a value typed `any` or `unknown`, and a union with any member that is not an object.
 
 ## Examples
@@ -68,4 +67,4 @@ function limit(opts: Opts) {
 
 ## Why there is no autofix
 
-The remedy moves behaviour into another class. The book calls it "Tell the Other Guy": tell the object you know to do the job, instead of reaching through it. Which class gets the new method, and what it is called, are design decisions.
+The remedy moves behaviour into another class. Tell the object you know to do the job, instead of reaching through it. Which class gets the new method, and what it is called, are design decisions.

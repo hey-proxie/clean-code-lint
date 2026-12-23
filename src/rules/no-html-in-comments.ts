@@ -120,11 +120,8 @@ export default defineRule({
   name: "no-html-in-comments",
   type: "suggestion",
   description: "Write comments as plain text, without HTML tags or entities.",
-  book: {
-    entry: "CMT-09",
-    chapter: "5 Comments § HTML Comments",
-    passage: "If comments are going to be extracted by some tool (like Javadoc) to appear in a nicely formatted document, then it should be the responsibility of that tool, and not the programmer, to adorn the comments with appropriate formatting.",
-  },
+  why: "Most people read a comment in the source, where the tags are only noise; formatting it is the documentation tool's work.",
+  source: { entry: "CMT-09", title: "Clean Code, 2nd Edition", section: "chapter 5 Comments § HTML Comments" },
   fixable: "code",
   messages: {
     html: {

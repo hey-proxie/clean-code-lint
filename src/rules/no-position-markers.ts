@@ -211,11 +211,8 @@ export default defineRule<[number]>({
   name: "no-position-markers",
   type: "suggestion",
   description: "Remove banner comments made of long runs of punctuation.",
-  book: {
-    entry: "CMT-07",
-    chapter: "5 Comments § Position Markers",
-    passage: "There are rare times when it makes sense to gather certain functions together beneath a banner like this. But in general, they are clutter that should be avoided-especially the noisy train of slashes at the end.",
-  },
+  why: "A banner draws the eye away from the code, and a file that needs one to find its parts is usually several files.",
+  source: { entry: "CMT-07", title: "Clean Code, 2nd Edition", section: "chapter 5 Comments § Position Markers" },
   fixable: "code",
   schema: [{ type: "integer", minimum: 2, default: DEFAULT_LENGTH }],
   defaultOptions: [DEFAULT_LENGTH],

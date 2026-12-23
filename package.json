@@ -1,7 +1,7 @@
 {
   "name": "@hey-proxie/clean-code-lint",
   "version": "0.0.0",
-  "description": "Lint rules from Clean Code, 2nd Edition, for ESLint and Oxlint, with fixes that keep behaviour unchanged.",
+  "description": "Lint rules that keep code easy to read and safe to change, for ESLint and Oxlint, with fixes that keep behaviour unchanged.",
   "license": "Apache-2.0",
   "type": "module",
   "packageManager": "pnpm@10.34.5",

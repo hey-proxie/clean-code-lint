@@ -5,12 +5,11 @@ Declare a class's fields together, above its constructor, methods and accessors.
 - **Config:** `recommended`
 - **Fix:** yes (partial)
 - **Catalog entry:** FMT-03
+- **Source:** *Clean Code, 2nd Edition*, chapter 6 Formatting § Variable Declarations
 
-## What the book says
+## Why it matters
 
-> "The important thing is for the instance variables to be declared in one well-known place. Everybody should know where to go to see the declarations."
-
-*Clean Code, 2nd Edition*, chapter 6 Formatting § Variable Declarations (bookCTX chunk 11).
+The fields say what a class holds, and a reader looks for them in one place before reading any method that uses them.
 
 ## What it reports
 

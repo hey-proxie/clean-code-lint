@@ -5,12 +5,8 @@ export default defineTypescriptRule({
   name: "ts-no-module-augmentation",
   type: "suggestion",
   description: "Wrap a module and export the wrapper, instead of augmenting the module with `declare module \"…\"`.",
-  source: {
-    entry: "TS-15",
-    book: "Programming TypeScript",
-    section: "§ Modules",
-    passage: "it can make your modules brittle and dependent on load order.",
-  },
+  why: "The change applies everywhere, but only once the file that makes it is loaded, so code can work or break by import order.",
+  source: { entry: "TS-15", title: "Programming TypeScript", section: "§ Modules" },
   messages: {
     augmentation: {
       problem: "`declare module \"{{name}}\"` in a module changes what every importer of \"{{name}}\" sees, depending on what was loaded first.",

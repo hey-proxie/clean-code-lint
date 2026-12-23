@@ -1,5 +1,5 @@
 import type { Rule } from "eslint";
-import { bookMessage, defineRule, type BookSource } from "../lib/define-rule.ts";
+import { defineRule } from "../lib/define-rule.ts";
 import { asTs, type Node, type TSESTree } from "../lib/ast.ts";
 import { words } from "../lib/names.ts";
 import { declaredVariables, keyName } from "../lib/naming.ts";
@@ -19,13 +19,8 @@ const TYPE_SUFFIX: Record<string, { suffix: string; keyword: string; wrapper: st
 
 const VARIABLE_DEFS = new Set(["Variable", "Parameter", "CatchClause"]);
 
-const NAM_11: BookSource = {
-  entry: "NAM-11",
-  chapter: "4 Meaningful Names § Use Appropriate Parts of Speech (Class Names)",
-  passage: "Avoid noise words like `Manager` , `Processor` , `Data` , or `Info` in the name of a class. We already know that classes manage and process data and info-you don't need to tell us.",
-};
-
 const CLASS_MESSAGE = {
+  why: "Every class manages or processes some data, so these words fit any class and say nothing about what this one is for.",
   problem: "Class `{{name}}` has the noise word `{{word}}` in its name.",
   refactor: "name the class for the one thing it represents, without the word; if nothing is left, the class has no clear responsibility yet.",
 };
@@ -112,11 +107,8 @@ const rule = defineRule({
   name: "no-noise-words",
   type: "suggestion",
   description: "Leave noise words out of names: a trailing `variable`, a suffix that repeats the declared type, and `Manager`, `Processor`, `Data` or `Info` in class names.",
-  book: {
-    entry: "NAM-08",
-    chapter: "4 Meaningful Names § Make Meaningful Distinctions",
-    passage: "Noise words are redundant. The word *variable* should never appear in a variable name. The word *table* should never appear in a table name. How is `NameString` better than `Name` ?",
-  },
+  why: "A word that adds nothing still has to be read, and it hides that the name does not say what the thing is.",
+  source: { entry: "NAM-08", title: "Clean Code, 2nd Edition", section: "chapter 4 Meaningful Names § Make Meaningful Distinctions" },
   messages: {
     variableWord: {
       problem: "`{{name}}` ends in the noise word `variable`.",
@@ -140,7 +132,5 @@ const rule = defineRule({
     } as Rule.RuleListener;
   },
 });
-
-rule.meta.messages!.classNoise = bookMessage(CLASS_MESSAGE, NAM_11);
 
 export default rule;

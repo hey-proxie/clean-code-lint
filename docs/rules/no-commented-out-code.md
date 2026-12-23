@@ -5,12 +5,11 @@ Delete commented-out code; version control keeps it.
 - **Config:** `recommended`
 - **Fix:** yes
 - **Catalog entry:** CMT-11
+- **Source:** *Clean Code, 2nd Edition*, chapter 5 Comments § Commented-Out Code
 
-## What the book says
+## Why it matters
 
-> "Few practices are as odious as commenting-out code. Commented-out code is an abomination before nature and nature's God. Don't check this stuff in!"
-
-*Clean Code, 2nd Edition*, chapter 5 Comments § Commented-Out Code (bookCTX chunk 10).
+Nobody dares to delete it, because nobody knows whether it still matters, so it piles up; version control has every old line.
 
 ## What it reports
 

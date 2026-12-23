@@ -1,7 +1,7 @@
 /**
  * What `recommended`, `recommended-type-checked`, `ai`, `typescript`, `typescript-extended`, `typescript-extended-type-checked`,
  * `node`, `node-extended`, `react`, `react-extended` and `jsdoc` turn on, written once as data so the ESLint config and the Oxlint config
- * are built from the same list. Every rule is `"error"` (the catalog's decision). Thresholds the book states are its values; the
+ * are built from the same list. Every rule is `"error"` (the catalog's decision). Thresholds a source states are its values; the
  * others are the values the catalog's owner sign-off approved. A custom rule's threshold is its own default.
  */
 
@@ -106,7 +106,7 @@ export const TYPE_CHECKED_RULES = [
 export const TYPE_CHECKED_OPTIONS = { "no-command-query-mix": ["error", { checkMethodCalls: true }] } as const;
 
 /**
- * The opt-in `ai` config (ADR 0003): rules for the habits of AI-generated code, from `docs/catalog-ai.md`, not from the book.
+ * The opt-in `ai` config (ADR 0003): rules for the habits of AI-generated code, from `docs/catalog-ai.md`.
  * It stands alone, so it can be used with `recommended` or without it.
  */
 export const AI_RULES = [
@@ -233,7 +233,7 @@ export const TS_FILES = ["**/*.{ts,mts,cts,tsx}"];
 /** TST-01: the files the test rules apply to, and where `max-lines-per-function` is off. */
 export const TEST_FILES = [`**/*.{test,spec}.${SOURCE_EXTENSIONS}`, `**/__tests__/**/*.${SOURCE_EXTENSIONS}`];
 
-/** TST-01's one exception: a `describe` callback is a group of tests, not a function in the book's sense. */
+/** TST-01's one exception: a `describe` callback is a group of tests, not a function that does one thing. */
 export const TEST_FILE_OFF = { "max-lines-per-function": "off" } as const;
 
 export const PLUGIN_PREFIX = "clean-code";

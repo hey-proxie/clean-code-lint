@@ -5,12 +5,11 @@ Give `useState([])` a type argument in a `.tsx` file, so the state is not an arr
 - **Config:** `react`
 - **Fix:** no
 - **Catalog entry:** RCT-07 in [`docs/catalog-react.md`](../../catalog-react.md)
+- **Source:** *Learn React with TypeScript*, 3rd edition, Carl Rippon, § Answers
 
-## What the book says
+## Why it matters
 
-> "Another problem is that the **data** state will have the **any[]** type, which isn't ideal."
-
-*Learn React with TypeScript*, 3rd edition, Carl Rippon, § Answers (bookCTX `learn-react-with-typescript-third-edition` chunk 7).
+An empty array gives TypeScript nothing to work with, so the state may become `any[]`, and mistakes with its items go unreported.
 
 ## What it reports
 

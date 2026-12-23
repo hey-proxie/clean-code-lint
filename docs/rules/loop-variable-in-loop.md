@@ -5,12 +5,11 @@ Declare a loop's control variable in the loop statement instead of before it.
 - **Config:** `recommended`
 - **Fix:** yes (partial)
 - **Catalog entry:** FMT-05
+- **Source:** *Clean Code, 2nd Edition*, chapter 6 Formatting § Variable Declarations
 
-## What the book says
+## Why it matters
 
-> "Variables should be declared as close to their usage as possible. Because our functions are very short, local variables should appear at the top of each function, as in this longish function from JUnit 4.3.1."
-
-*Clean Code, 2nd Edition*, chapter 6 Formatting § Variable Declarations (bookCTX chunk 11). The book's next sentence is: "Control variables for loops should usually be declared within the loop statement".
+A control variable declared before the loop is still in reach after it, so later code can read or change it by mistake.
 
 ## What it reports
 

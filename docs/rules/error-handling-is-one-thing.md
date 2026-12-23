@@ -5,12 +5,11 @@ A function that handles errors does nothing else: its `try` comes first and noth
 - **Config:** `recommended`
 - **Fix:** none
 - **Catalog entry:** FH-07
+- **Source:** *Clean Code, 2nd Edition*, chapter 8 Function Heuristics § Error Handling Is One Thing
 
-## What the book says
+## Why it matters
 
-> "This implies (as in the example above) that if the keyword `try` exists in a function, it should be the very first word in the function (after, perhaps, some variable declarations) and that there should be nothing after the `catch` / `finally` blocks."
-
-*Clean Code, 2nd Edition*, chapter 8 Function Heuristics § Error Handling Is One Thing (bookCTX chunk 14).
+When a function does its work and also recovers from failure, a reader cannot follow either path alone, and neither can be tested alone.
 
 ## What it reports
 
@@ -19,7 +18,7 @@ In the body of a function, method or arrow function that has a `try` statement a
 - each statement before the first `try` that is not a variable declaration;
 - each statement after it, including a second `try`. A function declaration and a TypeScript `type` or `interface` declaration after the `try` are not reported: they do not run there (a function declaration is hoisted), as in `try { return values.reduce(add, 0); } catch { return 0; }` followed by `function add(…) {…}`.
 
-It also reports a `try` nested in a `catch` clause of the same function, however deep. The book's "Noise Comments" example is a `try` inside a `catch`, and its fix is "improving the structure of his code" (chapter 5 Comments, bookCTX chunk 10).
+It also reports a `try` nested in a `catch` clause of the same function, however deep. Recovery that can itself fail deserves a function with a name.
 
 It does not report a directive (`"use strict"`) or a TypeScript `type` or `interface` declaration before the `try`, which do nothing at run time, a `try` nested inside an `if` or a loop (only a top-level `try` makes the function an error handler), a `try` inside a function that is itself inside a `catch`, or a `try` at the top level of a module.
 

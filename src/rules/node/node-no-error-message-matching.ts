@@ -61,12 +61,8 @@ export default defineNodeRule({
   name: "node-no-error-message-matching",
   type: "suggestion",
   description: "Tell errors apart by their `code` or their class, not by matching the text of their message.",
-  source: {
-    entry: "NODE-06",
-    book: "Distributed Systems with Node.js",
-    section: "§ Exceptions, Rejections, and Emitted Errors",
-    passage: "your application will need to inspect text meant for human consumption",
-  },
+  why: "Messages are written for people and change between versions, so code that matches their text breaks without warning; a `code` stays.",
+  source: { entry: "NODE-06", title: "Distributed Systems with Node.js", section: "§ Exceptions, Rejections, and Emitted Errors" },
   messages: {
     messageMatch: {
       problem: "`{{name}}.message` is tested against text to tell which error this is, and that text is written for people and can change in any release.",

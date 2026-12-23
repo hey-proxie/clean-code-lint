@@ -176,12 +176,8 @@ export default defineJsdocRule({
   name: "jsdoc-names-every-parameter",
   type: "suggestion",
   description: "A doc comment names every parameter: in its description as a code span, or with an `@param` tag that describes it.",
-  source: {
-    entry: "DOC-05",
-    book: "Clean Code, 2nd Edition",
-    section: "§ Javadocs (and Their Ilk) in Public APIs",
-    passage: "Document comments can be just as misleading, nonlocal, and dishonest as any other kind of comment.",
-  },
+  why: "A caller reads the doc comment instead of the code, so a parameter it leaves out is one they have to guess.",
+  source: { entry: "DOC-05", title: "Clean Code, 2nd Edition", section: "§ Javadocs (and Their Ilk) in Public APIs" },
   messages: {
     unnamed: {
       problem: "The doc comment of `{{function}}` does not name its parameter `{{name}}`.",

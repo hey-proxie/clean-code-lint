@@ -5,13 +5,12 @@ A function named as a question (`is`, `has`, `can`, `should`) returns a boolean.
 - **Config:** `recommended-type-checked`
 - **Fix:** none
 - **Catalog entry:** NAM-12 (the type half; `no-side-effects-in-predicates` is the syntax half)
+- **Source:** *Clean Code, 2nd Edition*, Appendix, The Clean Code Debate
 - **Type information:** required. The rule reads types through typescript-eslint's `projectService`. Without type information it reports nothing.
 
-## What the book says
+## Why it matters
 
-> "If a reader trusts the name `isMultipleOfNthPrimeFactor` (which suggests a predicate with no side effects) and doesn't bother to read its code, they will not realize that it has side effects"
-
-*Clean Code, 2nd Edition*, Appendix, The Clean Code Debate (bookCTX chunk 41). Chapter 4 Meaningful Names § Method Names (chunk 8) gives the convention: "accessors, mutators, and predicates should be named according to the local convention. In Java, they are named for their value and prefixed with `get` , `set` , and `is` according to the JavaBeans standard."
+A name like `isReady` promises yes or no; any other value makes callers guess what counts as true.
 
 ## What it reports
 

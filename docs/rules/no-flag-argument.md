@@ -5,12 +5,11 @@ Don't pass a boolean flag into a function: it says the function does more than o
 - **Config:** `recommended`
 - **Fix:** partial
 - **Catalog entry:** FH-01
+- **Source:** *Clean Code, 2nd Edition*, chapter 8 Function Heuristics § Flag Arguments
 
-## What the book says
+## Why it matters
 
-> "Flag arguments are ugly. Passing a `boolean` into a function is generally careless. It immediately complicates the signature of the function, and loudly proclaims that the function does more than one thing."
-
-*Clean Code, 2nd Edition*, chapter 8 Function Heuristics § Flag Arguments (bookCTX chunk 13).
+A call like `render(true)` does not say what it asks for, and the function has two jobs to test and change.
 
 ## What it reports
 
@@ -18,7 +17,7 @@ A parameter of a function or method that is declared with a `boolean` type annot
 
 It does not report:
 
-- the book's own exception, a method named `set` followed by an uppercase letter whose last parameter is the boolean: "some objects have binary flags within them that are set with a `setFlag(boolean)` method. I'm not going to complain about them."
+- a method named `set` followed by an uppercase letter whose last parameter is the boolean, `setFlag(boolean)`: the flag is a value the object keeps, and not a choice between two jobs.
 - a `set` accessor, which is called by assignment, not with an argument.
 - a method that returns `this`, a fluent setter (`withDebug(debug: boolean) { …; return this; }`), also behind a type-only wrapper: `this as this`, `this satisfies Builder`, `this!`, `<this>this`.
 - a function written directly as a call argument or a JSX attribute (`items.forEach((item, skip: boolean) => …)`, `onToggle={(open: boolean) => …}`), a method with the `override` modifier, and a method of a class that `implements` an interface. Someone else sets their signatures.
@@ -37,7 +36,7 @@ function monthNames(long: boolean): string[] {
 monthNames(true);
 ```
 
-Correct, the book's remedy:
+Correct, one function per job:
 
 ```ts
 function longMonthNames(): string[] {
@@ -61,7 +60,7 @@ monthNames({ long: true });
 
 ## Fix
 
-The book's remedy is to split the function in two, which needs two new names, so the message suggests it and the fix does something else: it turns the boolean into a property of an options object, the keyword-parameter remedy of NAM-22.
+The best remedy is to split the function in two, which needs two new names, so the message suggests it and the fix does something else: it turns the boolean into a property of an options object, the keyword-parameter remedy of NAM-22.
 
 - `(name, verbose = false)` becomes `(name, { verbose = false } = {})`.
 - `(name, verbose?: boolean)` becomes `(name, { verbose }: { verbose?: boolean } = {})`, so a call that leaves the argument out still gets `undefined`.

@@ -56,11 +56,8 @@ export default defineRule<[Options]>({
   name: "no-getter-chains",
   type: "suggestion",
   description: "Do not chain getter calls through the objects a getter returns.",
-  book: {
-    entry: "OBJ-02",
-    chapter: "12 Objects and Data Structures § Trainwrecks",
-    passage: "Chains of calls like this are generally considered to be sloppy style and should be avoided.",
-  },
+  why: "Each link in the chain ties this code to one more object's structure, so moving a field breaks callers that never used it directly.",
+  source: { entry: "OBJ-02", title: "Clean Code, 2nd Edition", section: "chapter 12 Objects and Data Structures § Trainwrecks" },
   messages: {
     getterChain: {
       problem: "`{{chain}}` chains {{count}} getter calls, so this code knows the inner structure of every object along the chain.",

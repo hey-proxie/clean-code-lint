@@ -5,12 +5,11 @@ Delete doc comments and `@param` tags that only restate the name.
 - **Config:** `recommended`
 - **Fix:** yes
 - **Catalog entry:** CMT-03, CMT-04, CMT-05
+- **Source:** *Clean Code, 2nd Edition*, chapter 5 Comments § Redundant Comments, § Noise Comments
 
-## What the book says
+## Why it matters
 
-> "Sometimes you see comments that are nothing but noise. They restate the obvious and provide no new information."
-
-*Clean Code, 2nd Edition*, chapter 5 Comments § Redundant Comments, § Noise Comments (bookCTX chunk 10). On mandated comments (CMT-04, § Mandated Comments): "It is just plain silly to have a rule that says that every function must have a Javadoc, or every variable must have a comment." On function headers (CMT-05, § Function Headers): "A well-chosen name and signature for a small function that does one thing is *usually* better than a comment header."
+A comment that repeats the name tells a reader nothing, and teaches them to skip the comments that do matter.
 
 ## What it reports
 
@@ -19,7 +18,7 @@ Delete doc comments and `@param` tags that only restate the name.
 
 It does not report:
 
-- `/** The processor delay for this component */` on `backgroundProcessorDelay`. The book calls this exact comment clutter, but "component" is not in the name. Once one word is outside the name, the rule cannot tell an obvious word from real information, and its fix deletes the comment.
+- `/** The processor delay for this component */` on `backgroundProcessorDelay`. The comment adds nothing, but "component" is not in the name. Once one word is outside the name, the rule cannot tell an obvious word from real information, and its fix deletes the comment.
 - a doc comment with any tag, block or inline (`@internal`, `@deprecated`, `{@link …}`), because tags can change what tools do,
 - a doc comment with no content words, a plain block comment, a line comment, or a doc comment that is not directly above a declaration,
 - a `@param` with a `{type}`, which in a JavaScript file under `checkJs` is the parameter's type, or with an optional name or default (`@param [title=Untitled]`),

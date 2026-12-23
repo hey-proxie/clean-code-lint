@@ -57,11 +57,8 @@ export default defineRule({
   name: "no-disabled-tests",
   type: "problem",
   description: "Don't turn failing tests off; a test that must stay off carries its reason in a comment.",
-  book: {
-    entry: "TST-07",
-    chapter: "31 Small Cycles § Continuous Build",
-    passage: "The more you ignore those failures, the more annoying the failure alerts become. And the more tempted you are to turn the failing tests off until you can fix them-later.",
-  },
+  why: "A test that is off protects nothing, and without a stated reason nobody knows when it is safe to turn it on again.",
+  source: { entry: "TST-07", title: "Clean Code, 2nd Edition", section: "chapter 31 Small Cycles § Continuous Build" },
   messages: {
     disabled: {
       problem: "`{{form}}` turns this {{what}} off with no comment saying why, so whatever it would catch now goes unreported.",

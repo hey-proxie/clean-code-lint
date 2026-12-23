@@ -8,11 +8,8 @@ export default defineRule({
   name: "no-subtype-check",
   type: "suggestion",
   description: "Do not test whether a value is a particular subtype of its declared type.",
-  book: {
-    entry: "SOL-03",
-    chapter: "19 The SOLID Principles § LSP",
-    passage: "Since the behavior of the `User` depends on the types it uses, those types are not substitutable.",
-  },
+  why: "Code that asks which subtype it was given has to be found and changed again for every new subtype.",
+  source: { entry: "SOL-03", title: "Clean Code, 2nd Edition", section: "chapter 19 The SOLID Principles § LSP" },
   requiresTypeChecking: true,
   messages: {
     subtypeCheck: {

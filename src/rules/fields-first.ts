@@ -115,11 +115,8 @@ export default defineRule({
   name: "fields-first",
   type: "suggestion",
   description: "Declare a class's fields together, above its constructor, methods and accessors.",
-  book: {
-    entry: "FMT-03",
-    chapter: "6 Formatting § Variable Declarations",
-    passage: "The important thing is for the instance variables to be declared in one well-known place. Everybody should know where to go to see the declarations.",
-  },
+  why: "The fields say what a class holds, and a reader looks for them in one place before reading any method that uses them.",
+  source: { entry: "FMT-03", title: "Clean Code, 2nd Edition", section: "chapter 6 Formatting § Variable Declarations" },
   fixable: "code",
   messages: {
     fieldAfterMember: {

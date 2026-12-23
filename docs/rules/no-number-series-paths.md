@@ -5,18 +5,11 @@ Name files and directories after what they hold: no numbered pieces (`gh-ledger-
 - **Config:** `recommended`
 - **Fix:** none
 - **Catalog entry:** NAM-23
+- **Source:** *Clean Code, 2nd Edition*, chapter 4 Meaningful Names, introduction and § Make Meaningful Distinctions; *Clean Code, 2nd Edition*, chapter 13 Clean Classes § Classes and Modules versus Files
 
-## What the book says
+## Why it matters
 
-> "We name our source files and the directories that contain them."
-
-> "Such names are not dis-informative, they are uninformative; they provide no clue to the author's intention."
-
-*Clean Code, 2nd Edition*, chapter 4 Meaningful Names, introduction and § Make Meaningful Distinctions (bookCTX chunk 8).
-
-> "Generally, stick to a single module or class per source file."
-
-*Clean Code, 2nd Edition*, chapter 13 Clean Classes § Classes and Modules versus Files (bookCTX chunk 21).
+A number says which piece a file is, not what is in it, so a reader has to open every piece to find the code they need.
 
 ## What it reports
 

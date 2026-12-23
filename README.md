@@ -1,16 +1,16 @@
 # @hey-proxie/clean-code-lint
 
-Lint rules from *Clean Code, 2nd Edition*, for ESLint and Oxlint, with fixes that keep what the code does unchanged.
+Lint rules that keep code easy to read and safe to change, for ESLint and Oxlint, with fixes that keep behaviour unchanged.
 
-Every rule of `recommended` comes from a passage of the book, and its doc page quotes it. Every report says three things: what is wrong, what the book says about it, and the refactor the book recommends. That makes the reports something a person or a coding agent can act on without looking anything up. Where a rule can fix what it reports without changing how the code behaves, `--fix` does; where no such fix exists, the rule's doc page says why.
+The rules catch what makes code hard to read, test and change: names that mislead, functions that do two things, comments that say nothing, and classes that give their insides away. Every report says three things: what is wrong, why it matters, and what to do instead. That makes the reports something a person or a coding agent can act on without looking anything up. Where a rule can fix what it reports without changing how the code behaves, `--fix` does; where no such fix exists, the rule's doc page says why.
 
-- 37 rules of its own, and the built-in rules that check what the book asks of size and shape (function length, parameters, nesting, complexity, file length), all at the book's values.
+- 37 rules of its own, and the built-in rules that check size and shape (function length, parameters, nesting, complexity, file length), with the defaults explained in the [catalog](docs/catalog.md).
 - One codebase for ESLint and Oxlint: every rule's tests run under both.
 - TypeScript, JavaScript, JSX and TSX.
-- An opt-in `ai` config, with five more rules for the habits of AI-generated code. It is separate from the book's rules, and `recommended` does not turn it on.
-- An opt-in `typescript` config, with three rules for the TypeScript type system and strict equality from the TypeScript books, and `typescript-extended` and `typescript-extended-type-checked` companions that add typescript-eslint's and `eslint-plugin-promise`'s rules for type assertions, `any`, directives and promises.
-- An opt-in `node` config, with four rules for Node's event loop and error model from the Node books, and a `node-extended` companion that adds `eslint-plugin-n`'s callback-error check.
-- An opt-in `react` config, with two rules for React state from the React books, on `.jsx` and `.tsx` files, and a `react-extended` companion that adds the rules of hooks and the list-key rules.
+- An opt-in `ai` config, with five more rules for the habits of AI-generated code. `recommended` does not turn it on.
+- An opt-in `typescript` config, with three rules for the TypeScript type system and strict equality, and `typescript-extended` and `typescript-extended-type-checked` companions that add typescript-eslint's and `eslint-plugin-promise`'s rules for type assertions, `any`, directives and promises.
+- An opt-in `node` config, with four rules for Node's event loop and error model, and a `node-extended` companion that adds `eslint-plugin-n`'s callback-error check.
+- An opt-in `react` config, with two rules for React state, on `.jsx` and `.tsx` files, and a `react-extended` companion that adds the rules of hooks and the list-key rules.
 - An opt-in `jsdoc` config, with `eslint-plugin-jsdoc`'s rules that check doc comments are well-formed, on JavaScript and TypeScript files.
 
 ## Requirements
@@ -85,7 +85,7 @@ and run `oxlint -c oxlint.config.ts`. The Oxlint config has the same rules as ES
 
 ## The `ai` config
 
-`ai` is an opt-in config of five rules for the habits AI-generated code brings: comments that narrate code which should describe itself, a `catch` that only logs, stub bodies, emoji, and placeholder strings. These rules are not from the book. Each one is justified by the habit and the harm it does, in [`docs/catalog-ai.md`](docs/catalog-ai.md). Every `ai` rule is an `error`, and none has a fix. `/** */` doc comments stay allowed.
+`ai` is an opt-in config of five rules for the habits AI-generated code brings: comments that narrate code which should describe itself, a `catch` that only logs, stub bodies, emoji, and placeholder strings. Each rule is justified by the habit and the harm it does, in [`docs/catalog-ai.md`](docs/catalog-ai.md). Every `ai` rule is an `error`, and none has a fix. `/** */` doc comments stay allowed.
 
 `ai` stands alone: add it after `recommended`, or use it on its own. In ESLint:
 
@@ -105,11 +105,11 @@ import { ai, recommended } from "@hey-proxie/clean-code-lint/oxlint";
 export default { extends: [recommended, ai] };
 ```
 
-`ai-no-placeholder-implementation` and `ai-no-placeholder-values` are off in test files, where stubs and sample values belong. `ai-no-ceremonial-catch` can report the book's own pattern, a boundary `catch` that only logs; its [doc page](docs/rules/ai/ai-no-ceremonial-catch.md#where-this-departs-from-the-book) says why, and its `allowSwallow` option keeps that pattern.
+`ai-no-placeholder-implementation` and `ai-no-placeholder-values` are off in test files, where stubs and sample values belong. `ai-no-ceremonial-catch` can report a boundary `catch` that only logs, a pattern some teams choose; its [doc page](docs/rules/ai/ai-no-ceremonial-catch.md#where-this-departs-from-its-source) says why, and its `allowSwallow` option keeps that pattern.
 
 ## The `typescript` config
 
-`typescript` is an opt-in config for the TypeScript type system and for JavaScript's conversions. Its three rules report a definite assignment assertion (`name!: string`), a `/// <amd-dependency />` directive, and a `declare module "…"` that augments another module, and it turns on ESLint's `eqeqeq` with `"always"`, so `value == null` is reported too. These rules are not from *Clean Code*. Each one quotes a passage of *Programming TypeScript* or *JavaScript: The Definitive Guide*, in [`docs/catalog-typescript.md`](docs/catalog-typescript.md). Every rule is an `error`, and none of the three has a fix. `typescript` applies to the same JavaScript and TypeScript files as `recommended`, and needs nothing that `recommended` does not.
+`typescript` is an opt-in config for the TypeScript type system and for JavaScript's conversions. Its three rules report a definite assignment assertion (`name!: string`), a `/// <amd-dependency />` directive, and a `declare module "…"` that augments another module, and it turns on ESLint's `eqeqeq` with `"always"`, so `value == null` is reported too. [`docs/catalog-typescript.md`](docs/catalog-typescript.md) says where each one comes from. Every rule is an `error`, and none of the three has a fix. `typescript` applies to the same JavaScript and TypeScript files as `recommended`, and needs nothing that `recommended` does not.
 
 Add it after `recommended`. In ESLint:
 
@@ -184,7 +184,7 @@ It has no Oxlint export: Oxlint runs these two rules only with `--type-aware`, a
 
 ## The `node` config
 
-`node` is an opt-in config of four rules for code that runs under Node: a blocking `…Sync()` call in an event or request handler, a function that schedules itself with `process.nextTick()`, a fatal-error handler that logs and keeps the process running, and telling errors apart by their message. These rules are not from *Clean Code*. Each one quotes a passage of *Distributed Systems with Node.js* or *JavaScript: The Definitive Guide*, in [`docs/catalog-node.md`](docs/catalog-node.md). Every `node` rule is an `error`, and none has a fix. `node` needs nothing that `recommended` does not.
+`node` is an opt-in config of four rules for code that runs under Node: a blocking `…Sync()` call in an event or request handler, a function that schedules itself with `process.nextTick()`, a fatal-error handler that logs and keeps the process running, and telling errors apart by their message. [`docs/catalog-node.md`](docs/catalog-node.md) says where each one comes from. Every `node` rule is an `error`, and none has a fix. `node` needs nothing that `recommended` does not.
 
 Add it after `recommended`. In ESLint:
 
@@ -234,9 +234,9 @@ export default { extends: [recommended, node, nodeExtended] };
 
 ## The `react` config
 
-`react` is an opt-in config of two rules for React components and hooks: a `useState` or `useReducer` value changed in place, and an empty `useState([])` with no type. These rules are not from *Clean Code*. Each one quotes a passage of *Learn React with TypeScript*, in [`docs/catalog-react.md`](docs/catalog-react.md). `react` applies to `.jsx` and `.tsx` files only, so a project that turns it on gets no React rule on its other files. Every `react` rule is an `error`, and none has a fix. `react` needs nothing that `recommended` does not.
+`react` is an opt-in config of two rules for React components and hooks: a `useState` or `useReducer` value changed in place, and an empty `useState([])` with no type. [`docs/catalog-react.md`](docs/catalog-react.md) says where each one comes from. `react` applies to `.jsx` and `.tsx` files only, so a project that turns it on gets no React rule on its other files. Every `react` rule is an `error`, and none has a fix. `react` needs nothing that `recommended` does not.
 
-`react` changes no rule of `recommended`. A component or a custom hook is a function, and `max-lines-per-function` still limits it to 12 lines, markup included: the React books' remedy for a large component is to split it, as the book's is for a large function. A project that finds 12 lines too few for markup can change that rule for `**/*.{jsx,tsx}`, as [Changing a rule](#changing-a-rule) shows.
+`react` changes no rule of `recommended`. A component or a custom hook is a function, and `max-lines-per-function` still limits it to 12 lines, markup included: the remedy for a large component is to split it, as it is for a large function. A project that finds 12 lines too few for markup can change that rule for `**/*.{jsx,tsx}`, as [Changing a rule](#changing-a-rule) shows.
 
 Add it after `recommended`. In ESLint:
 
@@ -288,7 +288,7 @@ Turning on Oxlint's `react` plugin also turns on that plugin's rules in Oxlint's
 
 ## The `jsdoc` config
 
-`jsdoc` is an opt-in config that checks doc comments are well-formed. The book asks for good document comments on a public API, and warns that "Document comments can be just as misleading, nonlocal, and dishonest as any other kind of comment"; [`docs/catalog-jsdoc.md`](docs/catalog-jsdoc.md) gives each rule's reason. It turns on four rules of `eslint-plugin-jsdoc`, each an `error` with its default options, listed one by one rather than using the plugin's presets: `jsdoc/check-param-names` (a `@param` for a parameter the function does not have), `jsdoc/check-tag-names` (a misspelled tag such as `@retrun`) and `jsdoc/empty-tags` (content on a tag that takes none) on JavaScript and TypeScript files, and `jsdoc/no-types` (a `{type}` that repeats the signature) on TypeScript files only, since in JavaScript the comment's type is the only one the code has. It also turns on this plugin's own `jsdoc-names-every-parameter` on JavaScript and TypeScript files: a doc comment names each parameter, in its description as a code span such as `` `first` ``, or with an `@param` tag that describes it. It is not in `recommended`, which uses only ESLint core's rules and this plugin's own.
+`jsdoc` is an opt-in config that checks doc comments are well-formed. A doc comment that is wrong or incomplete misleads every caller who trusts it; [`docs/catalog-jsdoc.md`](docs/catalog-jsdoc.md) gives each rule's reason. It turns on four rules of `eslint-plugin-jsdoc`, each an `error` with its default options, listed one by one rather than using the plugin's presets: `jsdoc/check-param-names` (a `@param` for a parameter the function does not have), `jsdoc/check-tag-names` (a misspelled tag such as `@retrun`) and `jsdoc/empty-tags` (content on a tag that takes none) on JavaScript and TypeScript files, and `jsdoc/no-types` (a `{type}` that repeats the signature) on TypeScript files only, since in JavaScript the comment's type is the only one the code has. It also turns on this plugin's own `jsdoc-names-every-parameter` on JavaScript and TypeScript files: a doc comment names each parameter, in its description as a code span such as `` `first` ``, or with an `@param` tag that describes it. It is not in `recommended`, which uses only ESLint core's rules and this plugin's own.
 
 With ESLint, install `eslint-plugin-jsdoc`, an optional peer dependency that only `jsdoc` needs:
 
@@ -316,7 +316,7 @@ export default { extends: [recommended, jsdoc] };
 
 ## Changing a rule
 
-Every rule is an `error`, and every threshold is the book's value, or a value the [catalog](docs/catalog.md#thresholds-the-book-does-not-state) gives a reason for. To change one, add your own settings after `recommended`. A setting added this way applies to every file. In ESLint that includes test files, where `recommended` turns `max-lines-per-function` off, so to change that rule, give the entry a `files` or `ignores` of its own.
+Every rule is an `error`, and the thresholds are the defaults, with reasons in the [catalog](docs/catalog.md#thresholds-we-chose). To change one, add your own settings after `recommended`. A setting added this way applies to every file. In ESLint that includes test files, where `recommended` turns `max-lines-per-function` off, so to change that rule, give the entry a `files` or `ignores` of its own.
 
 In ESLint:
 
@@ -360,7 +360,7 @@ The built-in rules keep their own behaviour, including the fixes some of them ha
 
 ## Rules
 
-Each book rule's page quotes the passage it comes from, each `ai` rule's page names the AI pattern and its harm, each `typescript` rule's page quotes its TypeScript book, each `node` rule's page quotes its Node book, and each `react` rule's page quotes its React book. Every page says what the rule reports, what it leaves alone, and how its fix works or why it has none.
+Every rule's page says why the rule matters, and where it comes from; an `ai` rule's page names the AI pattern and its harm. Every page says what the rule reports, what it leaves alone, and how its fix works or why it has none.
 
 ### In `recommended`
 
@@ -503,7 +503,7 @@ Everything in `typescript-extended`, and, under ESLint only:
 
 ### Built-in rules
 
-`recommended` also turns on these built-in rules, under ESLint and under Oxlint. A threshold is the book's value, or one the catalog gives a reason for (`complexity` is one):
+`recommended` also turns on these built-in rules, under ESLint and under Oxlint. The catalog gives the reason for each threshold:
 
 | Rule | Setting | Catalog entry |
 | --- | --- | --- |
@@ -527,9 +527,21 @@ Everything in `typescript-extended`, and, under ESLint only:
 
 ## The catalog
 
-[`docs/catalog.md`](docs/catalog.md) is the record of how the book became these rules. It lists every rule, heuristic and smell in the book with the passage it comes from, and says whether it is checked from syntax, needs type information, is covered by a built-in rule, or cannot be linted, and why. Rules that cannot be linted, such as "one level of abstraction per function", are not in this plugin. The `ai` config's rules have a catalog of their own, [`docs/catalog-ai.md`](docs/catalog-ai.md), and so do the `typescript` config's, [`docs/catalog-typescript.md`](docs/catalog-typescript.md), the `node` config's, [`docs/catalog-node.md`](docs/catalog-node.md), the `react` config's, [`docs/catalog-react.md`](docs/catalog-react.md), and the `jsdoc` config's, [`docs/catalog-jsdoc.md`](docs/catalog-jsdoc.md).
+[`docs/catalog.md`](docs/catalog.md) is the record of the rules and where each comes from. It lists each one with its source, and says whether it is checked from syntax, needs type information, is covered by a built-in rule, or cannot be linted, and why. Rules that cannot be linted, such as "one level of abstraction per function", are not in this plugin. The `ai` config's rules have a catalog of their own, [`docs/catalog-ai.md`](docs/catalog-ai.md), and so do the `typescript` config's, [`docs/catalog-typescript.md`](docs/catalog-typescript.md), the `node` config's, [`docs/catalog-node.md`](docs/catalog-node.md), the `react` config's, [`docs/catalog-react.md`](docs/catalog-react.md), and the `jsdoc` config's, [`docs/catalog-jsdoc.md`](docs/catalog-jsdoc.md).
 
 The decisions behind the plugin's shape, such as why `ai` and the language configs are separate from `recommended`, are recorded in [`docs/adr/`](docs/adr/).
+
+## Sources
+
+The rules rest on more than one source, and the catalogs cite each of them:
+
+- *Clean Code, 2nd Edition*, by Robert C. Martin
+- *Programming TypeScript*, by Boris Cherny
+- *JavaScript: The Definitive Guide*, by David Flanagan
+- *Distributed Systems with Node.js*, by Thomas Hunter II
+- *Learn React with TypeScript*, by Carl Rippon
+
+The `ai` rules rest on habits seen in AI-generated code.
 
 ## Contributing
 
