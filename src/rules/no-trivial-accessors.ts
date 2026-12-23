@@ -19,11 +19,8 @@ export default defineRule({
   name: "no-trivial-accessors",
   type: "suggestion",
   description: "Do not push private fields out through trivial getters: hide the implementation behind an abstraction.",
-  book: {
-    entry: "OBJ-03",
-    chapter: "12 Objects and Data Structures § Data Abstraction",
-    passage: "Hiding implementation is not just a matter of putting a layer of functions between the variables. Hiding implementation is about abstractions! A class does not simply push its variables out through getters and setters.",
-  },
+  why: "A getter that only hands out a private field gives the structure away, so callers depend on it as if it were public.",
+  source: { entry: "OBJ-03", title: "Clean Code, 2nd Edition", section: "chapter 12 Objects and Data Structures § Data Abstraction" },
   messages: {
     trivialAccessors: {
       problem: "Class `{{name}}` exposes every private field ({{fields}}) through a trivial getter and has no other behaviour, so it is a data structure in disguise.",

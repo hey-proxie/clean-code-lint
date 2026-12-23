@@ -119,11 +119,8 @@ export default defineRule<[number]>({
   name: "no-journal-comments",
   type: "suggestion",
   description: "Delete change-log comments; version control keeps the history.",
-  book: {
-    entry: "CMT-06",
-    chapter: "5 Comments § Journal Comments",
-    passage: "Nowadays, however, these long journals are just more clutter to obfuscate the module. They should be completely removed. Let the source code control system keep the journal for you.",
-  },
+  why: "Version control keeps the same history in full and without mistakes; a log kept by hand only pushes the code down the page.",
+  source: { entry: "CMT-06", title: "Clean Code, 2nd Edition", section: "chapter 5 Comments § Journal Comments" },
   fixable: "code",
   schema: [{ type: "integer", minimum: 1, default: DEFAULT_DATED_LINES }],
   defaultOptions: [DEFAULT_DATED_LINES],

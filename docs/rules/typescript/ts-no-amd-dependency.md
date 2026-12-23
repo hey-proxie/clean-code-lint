@@ -5,12 +5,11 @@ Load a module with `import`, not with a `/// <amd-dependency />` directive.
 - **Config:** `typescript`
 - **Fix:** no
 - **Catalog entry:** TS-14 in [`docs/catalog-typescript.md`](../../catalog-typescript.md)
+- **Source:** *Programming TypeScript*, Boris Cherny, Appendix E, § Deprecated Directives
 
-## What the book says
+## Why it matters
 
-> "You should never use the `amd-dependency` directive … and instead stick to a regular `import` ."
-
-*Programming TypeScript*, Boris Cherny, Appendix E, § Deprecated Directives (bookCTX `programming-typescript` chunk 20).
+Only the compiler sees the directive, so tools that follow imports miss the module, and what it loads has no type.
 
 ## What it reports
 
@@ -18,7 +17,7 @@ A `///` comment that is an `amd-dependency` directive, such as `/// <amd-depende
 
 It does not report:
 
-- `/// <amd-module … />`, which the book lists among the directives "you are most likely to use";
+- `/// <amd-module … />`, which names a module and loads nothing;
 - `/// <reference … />` directives, which are `@typescript-eslint/triple-slash-reference` in `typescript-extended` (TS-13);
 - a `//` or `/* */` comment that only mentions the directive.
 

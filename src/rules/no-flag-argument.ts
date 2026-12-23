@@ -122,7 +122,7 @@ function isCallArgument(fn: FunctionNode): boolean {
 }
 
 /**
- * The book's exception and its kin, for the method `member` that `fn` is: a `setFlag(boolean)` method with `flag` last, a
+ * The setter exception and its kin, for the method `member` that `fn` is: a `setFlag(boolean)` method with `flag` last, a
  * `set` accessor, and a fluent setter whose `usage` shows it returns `this`.
  */
 function isSetter({ fn, flag, usage }: FlaggedParameter, member: Method | null): boolean {
@@ -255,17 +255,14 @@ export default defineRule({
   name: "no-flag-argument",
   type: "suggestion",
   description: "Don't pass a boolean flag into a function: it says the function does more than one thing.",
-  book: {
-    entry: "FH-01",
-    chapter: "8 Function Heuristics § Flag Arguments",
-    passage: "Flag arguments are ugly. Passing a `boolean` into a function is generally careless. It immediately complicates the signature of the function, and loudly proclaims that the function does more than one thing.",
-  },
+  why: "A call like `render(true)` does not say what it asks for, and the function has two jobs to test and change.",
+  source: { entry: "FH-01", title: "Clean Code, 2nd Edition", section: "chapter 8 Function Heuristics § Flag Arguments" },
   fixable: "code",
   messages: {
     flagArgument: {
       problem: "Parameter `{{name}}` of `{{function}}` is a boolean flag, so the function does one thing when it is true and another when it is false.",
       refactor:
-        "split the function in two, one per value of the flag, each named for what it does (the book's `getLongMonthNames()` and `getShortMonthNames()`). Where it can see every call, the autofix instead turns the flag into a named property of an options object (`f(x, { verbose: true })`), so each call says what the flag means.",
+        "split the function in two, one per value of the flag, each named for what it does (`getLongMonthNames()` and `getShortMonthNames()`, not `getMonthNames(true)`). Where it can see every call, the autofix instead turns the flag into a named property of an options object (`f(x, { verbose: true })`), so each call says what the flag means.",
     },
   },
   create(context) {

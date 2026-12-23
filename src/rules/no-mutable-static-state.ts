@@ -98,11 +98,8 @@ export default defineRule({
   name: "no-mutable-static-state",
   type: "problem",
   description: "Methods share state through instance fields, not through static fields they assign.",
-  book: {
-    entry: "ONE-05",
-    chapter: "10 One Thing § Extraction and Classes",
-    passage: "Those static variables could get corrupted in a multithreaded environment. This is easy enough to correct by changing all the functions and variables from `static` to instance methods and variables.",
-  },
+  why: "A static field is shared by every caller, so two uses at once, or two tests in a row, overwrite each other's values.",
+  source: { entry: "ONE-05", title: "Clean Code, 2nd Edition", section: "chapter 10 One Thing § Extraction and Classes" },
   messages: {
     mutableStatic: {
       problem: "Static field `{{field}}` of class `{{className}}` is assigned in the method `{{method}}()`, so every caller shares and changes one copy of it.",

@@ -5,16 +5,15 @@ Do not push private fields out through trivial getters: hide the implementation 
 - **Config:** `recommended`
 - **Fix:** none
 - **Catalog entry:** OBJ-03
+- **Source:** *Clean Code, 2nd Edition*, chapter 12 Objects and Data Structures § Data Abstraction
 
-## What the book says
+## Why it matters
 
-> "Hiding implementation is not just a matter of putting a layer of functions between the variables. Hiding implementation is about abstractions! A class does not simply push its variables out through getters and setters."
-
-*Clean Code, 2nd Edition*, chapter 12 Objects and Data Structures § Data Abstraction (bookCTX chunk 19).
+A getter that only hands out a private field gives the structure away, so callers depend on it as if it were public.
 
 ## What it reports
 
-A class in which every private field (TypeScript `private`, including a `private` parameter property, or `#private`) has a trivial getter, and which has no other methods. That is a data structure in disguise. The book's verdict on such classes: "The `Address` DTO might as well have public fields." (chunk 20)
+A class in which every private field (TypeScript `private`, including a `private` parameter property, or `#private`) has a trivial getter, and which has no other methods. That is a data structure in disguise. It might as well have public fields.
 
 - A trivial getter is a `get` accessor, or a method with no parameters, whose body is only `return this.x;`.
 - Trivial setters (a `set` accessor, or a one-parameter method, whose body is only `this.x = value;`) are accessors too, so they do not count as other methods.

@@ -5,18 +5,17 @@ Extract a condition that mixes `&&` and `||`, or joins more than three operands,
 - **Config:** `recommended`
 - **Fix:** none
 - **Catalog entry:** ONE-04
+- **Source:** *Clean Code, 2nd Edition*, chapter 13 Clean Classes § Fixing the Problem
 
-## What the book says
+## Why it matters
 
-> "Often the conditionals that control these pathways are complex, depending on combinations of method calls and variables- `if (x(a) && y || !z(c, d)` , for example. Those details don't make it clear why we're heading into a certain piece of code. An extracted predicate's method name can impart immediate understanding."
-
-*Clean Code, 2nd Edition*, chapter 13 Clean Classes § Fixing the Problem (bookCTX chunk 21).
+A reader has to work out every operand to learn when the branch runs, where a named predicate tells them.
 
 ## What it reports
 
 The test of an `if` (including an `else if`), a `while`, a `do…while` or a ternary when it:
 
-- mixes `&&` and `||`, as the book's example does, or
+- mixes `&&` and `||`, or
 - joins more than the threshold of operands (3 by default) with one of them: `a && b && c` passes, `a && b && c && d` is reported.
 
 Parentheses do not hide a mix, and neither does a `!` in front of a group: `!(a && b) || c` mixes both. A `??` expression, a call (with whatever its arguments hold) and any other expression count as one operand. A logical expression outside a condition, such as `const ok = a && b || c`, is not checked.

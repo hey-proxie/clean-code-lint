@@ -5,12 +5,11 @@ Don't extract the whole body of a function into another one, leaving a function 
 - **Config:** `recommended`
 - **Fix:** partial
 - **Catalog entry:** ONE-02
+- **Source:** *Clean Code, 2nd Edition*, chapter 10 One Thing § Extract Method Refactoring
 
-## What the book says
+## Why it matters
 
-> "There is no point in extracting the entire body of a function, leaving behind a pure delegator. Such an extraction is not meaningful."
-
-*Clean Code, 2nd Edition*, chapter 10 One Thing § Extract Method Refactoring (bookCTX chunks 17, 41).
+The new function adds a name and a jump but no meaning: a reader opens it and finds only another call.
 
 ## What it reports
 
@@ -19,7 +18,7 @@ A function declaration that is not exported and whose whole body is `return g(p1
 It does not report:
 
 - a method: a method that forwards a request is how an object hides its collaborator ("Tell the Other Guy", OBJ-07);
-- an exported function, where it is declared or by name: the book's footnote allows a delegator "so that you can move the extracted function to a new module";
+- an exported function, where it is declared or by name: it may be there so that the function behind it can move to another module;
 - a call to an imported function, a parameter, a member (`api.g(a)`), or an optional call (`g?.(a)`);
 - a body that changes, reorders, leaves out or adds an argument, or does anything else.
 

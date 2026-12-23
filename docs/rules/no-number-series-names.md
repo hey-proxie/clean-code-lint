@@ -5,12 +5,11 @@ Make meaningful distinctions: no bindings in one scope that differ only by a tra
 - **Config:** `recommended`
 - **Fix:** none
 - **Catalog entry:** NAM-04
+- **Source:** *Clean Code, 2nd Edition*, chapter 4 Meaningful Names § Make Meaningful Distinctions
 
-## What the book says
+## Why it matters
 
-> "Number-series naming ( `a1` , `a2` , ... `aN` ) is the opposite of intentional naming. Such names are not dis-informative, they are uninformative; they provide no clue to the author's intention."
-
-*Clean Code, 2nd Edition*, chapter 4 Meaningful Names § Make Meaningful Distinctions (bookCTX chunk 8).
+`list1` and `list2` do not say how the two differ, so a reader has to trace both, and mixing them up looks right.
 
 ## What it reports
 
@@ -18,7 +17,7 @@ Two or more bindings declared in one scope that share a stem and differ only by 
 
 It does not report:
 
-- one-letter stems, because the book accepts ordered coordinates: "it is not hard to keep the arguments of `distance(x1,y1,x2,y2)` in order" (chunk 13);
+- one-letter stems, because coordinates have an order everyone knows: `distance(x1, y1, x2, y2)`;
 - names whose last word is a term with digits in it, which do not form a series: `sha1` and `sha256`, `utf8` and `utf16`, `base64`, `int32`, `es2015`, `ipv4`, `http2` and the like;
 - numbered names in different scopes, or with different stems;
 - property names, which are not bindings.

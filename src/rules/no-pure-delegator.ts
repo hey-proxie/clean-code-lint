@@ -233,11 +233,8 @@ export default defineRule({
   name: "no-pure-delegator",
   type: "suggestion",
   description: "Don't extract the whole body of a function into another one, leaving a function that only passes its parameters on.",
-  book: {
-    entry: "ONE-02",
-    chapter: "10 One Thing § Extract Method Refactoring",
-    passage: "There is no point in extracting the entire body of a function, leaving behind a pure delegator. Such an extraction is not meaningful.",
-  },
+  why: "The new function adds a name and a jump but no meaning: a reader opens it and finds only another call.",
+  source: { entry: "ONE-02", title: "Clean Code, 2nd Edition", section: "chapter 10 One Thing § Extract Method Refactoring" },
   fixable: "code",
   messages: {
     pureDelegator: {

@@ -22,11 +22,8 @@ export default defineRule({
   name: "no-overloaded-constructors",
   type: "suggestion",
   description: "Use named static factory methods instead of overloaded constructors.",
-  book: {
-    entry: "NAM-13",
-    chapter: "4 Meaningful Names § Method Names",
-    passage: "When such constructors are overloaded, it is better to use static factory methods with names that describe the arguments.",
-  },
+  why: "Every overload is called with the same `new`, so only the arguments hint at which one runs; a named factory says it.",
+  source: { entry: "NAM-13", title: "Clean Code, 2nd Edition", section: "chapter 4 Meaningful Names § Method Names" },
   messages: {
     overloaded: {
       problem: "Class `{{name}}` has {{count}} constructor overloads.",

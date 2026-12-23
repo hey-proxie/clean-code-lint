@@ -1,6 +1,6 @@
-# Catalog: the rules of *Clean Code, 2nd Edition*, and how this plugin checks them
+# Catalog: the rules of `recommended`, and where each comes from
 
-This catalog is the plan for every rule in this plugin. It lists each rule, heuristic and smell in *Clean Code: A Handbook of Agile Software Craftsmanship, Second Edition* (Robert C. Martin) that says something about source code. For each one, it records how the plugin checks it. No rule is written until this catalog is approved.
+This catalog is the record of the rules of `recommended` and where each comes from. Its main source is one book, and a rule may come from any source with a stated reason ([ADR 0005](adr/0005-scoped-name-and-reasons-in-our-own-words.md)). It lists each rule, heuristic and smell in *Clean Code: A Handbook of Agile Software Craftsmanship, Second Edition* (Robert C. Martin) that says something about source code. For each one, it records how the plugin checks it. No rule is written until this catalog is approved.
 
 Each entry gives:
 
@@ -20,10 +20,10 @@ Every rule in `recommended` and `recommended-type-checked` is set to `error`, as
 
 Approving this pull request approves the items below. Each one is a choice the book leaves open.
 
-1. **Package name.** `eslint-plugin-clean-code` is taken on npm (pksilen, 0.1.12). The plan says to take the closest free unscoped name. This catalog uses **`eslint-plugin-clean-code-book`** and the rule prefix `clean-code-book/`. A closer spelling, `eslint-plugin-cleancode`, is also free, but it equals the taken name once punctuation is removed. npm's similar-name check would likely refuse it, and readers would confuse the two, which is the "names that differ only slightly" smell (entry NAM-05). The repository keeps its name.
-2. **Thresholds the book does not state.** These are marked **Owner sign-off** in their entries and collected under [Thresholds the book does not state](#thresholds-the-book-does-not-state).
+1. **Package name.** `eslint-plugin-clean-code` is taken on npm (pksilen, 0.1.12). The plan says to take the closest free unscoped name. This catalog uses **`eslint-plugin-clean-code-book`** and the rule prefix `clean-code-book/`. A closer spelling, `eslint-plugin-cleancode`, is also free, but it equals the taken name once punctuation is removed. npm's similar-name check would likely refuse it, and readers would confuse the two, which is the "names that differ only slightly" smell (entry NAM-05). The repository keeps its name. **Since 2026-12-23** the package is `@hey-proxie/clean-code-lint`, with the rule prefix `clean-code/` ([ADR 0005](adr/0005-scoped-name-and-reasons-in-our-own-words.md)).
+2. **Thresholds we chose.** These are marked **Owner sign-off** in their entries and collected under [Thresholds we chose](#thresholds-we-chose).
 3. **Interpretations of a stated threshold, and other choices.** For example, how "indent level" maps to `max-depth`. Each is marked **Owner sign-off** in its entry:
-   - interpretations: FN-01, FN-03, FN-04, FN-05 and CLS-01, collected in the second table under [Thresholds the book does not state](#thresholds-the-book-does-not-state).
+   - interpretations: FN-01, FN-03, FN-04, FN-05 and CLS-01, collected in the second table under [Thresholds we chose](#thresholds-we-chose).
    - choices: FP-03 (no `no-magic-numbers`), CMT-08 (no issue-key check), CMT-10 (`fixme`), NAM-06 (`I`), FH-03 (accumulators exempt, getOrCreate with a passed-in cache reported), FN-02 (large union switches reported), OBJ-01 (getOrCreate callers reported) and TST-01 (`max-lines-per-function` off in test files).
 4. **Custom rules without an autofix.** Each is listed under [Custom rules with no autofix](#custom-rules-with-no-autofix) with its reason. Its rule doc will carry a "Why there is no autofix" section.
 5. **How the known failures of `@george2f/eslint-plugin-clean-code` are kept out.** See [Regression cases](#regression-cases). Some rules still report a getOrCreate, a fluent setter, a parameter object or a discriminated union in a stated case. Each one is listed there with the reason, for approval.
@@ -1137,7 +1137,7 @@ These rules apply to test files only. `recommended` scopes them with `files` glo
 - **Quote:** "Yes, there are times when the signature of a method is an incomplete abstraction and a comment is required. This is especially true when the interface is part of a public API, or an API intended for use by a separate team of developers."
 - **Class:** not lintable. Whether a signature is "an incomplete abstraction" is semantic. This passage is why no comment rule here reports a doc comment that adds information.
 
-## Thresholds the book does not state
+## Thresholds we chose
 
 These values are this catalog's choices. Approving the pull request approves them.
 

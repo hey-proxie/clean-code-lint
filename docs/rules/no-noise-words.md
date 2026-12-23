@@ -5,16 +5,11 @@ Leave noise words out of names: `variable`, a suffix that repeats the declared t
 - **Config:** `recommended`
 - **Fix:** none
 - **Catalog entry:** NAM-08, NAM-11
+- **Source:** *Clean Code, 2nd Edition*, chapter 4 Meaningful Names § Make Meaningful Distinctions; *Clean Code, 2nd Edition*, chapter 4 Meaningful Names § Use Appropriate Parts of Speech (Class Names)
 
-## What the book says
+## Why it matters
 
-> "Noise words are redundant. The word *variable* should never appear in a variable name. The word *table* should never appear in a table name. How is `NameString` better than `Name` ?"
-
-*Clean Code, 2nd Edition*, chapter 4 Meaningful Names § Make Meaningful Distinctions (bookCTX chunk 8).
-
-> "Avoid noise words like `Manager` , `Processor` , `Data` , or `Info` in the name of a class. We already know that classes manage and process data and info-you don't need to tell us."
-
-*Clean Code, 2nd Edition*, chapter 4 Meaningful Names § Use Appropriate Parts of Speech (Class Names) (bookCTX chunk 8).
+A word that adds nothing still has to be read, and it hides that the name does not say what the thing is.
 
 ## What it reports
 
@@ -24,11 +19,11 @@ Leave noise words out of names: `variable`, a suffix that repeats the declared t
 
 It does not report:
 
-- the word *table*: the book means database tables, which have no syntax here;
+- the word *table*: it is noise in the name of a database table, which has no syntax here;
 - other words that contain these letters: `variables`, `invariable`, `Database`, `Metadata`, `Information`;
 - a suffix with no annotation, or an annotation of another type (`nameString` alone, `idObject: number`): without the type, the word may mean something else;
 - a name that is only the type's word (`string: string`), which has nothing to drop;
-- `variable` alone, or as a word inside a longer name (`variable`, `variableWord`, `VARIABLE_DEFS`): it names the thing itself, which in code about code is a variable, and has nothing to drop. *Use Solution Domain Names* (chapter 4): "go ahead and use computer science (CS) terms". A trailing `variable` after a CS term (`loopVariable`) is still reported, because without types the rule cannot tell it from `nameVariable`;
+- `variable` alone, or as a word inside a longer name (`variable`, `variableWord`, `VARIABLE_DEFS`): it names the thing itself, which in code about code is a variable, and has nothing to drop. A trailing `variable` after a computer science term (`loopVariable`) is still reported, because without types the rule cannot tell it from `nameVariable`;
 - function names, methods, imported names and destructuring keys, which name something declared elsewhere.
 
 ## Examples

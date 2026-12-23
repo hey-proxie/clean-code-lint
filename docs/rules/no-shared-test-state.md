@@ -5,12 +5,11 @@ A test does not assign variables declared outside it, so no test sets up the con
 - **Config:** `recommended` (test files only: `*.test.*`, `*.spec.*`, `__tests__/`)
 - **Fix:** none
 - **Catalog entry:** TST-04
+- **Source:** *Clean Code, 2nd Edition*, chapter 15 Clean Tests § Isolated
 
-## What the book says
+## Why it matters
 
-> "Tests should not depend on each other. One test should not set up the conditions for the next test. You should be able to run each test independently and run the tests in any order you like."
-
-*Clean Code, 2nd Edition*, chapter 15 Clean Tests § Isolated (bookCTX chunk 24).
+A test that relies on what another left behind fails when it runs alone or in another order, and the cause is hard to find.
 
 ## What it reports
 

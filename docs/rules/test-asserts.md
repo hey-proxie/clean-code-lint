@@ -5,12 +5,11 @@ Every test asserts, so it passes or fails by itself.
 - **Config:** `recommended` (test files only: `*.test.*`, `*.spec.*`, `__tests__/`)
 - **Fix:** none
 - **Catalog entry:** TST-05
+- **Source:** *Clean Code, 2nd Edition*, chapter 15 Clean Tests § Self-Validating
 
-## What the book says
+## Why it matters
 
-> "The tests should have a boolean output. Either they pass or they fail. You should not have to read through a log file to tell whether the tests pass."
-
-*Clean Code, 2nd Edition*, chapter 15 Clean Tests § Self-Validating (bookCTX chunk 24).
+A test that checks nothing passes whatever the code does, so it looks like protection and gives none.
 
 ## What it reports
 
@@ -18,7 +17,7 @@ An `it` or `test` callback that makes no assertion, including the `.only`, `.con
 
 A call is an assertion when:
 
-- its callee starts with `expect` or `assert`: `expect(…)`, `expect.assertions(1)`, `assert(…)`, `assert.equal(…)`, `assert.strict.deepEqual(…)`, and the book's composed assertions such as `assertTaxFor(…)` or `expectTax(…)`,
+- its callee starts with `expect` or `assert`: `expect(…)`, `expect.assertions(1)`, `assert(…)`, `assert.equal(…)`, `assert.strict.deepEqual(…)`, and composed assertions such as `assertTaxFor(…)` or `expectTax(…)`,
 - a property in its callee is named exactly `assert` or `expect`: `node:test`'s `t.assert.strictEqual(…)`, Vitest's `context.expect(…)`, `chai.expect(…)`, `sinon.assert.calledOnce(…)`, supertest's `request(app).get("/").expect(200)`. A property that only starts with them (`user.assertValid()`) is not counted, because a method of the code under test can have that name,
 - its callee, or the object at the root of a member callee, is a binding imported or required at the top of the file from an assertion module, under any local name:
   - every import of `assert`, `node:assert`, `assert/strict`, `node:assert/strict` and `chai`: `import { equal } from "node:assert/strict"` then `equal(…)`, `import { strict } from "node:assert"` then `strict.equal(…)`, `import * as a from "node:assert"` then `a.ok(…)`, `import check from "assert/strict"`,
@@ -35,7 +34,7 @@ It does not check:
 - `describe`, which is a group of tests,
 - a test that is skipped (`.skip`, `xit`, `{ skip: true }`, `{ skip: "reason" }`) or a to-do (`.todo`, `{ todo: true }`), as the catalog says; `no-disabled-tests` deals with skipped tests,
 - a test with no callback (Mocha's pending `it("name")`), or one whose callback is passed by name (`it("adds", checkAddition)`), because the body is not there to read,
-- an assertion in a helper defined elsewhere and called from the test, unless the helper's name starts with `assert` or `expect` or is in `assertFunctionNames`. Naming the helper as an assertion is the book's composed-assertion style.
+- an assertion in a helper defined elsewhere and called from the test, unless the helper's name starts with `assert` or `expect` or is in `assertFunctionNames`. Naming the helper as an assertion tells the reader what it does too.
 
 ## Examples
 

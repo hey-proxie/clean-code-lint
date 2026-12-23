@@ -1,9 +1,8 @@
 /**
- * One shape for every rule in this plugin, so each report reads the same way to an agent: the problem, the passage of
- * *Clean Code, 2nd Edition* it breaks (or, for a rule of the opt-in `ai` config, the AI pattern and its harm; for one of the opt-in
- * `typescript`, `node` or `react` config, the passage of its TypeScript, Node or React book; for one of the `jsdoc` config, its passage of *Clean Code* in the same form), and the refactor. Rules are written against the rule API ESLint
- * and Oxlint share (ADR 0002), so `create` sees only `context.sourceCode`, `context.options`, `context.report` and the
- * visitor object.
+ * One shape for every rule in this plugin, so each report reads the same way to a person or an agent: the problem, why it matters
+ * in our own words, and the refactor (ADR 0005). A rule of the opt-in `ai` config names its AI pattern and the harm it does in place
+ * of the reason. Rules are written against the rule API ESLint and Oxlint share (ADR 0002), so `create` sees only
+ * `context.sourceCode`, `context.options`, `context.report` and the visitor object.
  */
 import type { Rule } from "eslint";
 
@@ -24,19 +23,19 @@ export const REACT_RULE_PREFIX = "react-";
 /** The rules of the opt-in `jsdoc` config are named `jsdoc-<name>`, and their doc pages are under `docs/rules/jsdoc/`. */
 export const JSDOC_RULE_PREFIX = "jsdoc-";
 
-/** The passage a rule enforces: the chapter and section, and the quote copied from the catalog entry. */
-export interface BookSource {
+/** Where a rule comes from: a short reference for its doc page. The reason a report gives is the rule's own `why`. */
+export interface RuleSource {
   /** The catalog entry id, such as `FH-01`. */
   entry: string;
-  /** Chapter number, title and section, such as `8 Function Heuristics § Flag Arguments`. */
-  chapter: string;
-  /** A short verbatim passage from the catalog entry's quote. */
-  passage: string;
+  /** The title of the source, such as `Clean Code, 2nd Edition`. */
+  title: string;
+  /** The part of it, such as `chapter 8 Function Heuristics § Flag Arguments`. */
+  section: string;
 }
 
 /**
- * The habit of AI-generated code an `ai` rule checks, from its `docs/catalog-ai.md` entry. It takes the place of a book
- * passage: an `ai` rule is justified by the pattern and the harm it does, not by the book (ADR 0003).
+ * The habit of AI-generated code an `ai` rule checks, from its `docs/catalog-ai.md` entry. It takes the place of
+ * a `why` and a source: an `ai` rule is justified by the pattern and the harm it does (ADR 0003).
  */
 export interface AiPattern {
   /** The catalog entry id, such as `AI-01`. */
@@ -47,25 +46,11 @@ export interface AiPattern {
   harm: string;
 }
 
-/**
- * The passage of a language book a `typescript`, `node` or `react` rule enforces, from its entry in `docs/catalog-typescript.md`,
- * `docs/catalog-node.md` or `docs/catalog-react.md`. It takes the place of a passage of *Clean Code*: these configs' rules come
- * from the TypeScript, Node and React books in the bookCTX library (ADR 0004).
- */
-export interface LanguageSource {
-  /** The catalog entry id, such as `TS-04`, `NODE-01` or `RCT-06`. */
-  entry: string;
-  /** The book's title, such as `Distributed Systems with Node.js`. */
-  book: string;
-  /** The section the passage sits under, such as `§ Event Loop Tips`. */
-  section: string;
-  /** A short verbatim passage from the catalog entry's quote. */
-  passage: string;
-}
-
 /** One report a rule can make. `problem` may use `{{placeholders}}` filled from the report's `data`. */
 export interface MessageSpec {
   problem: string;
+  /** The reason for this report, where the rule's own `why` does not fit it. */
+  why?: string;
   refactor: string;
 }
 
@@ -84,21 +69,18 @@ interface SpecBase<Options extends unknown[]> {
 }
 
 export interface RuleSpec<Options extends unknown[] = unknown[]> extends SpecBase<Options> {
-  book: BookSource;
+  /** One sentence in our own words: what goes wrong for the reader or the program when the rule is broken. */
+  why: string;
+  source: RuleSource;
 }
 
-/** An `ai` rule: report-only, so it has no `fixable`, and it names the AI pattern where a book rule names its passage. */
+/** An `ai` rule: report-only, so it has no `fixable`, and it names the AI pattern where another rule gives its `why`. */
 export interface AiRuleSpec<Options extends unknown[] = unknown[]> extends Omit<SpecBase<Options>, "fixable" | "requiresTypeChecking"> {
   pattern: AiPattern;
 }
 
-/**
- * A `typescript`, `node` or `react` rule: report-only, like an `ai` rule, and it names its language book where a book rule names
- * *Clean Code*.
- */
-export interface LanguageRuleSpec<Options extends unknown[] = unknown[]> extends Omit<SpecBase<Options>, "fixable" | "requiresTypeChecking"> {
-  source: LanguageSource;
-}
+/** A `typescript`, `node`, `react` or `jsdoc` rule: report-only, like an `ai` rule. */
+export type LanguageRuleSpec<Options extends unknown[] = unknown[]> = Omit<RuleSpec<Options>, "fixable" | "requiresTypeChecking">;
 
 interface DocsBase {
   description: string;
@@ -106,11 +88,10 @@ interface DocsBase {
   requiresTypeChecking: boolean;
 }
 
-/** A book rule's docs carry its passage, an `ai` rule's its pattern, and a language rule's its language book's passage. */
+/** An `ai` rule's docs carry its pattern, and every other rule's its reason and its source. */
 export type CleanCodeDocs =
-  | (DocsBase & { book: BookSource; pattern?: never; source?: never })
-  | (DocsBase & { pattern: AiPattern; book?: never; source?: never })
-  | (DocsBase & { source: LanguageSource; book?: never; pattern?: never });
+  | (DocsBase & { why: string; source: RuleSource; pattern?: never })
+  | (DocsBase & { pattern: AiPattern; why?: never; source?: never });
 
 export type CleanCodeRule = Rule.RuleModule & { meta: Rule.RuleMetaData & { docs: CleanCodeDocs } };
 
@@ -119,14 +100,15 @@ export function defineRule<Options extends unknown[]>(spec: RuleSpec<Options>): 
     description: spec.description,
     url: docsUrl(spec.name),
     requiresTypeChecking: spec.requiresTypeChecking ?? false,
-    book: spec.book,
+    why: spec.why,
+    source: spec.source,
   };
-  return buildRule(spec, docs, (message) => bookMessage(message, spec.book));
+  return buildRule(spec, docs, (message) => reasonedMessage(message, spec.why));
 }
 
-/** The text of `message`: its problem, then the passage of `book`, then its refactor. */
-export function bookMessage(message: MessageSpec, book: BookSource): string {
-  return `${message.problem} Clean Code, ${book.chapter}: "${book.passage}" Refactor: ${message.refactor}`;
+/** The text of `message`: its problem, then its own reason or else the rule's `why`, then its refactor. */
+export function reasonedMessage(message: MessageSpec, why: string): string {
+  return `${message.problem} Why: ${message.why ?? why} Refactor: ${message.refactor}`;
 }
 
 /** Where the doc page of rule `ruleName` is served from: the published package's own `docs/rules/`, so the link moves with the package. */
@@ -176,10 +158,6 @@ export function reactDocsUrl(ruleName: string): string {
   return `https://unpkg.com/${PACKAGE_NAME}/docs/rules/react/${ruleName}.md`;
 }
 
-/**
- * The `jsdoc` rule `spec` describes. It names its passage of *Clean Code* the way a language rule names its book's: as
- * `Clean Code, 2nd Edition`, its section and a short verbatim passage.
- */
 export function defineJsdocRule<Options extends unknown[]>(spec: LanguageRuleSpec<Options>): CleanCodeRule {
   return defineLanguageRule(spec, jsdocDocsUrl(spec.name));
 }
@@ -190,13 +168,8 @@ export function jsdocDocsUrl(ruleName: string): string {
 }
 
 function defineLanguageRule<Options extends unknown[]>(spec: LanguageRuleSpec<Options>, url: string): CleanCodeRule {
-  const docs: CleanCodeDocs = { description: spec.description, url, requiresTypeChecking: false, source: spec.source };
-  return buildRule(spec, docs, (message) => languageMessage(message, spec.source));
-}
-
-/** The text of a `typescript`, `node`, `react` or `jsdoc` rule's `message`: its problem, then the passage from `source`, then its refactor. */
-export function languageMessage(message: MessageSpec, source: LanguageSource): string {
-  return `${message.problem} ${source.book}, ${source.section}: "${source.passage}" Refactor: ${message.refactor}`;
+  const docs: CleanCodeDocs = { description: spec.description, url, requiresTypeChecking: false, why: spec.why, source: spec.source };
+  return buildRule(spec, docs, (message) => reasonedMessage(message, spec.why));
 }
 
 function buildRule<Options extends unknown[]>(spec: SpecBase<Options>, docs: CleanCodeDocs, write: (message: MessageSpec) => string): CleanCodeRule {

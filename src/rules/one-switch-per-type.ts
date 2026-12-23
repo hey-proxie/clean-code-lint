@@ -10,11 +10,8 @@ export default defineRule({
   name: "one-switch-per-type",
   type: "suggestion",
   description: "Switch at most once on a class's own type code.",
-  book: {
-    entry: "OBJ-05",
-    chapter: "12 Objects and Data Structures § The OO/Procedural Trade-off",
-    passage: "there should be, at most, one for each switchable type; and the cases within them must create the polymorphic objects that the rest of the system uses.",
-  },
+  why: "With several switches on one type, a new kind has to be added to each, and the one that is forgotten fails at run time.",
+  source: { entry: "OBJ-05", title: "Clean Code, 2nd Edition", section: "chapter 12 Objects and Data Structures § The OO/Procedural Trade-off" },
   messages: {
     secondSwitch: {
       problem: "Class `{{className}}` switches on its type code `this.{{member}}` again; the first `switch` on it is on line {{firstLine}}.",

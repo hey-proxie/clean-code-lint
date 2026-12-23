@@ -17,11 +17,8 @@ export default defineRule<[Options]>({
   name: "test-asserts",
   type: "problem",
   description: "Every test asserts, so it passes or fails by itself.",
-  book: {
-    entry: "TST-05",
-    chapter: "15 Clean Tests § Self-Validating",
-    passage: "The tests should have a boolean output. Either they pass or they fail. You should not have to read through a log file to tell whether the tests pass.",
-  },
+  why: "A test that checks nothing passes whatever the code does, so it looks like protection and gives none.",
+  source: { entry: "TST-05", title: "Clean Code, 2nd Edition", section: "chapter 15 Clean Tests § Self-Validating" },
   messages: {
     noAssertion: {
       problem: "This test makes no assertion, so it passes whatever the code does and someone has to read its output to know whether it worked.",

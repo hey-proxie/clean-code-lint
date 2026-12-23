@@ -5,13 +5,12 @@ Do not end a name in `List`, `Array`, `Map` or `Set` unless the value is that ki
 - **Config:** `recommended-type-checked`
 - **Fix:** none
 - **Catalog entry:** NAM-03
+- **Source:** *Clean Code, 2nd Edition*, chapter 4 Meaningful Names § Avoid Disinformation
 - **Type information:** required. The rule reads types through typescript-eslint's `projectService`. Without type information it reports nothing.
 
-## What the book says
+## Why it matters
 
-> "Programmers must avoid leaving false clues that obscure the meaning of code. For example, do not refer to a grouping of accounts as an `accountList` unless it's actually a `List` ."
-
-*Clean Code, 2nd Edition*, chapter 4 Meaningful Names § Avoid Disinformation (bookCTX chunk 8).
+A name that promises a list, and holds something else, makes the next person call methods that are not there.
 
 ## What it reports
 
@@ -21,7 +20,7 @@ A variable, parameter (including destructured ones and parameter properties), `c
 - `Map`: a `Map`, `ReadonlyMap` or `WeakMap`, or a class that extends one.
 - `Set`: a `Set`, `ReadonlySet` or `WeakSet`, or a class that extends one.
 
-A class or interface named for the container (`LinkedList`, `HashMap`, `SortedSet`) also counts, as a `LinkedList` is a list in the book's sense. A type alias does not: `type AccountMap = Record<string, Account>` is a plain object, and `accountMap: AccountMap` is reported. `null` and `undefined` are ignored (`string[] | undefined` is a list), and every other member of a union must be the container.
+A class or interface named for the container (`LinkedList`, `HashMap`, `SortedSet`) also counts, as a `LinkedList` is a kind of list. A type alias does not: `type AccountMap = Record<string, Account>` is a plain object, and `accountMap: AccountMap` is reported. `null` and `undefined` are ignored (`string[] | undefined` is a list), and every other member of a union must be the container.
 
 It does not report:
 

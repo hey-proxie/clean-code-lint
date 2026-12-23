@@ -5,12 +5,11 @@ Tell errors apart by their `code` or their class, not by matching the text of th
 - **Config:** `node`
 - **Fix:** no
 - **Catalog entry:** NODE-06 in [`docs/catalog-node.md`](../../catalog-node.md)
+- **Source:** *Distributed Systems with Node.js*, Thomas Hunter II, § Exceptions, Rejections, and Emitted Errors
 
-## What the book says
+## Why it matters
 
-> "The most common approach for targeting specific errors is to parse the actual `.message` field. When doing this, your application will need to inspect text meant for human consumption-for example, using `e.message.startsWith('Had to fallback')` . This is unfortunately quite error prone!"
-
-*Distributed Systems with Node.js*, Thomas Hunter II, § Exceptions, Rejections, and Emitted Errors (bookCTX `distributed-systems-with-node-js` chunk 21).
+Messages are written for people and change between versions, so code that matches their text breaks without warning; a `code` stays.
 
 ## What it reports
 
@@ -23,10 +22,10 @@ Inside a `catch` clause, or a callback passed to `.catch(…)`, on its error par
 It does not report:
 
 - reading `e.message` to log it, or to put it in a new error;
-- `e.code === …` and `e instanceof …`, which are the book's alternatives;
+- `e.code === …` and `e instanceof …`, which are the alternatives;
 - the message of any other value, or a name inside the `catch` that shadows its parameter.
 
-The book adds that "there's currently no perfect solution to the error-differentiation problem in the Node.js ecosystem", and a library that gives no `code` leaves the message as the only signal. So the rule only reports, with neither a fix nor a suggestion, and its message says to ask the library for a `code`. Where none exists yet, turn the rule off with a directive at that line.
+A library that gives no `code` leaves the message as the only signal. So the rule only reports, with neither a fix nor a suggestion, and its message says to ask the library for a `code`. Where none exists yet, turn the rule off with a directive at that line.
 
 ## Examples
 

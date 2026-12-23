@@ -1,7 +1,7 @@
 /**
  * The ESLint plugin: its rules and its two flat configs.
  *
- * - `recommended`: every custom rule that needs only syntax, and the built-in rules the catalog maps to the book, for
+ * - `recommended`: every custom rule that needs only syntax, and the built-in rules the catalog adds, for
  *   JavaScript, TypeScript, JSX and TSX. TypeScript files are parsed with typescript-eslint's parser, JavaScript with ESLint's own.
  * - `recommended-type-checked`: `recommended`, plus the rules that need type information, with typescript-eslint's
  *   `projectService` turned on.

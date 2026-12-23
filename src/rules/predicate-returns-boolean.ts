@@ -11,11 +11,8 @@ export default defineRule({
   name: "predicate-returns-boolean",
   type: "suggestion",
   description: "A function named as a question (`is`, `has`, `can`, `should`) returns a boolean.",
-  book: {
-    entry: "NAM-12",
-    chapter: "4 Meaningful Names § Method Names; Appendix, The Clean Code Debate",
-    passage: "If a reader trusts the name `isMultipleOfNthPrimeFactor` (which suggests a predicate with no side effects) and doesn't bother to read its code, they will not realize that it has side effects",
-  },
+  why: "A name like `isReady` promises yes or no; any other value makes callers guess what counts as true.",
+  source: { entry: "NAM-12", title: "Clean Code, 2nd Edition", section: "chapter 4 Meaningful Names § Method Names; Appendix, The Clean Code Debate" },
   requiresTypeChecking: true,
   messages: {
     notBoolean: {

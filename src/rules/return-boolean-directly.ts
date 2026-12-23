@@ -11,11 +11,8 @@ export default defineRule({
   name: "return-boolean-directly",
   type: "suggestion",
   description: "Return a boolean expression directly instead of branching to `return true` and `return false`.",
-  book: {
-    entry: "CD-01",
-    chapter: "21 Continuous Design § Return Boolean Expressions",
-    passage: "We rarely say that things are flat-out wrong in programming, but this is one of those cases. Simply (and we don't use that word lightly) return the boolean expression",
-  },
+  why: "The condition already is the answer; branching on it adds lines to read and a chance to get the two results the wrong way round.",
+  source: { entry: "CD-01", title: "Clean Code, 2nd Edition", section: "chapter 21 Continuous Design § Return Boolean Expressions" },
   fixable: "code",
   messages: {
     branchToBoolean: {

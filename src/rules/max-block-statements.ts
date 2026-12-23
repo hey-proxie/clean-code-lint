@@ -48,11 +48,8 @@ export default defineRule<Options>({
   name: "max-block-statements",
   type: "suggestion",
   description: "Keep the blocks inside `if`, `else`, loops, `try`, `catch` and `finally` to one or two statements.",
-  book: {
-    entry: "FN-05",
-    chapter: "7 Clean Functions § Well-Written Prose",
-    passage: "Keeping functions very small implies that the blocks within `if` statements, `else` statements, `while` statements, and so on will be only one or two lines long. Often that block will contain a call to another function.",
-  },
+  why: "A long block has to be read line by line to learn what the branch does; a call with a good name says it at once.",
+  source: { entry: "FN-05", title: "Clean Code, 2nd Edition", section: "chapter 7 Clean Functions § Well-Written Prose" },
   messages: {
     tooManyStatements: {
       problem: "This `{{kind}}` block has {{count}} statements, more than {{max}}.",

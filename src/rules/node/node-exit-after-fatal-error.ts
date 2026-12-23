@@ -54,12 +54,8 @@ export default defineNodeRule({
   name: "node-exit-after-fatal-error",
   type: "problem",
   description: "A handler for an uncaught exception or an unhandled rejection ends the process; it does not log the error and carry on.",
-  source: {
-    entry: "NODE-04",
-    book: "Distributed Systems with Node.js",
-    section: "§ Exceptions, Rejections, and Emitted Errors",
-    passage: "it's important to not allow the process to continue running since it is likely in an invalid state.",
-  },
+  why: "After an error nobody caught, the process may hold half-finished work and wrong state, and carrying on can damage real data.",
+  source: { entry: "NODE-04", title: "Distributed Systems with Node.js", section: "§ Exceptions, Rejections, and Emitted Errors" },
   messages: {
     keepsRunning: {
       problem: "This handler for a fatal error never ends the process, so it keeps running in a state nothing expected.",

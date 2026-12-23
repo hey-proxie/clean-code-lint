@@ -5,12 +5,8 @@ export default defineTypescriptRule({
   name: "ts-no-definite-assignment-assertion",
   type: "suggestion",
   description: "Assign a variable or a class field where it is declared, instead of asserting with `!` that it will be.",
-  source: {
-    entry: "TS-04",
-    book: "Programming TypeScript",
-    section: "§ Definite Assignment Assertions",
-    passage: "if you find yourself using definite assignment assertions often, you might be doing something wrong.",
-  },
+  why: "The `!` turns off the check that would catch a missing assignment, so the mistake shows up as `undefined` at run time.",
+  source: { entry: "TS-04", title: "Programming TypeScript", section: "§ Definite Assignment Assertions" },
   messages: {
     variable: {
       problem: "`{{name}}!` tells TypeScript the variable is assigned before it is read, so the compiler no longer checks that it is.",

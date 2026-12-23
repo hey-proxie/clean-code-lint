@@ -56,11 +56,8 @@ export default defineRule<Options>({
   name: "no-complex-condition",
   type: "suggestion",
   description: "Extract a condition that mixes `&&` and `||`, or joins more than three operands, into a named predicate.",
-  book: {
-    entry: "ONE-04",
-    chapter: "13 Clean Classes § Fixing the Problem",
-    passage: "Those details don't make it clear why we're heading into a certain piece of code. An extracted predicate's method name can impart immediate understanding.",
-  },
+  why: "A reader has to work out every operand to learn when the branch runs, where a named predicate tells them.",
+  source: { entry: "ONE-04", title: "Clean Code, 2nd Edition", section: "chapter 13 Clean Classes § Fixing the Problem" },
   messages: {
     mixed: {
       problem: "This `{{kind}}` condition mixes `&&` and `||`.",

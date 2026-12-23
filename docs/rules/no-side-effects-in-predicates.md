@@ -5,16 +5,11 @@ A function named as a predicate (`is…`, `has…`, `can…`, `should…`) must 
 - **Config:** `recommended`
 - **Fix:** none
 - **Catalog entry:** NAM-12
+- **Source:** *Clean Code, 2nd Edition*, Appendix, The Clean Code Debate; *Clean Code, 2nd Edition*, chapter 4 Meaningful Names § Method Names
 
-## What the book says
+## Why it matters
 
-> "If a reader trusts the name `isMultipleOfNthPrimeFactor` (which suggests a predicate with no side effects) and doesn't bother to read its code, they will not realize that it has side effects"
-
-*Clean Code, 2nd Edition*, Appendix, The Clean Code Debate (bookCTX chunk 41).
-
-> "Depending on your language, accessors, mutators, and predicates should be named according to the local convention. In Java, they are named for their value and prefixed with `get` , `set` , and `is` according to the JavaBeans standard."
-
-*Clean Code, 2nd Edition*, chapter 4 Meaningful Names § Method Names (bookCTX chunk 8).
+A reader trusts a name like `isReady` to answer only, so a change hidden behind it is found late, while hunting a bug.
 
 ## What it reports
 

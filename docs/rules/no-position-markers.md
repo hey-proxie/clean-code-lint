@@ -5,12 +5,11 @@ Remove banner comments made of long runs of punctuation.
 - **Config:** `recommended`
 - **Fix:** yes
 - **Catalog entry:** CMT-07
+- **Source:** *Clean Code, 2nd Edition*, chapter 5 Comments § Position Markers
 
-## What the book says
+## Why it matters
 
-> "There are rare times when it makes sense to gather certain functions together beneath a banner like this. But in general, they are clutter that should be avoided-especially the noisy train of slashes at the end."
-
-*Clean Code, 2nd Edition*, chapter 5 Comments § Position Markers (bookCTX chunk 10).
+A banner draws the eye away from the code, and a file that needs one to find its parts is usually several files.
 
 ## What it reports
 

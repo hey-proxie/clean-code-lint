@@ -5,15 +5,12 @@ Do not extend a concrete class of the project, and do not override its concrete 
 - **Config:** `recommended-type-checked`
 - **Fix:** none
 - **Catalog entries:** SOL-05, SOL-06
+- **Source:** *Clean Code, 2nd Edition*, chapter 19 The SOLID Principles § Stable Abstractions
 - **Type information:** required. The rule reads types through typescript-eslint's `projectService`. Without type information it reports nothing.
 
-## What the book says
+## Why it matters
 
-> "**Don't derive from volatile concrete classes.** This is a corollary to the previous rule, but it bears special mention. In statically typed languages, inheritance is the strongest and most rigid of all the source code relationships, and it should be used with great care."
-
-> "**Don't override concrete functions.** Concrete functions often require source code dependencies. When you override those functions, you do not eliminate those dependencies-indeed, you *inherit* them. To manage those dependencies you should make the function abstract and create multiple implementations."
-
-*Clean Code, 2nd Edition*, chapter 19 The SOLID Principles § Stable Abstractions (bookCTX chunk 27).
+A subclass of a working class depends on its details, so a change made for the parent can quietly break the child.
 
 ## What it reports
 
@@ -22,13 +19,13 @@ Do not extend a concrete class of the project, and do not override its concrete 
 
 It does not report:
 
-- a base class from the TypeScript library or `node_modules`: `Error`, `Map`, `Promise`, a framework's classes. The book calls out "the *volatile* concrete elements of our system", and these are stable. Overriding their methods is not reported either.
+- a base class from the TypeScript library or `node_modules`: `Error`, `Map`, `Promise`, a framework's classes. The risk is in classes that change often, and these are stable. Overriding their methods is not reported either.
 - implementing an abstract method, or adding a new one.
 - `implements`, which is not inheritance.
 - a base whose type is not a class (`any`, a mixin's result).
 - constructors, and static methods.
 
-A project's own concrete error class is a project class, so `class NotFound extends AppError` is reported when `AppError` is not abstract. Making `AppError` abstract keeps the hierarchy and ends the report. The book says these rules "are actually more like warnings": a project that wants concrete error hierarchies can turn the rule off for those files.
+A project's own concrete error class is a project class, so `class NotFound extends AppError` is reported when `AppError` is not abstract. Making `AppError` abstract keeps the hierarchy and ends the report. A project that wants concrete error hierarchies can turn the rule off for those files.
 
 ## Examples
 

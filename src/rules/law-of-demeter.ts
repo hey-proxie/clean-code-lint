@@ -49,7 +49,7 @@ function isObjectResult(services: TypeServices, type: ts.Type): boolean {
 }
 
 /**
- * Whether `type` is an *object* in the book's sense: an instance of a class declared in the project (which `services`
+ * Whether `type` is an *object*, which hides its data, and not a data structure: an instance of a class declared in the project (which `services`
  * knows), with at least one method and at least one `private`, `protected` or `#private` field. Interfaces, type
  * aliases and classes with only public fields are data structures, and library types are left out.
  */
@@ -120,11 +120,8 @@ export default defineRule({
   name: "law-of-demeter",
   type: "suggestion",
   description: "Do not call methods on objects returned by other method calls: talk to friends, not to strangers.",
-  book: {
-    entry: "OBJ-01",
-    chapter: "12 Objects and Data Structures § The Law of Demeter",
-    passage: "The method should not invoke methods on objects that are returned by any of the allowed functions. In other words, be shy, talk to friends, and don't talk to strangers.",
-  },
+  why: "A call that reaches through one object into another depends on how both are built, so a change deep inside breaks code far away.",
+  source: { entry: "OBJ-01", title: "Clean Code, 2nd Edition", section: "chapter 12 Objects and Data Structures § The Law of Demeter" },
   requiresTypeChecking: true,
   messages: {
     stranger: {

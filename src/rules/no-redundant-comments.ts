@@ -191,11 +191,8 @@ export default defineRule({
   name: "no-redundant-comments",
   type: "suggestion",
   description: "Delete doc comments and `@param` tags that only restate the name.",
-  book: {
-    entry: "CMT-03",
-    chapter: "5 Comments § Redundant Comments, § Noise Comments",
-    passage: "Sometimes you see comments that are nothing but noise. They restate the obvious and provide no new information.",
-  },
+  why: "A comment that repeats the name tells a reader nothing, and teaches them to skip the comments that do matter.",
+  source: { entry: "CMT-03", title: "Clean Code, 2nd Edition", section: "chapter 5 Comments § Redundant Comments, § Noise Comments" },
   fixable: "code",
   messages: {
     restatesName: {

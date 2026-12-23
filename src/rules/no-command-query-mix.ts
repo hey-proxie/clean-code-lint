@@ -188,11 +188,8 @@ export default defineRule<[Options]>({
   name: "no-command-query-mix",
   type: "suggestion",
   description: "A function used as a condition either answers something or does something, not both.",
-  book: {
-    entry: "FH-04",
-    chapter: "8 Function Heuristics § Command Query Separation",
-    passage: "Under the CQS convention, functions either do something or answer something, but not both.",
-  },
+  why: "A condition reads like a question, so nobody expects that asking it also changes something.",
+  source: { entry: "FH-04", title: "Clean Code, 2nd Edition", section: "chapter 8 Function Heuristics § Command Query Separation" },
   messages: {
     commandAsQuery: {
       problem: "`{{callee}}()` is tested as a condition, but it also changes state (it writes `{{state}}`), so the reader cannot tell whether this asks a question or gives a command.",

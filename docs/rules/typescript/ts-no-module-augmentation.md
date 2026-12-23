@@ -5,26 +5,25 @@ Wrap a module and export the wrapper, instead of augmenting the module with `dec
 - **Config:** `typescript`
 - **Fix:** no
 - **Catalog entry:** TS-15 in [`docs/catalog-typescript.md`](../../catalog-typescript.md)
+- **Source:** *Programming TypeScript*, Boris Cherny, § Modules
 
-## What the book says
+## Why it matters
 
-> "As noted at the start of this section, it's good practice to avoid this pattern when possible (even though it's cool) because it can make your modules brittle and dependent on load order. Instead, try to use composition so that your module extensions consume the module they're extending, and export a wrapper rather than modifying that module."
-
-*Programming TypeScript*, Boris Cherny, § Modules (bookCTX `programming-typescript` chunk 20).
+The change applies everywhere, but only once the file that makes it is loaded, so code can work or break by import order.
 
 ## What it reports
 
-A `declare module "<specifier>" { … }` whose name is a string, in a file that has an `import` or an `export` (a module). That is the augmentation form the book shows: `import 'react'`, then `declare module 'react'`.
+A `declare module "<specifier>" { … }` whose name is a string, in a file that has an `import` or an `export` (a module). That is the usual form of an augmentation: `import 'react'`, then `declare module 'react'`.
 
 It does not report:
 
 - the same declaration in a file with no `import` or `export`, such as a script-mode `.d.ts` file, which declares the types of an untyped module rather than changing a typed one;
-- `declare global { … }`, which the book uses to extend a built-in prototype safely;
+- `declare global { … }`, the way to extend a built-in prototype;
 - `declare module Orders { … }` or `namespace Orders { … }`, whose name is an identifier.
 
-## Where this departs from the book
+## Where this departs from its source
 
-The book says of augmentation that "it doesn't matter whether our extension file is in module mode or script mode", so a script-mode file can augment a module too. From the syntax alone, the rule cannot tell that from an ambient declaration of an untyped module, and leaves both alone.
+A script-mode file can augment a module too, and the source treats both alike. From the syntax alone, the rule cannot tell that from an ambient declaration of an untyped module, and leaves both alone.
 
 ## Examples
 

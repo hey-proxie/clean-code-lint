@@ -5,12 +5,11 @@ Delete change-log comments; version control keeps the history.
 - **Config:** `recommended`
 - **Fix:** yes
 - **Catalog entry:** CMT-06
+- **Source:** *Clean Code, 2nd Edition*, chapter 5 Comments § Journal Comments
 
-## What the book says
+## Why it matters
 
-> "Nowadays, however, these long journals are just more clutter to obfuscate the module. They should be completely removed. Let the source code control system keep the journal for you."
-
-*Clean Code, 2nd Edition*, chapter 5 Comments § Journal Comments (bookCTX chunk 10).
+Version control keeps the same history in full and without mistakes; a log kept by hand only pushes the code down the page.
 
 ## What it reports
 

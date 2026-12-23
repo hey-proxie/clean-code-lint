@@ -5,12 +5,11 @@ Delete bylines and `@author` tags; version control records who changed what.
 - **Config:** `recommended`
 - **Fix:** partial
 - **Catalog entry:** CMT-08
+- **Source:** *Clean Code, 2nd Edition*, chapter 5 Comments § Attributions and Bylines
 
-## What the book says
+## Why it matters
 
-> "Source code control systems are very good at remembering who added what, when. There is no need to pollute the code with little bylines."
-
-*Clean Code, 2nd Edition*, chapter 5 Comments § Attributions and Bylines (bookCTX chunk 10).
+Version control already records who wrote each line, and it stays right when the code changes hands; a byline does not.
 
 ## What it reports
 
@@ -22,7 +21,7 @@ It does not report:
 - `// Created by Object.create(null), so it has no prototype`: what follows `by` is code, not a person,
 - `// Added by the build step`: lower-case words are not a person,
 - `/** Created by ConnectionPool. */` and `// Modified by Terser`: one capitalised word is a class or a tool, not a person,
-- issue keys and pull request numbers (`ABC-123`, `#456`). The book says to put them in commit messages, but a pattern like `ABC-123` also matches part numbers, standards (`ISO-8601`) and error codes,
+- issue keys and pull request numbers (`ABC-123`, `#456`). They belong in commit messages, but a pattern like `ABC-123` also matches part numbers, standards (`ISO-8601`) and error codes,
 - directive comments (`/*! … */`, `@license` and the others), which no fix may change; a legal header keeps its author line.
 
 ## Examples

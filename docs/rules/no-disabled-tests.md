@@ -5,12 +5,11 @@ Don't turn failing tests off; a test that must stay off carries its reason in a 
 - **Config:** `recommended` (test files only: `*.test.*`, `*.spec.*`, `__tests__/`)
 - **Fix:** none
 - **Catalog entry:** TST-07
+- **Source:** *Clean Code, 2nd Edition*, chapter 31 Small Cycles § Continuous Build
 
-## What the book says
+## Why it matters
 
-> "The more you ignore those failures, the more annoying the failure alerts become. And the more tempted you are to turn the failing tests off until you can fix them-later."
-
-*Clean Code, 2nd Edition*, chapter 31 Small Cycles § Continuous Build (bookCTX chunk 38). Chapter 5 Comments § Warning of Consequences (bookCTX chunk 9) allows a disabled test that carries its reason, as JUnit's `@Ignore("Takes too long to run")` does.
+A test that is off protects nothing, and without a stated reason nobody knows when it is safe to turn it on again.
 
 ## What it reports
 

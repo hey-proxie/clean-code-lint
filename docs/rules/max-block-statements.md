@@ -5,16 +5,11 @@ Keep the blocks inside `if`, `else`, loops, `try`, `catch` and `finally` to one 
 - **Config:** `recommended`
 - **Fix:** none
 - **Catalog entries:** FN-05, FH-06
+- **Source:** *Clean Code, 2nd Edition*, chapter 7 Clean Functions § Well-Written Prose; *Clean Code, 2nd Edition*, chapter 8 Function Heuristics § Extract Try/Catch Blocks
 
-## What the book says
+## Why it matters
 
-> "Keeping functions very small implies that the blocks within `if` statements, `else` statements, `while` statements, and so on will be only one or two lines long. Often that block will contain a call to another function."
-
-*Clean Code, 2nd Edition*, chapter 7 Clean Functions § Well-Written Prose (bookCTX chunks 12, 17).
-
-> "`Try/catch` blocks are ugly in their own right. They confuse the structure of the code and mix error processing with normal processing. So it is better to extract the bodies of the `try` and `catch` blocks out into functions of their own."
-
-*Clean Code, 2nd Edition*, chapter 8 Function Heuristics § Extract Try/Catch Blocks (bookCTX chunk 14).
+A long block has to be read line by line to learn what the branch does; a call with a good name says it at once.
 
 ## What it reports
 
@@ -46,7 +41,7 @@ if (order.isPaid()) {
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `max` | `2` | The most statements a block may hold. The book's "one or two lines", read as statements so that a formatter's line wrapping does not change the result. |
+| `max` | `2` | The most statements a block may hold. Statements are counted and not lines, so that a formatter's line wrapping does not change the result. |
 
 ```js
 "clean-code/max-block-statements": ["error", { max: 2 }]

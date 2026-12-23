@@ -1,5 +1,5 @@
 import type { Rule, SourceCode } from "eslint";
-import { bookMessage, defineRule, type BookSource } from "../lib/define-rule.ts";
+import { defineRule } from "../lib/define-rule.ts";
 import { asTs, type Node, type TSESTree } from "../lib/ast.ts";
 import {
   declaredVariables,
@@ -33,13 +33,8 @@ interface Encoding {
   suggestion: string;
 }
 
-const NAM_10: BookSource = {
-  entry: "NAM-10",
-  chapter: "4 Meaningful Names § Interfaces and Implementations",
-  passage: "We do not recommend prefixing interfaces with `I` , because that's just another kind of type encoding.",
-};
-
 const INTERFACE_MESSAGE = {
+  why: "The prefix tells every caller a detail they do not need, and has to be removed everywhere when the interface becomes a class.",
   problem: "Interface `{{name}}` is prefixed with `I`; without it the name is `{{suggestion}}`.",
   refactor: "drop the `I` and leave the interface unadorned; if the interface and its implementation need different names, encode the implementation (`ShapeFactoryImp`).",
 };
@@ -231,11 +226,8 @@ const rule = defineRule({
   name: "no-encodings",
   type: "suggestion",
   description: "Leave type and scope encodings out of names: no `m_` member prefix, no Hungarian `str`/`sz` prefix, no `I` on interfaces.",
-  book: {
-    entry: "NAM-09",
-    chapter: "4 Meaningful Names § Member Prefixes",
-    passage: "Prefixing member variables with something like `m_` is another form of type encoding that is no longer necessary. Your classes and functions should be small enough that you don't need such a crutch.",
-  },
+  why: "The editor and the compiler already know the type and the scope; a prefix makes the name harder to read, and goes stale when they change.",
+  source: { entry: "NAM-09", title: "Clean Code, 2nd Edition", section: "chapter 4 Meaningful Names § Member Prefixes" },
   fixable: "code",
   messages: {
     memberPrefix: {
@@ -260,7 +252,5 @@ const rule = defineRule({
     } as Rule.RuleListener;
   },
 });
-
-rule.meta.messages!.interfacePrefix = bookMessage(INTERFACE_MESSAGE, NAM_10);
 
 export default rule;

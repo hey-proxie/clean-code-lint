@@ -15,12 +15,8 @@ export default defineReactRule({
   name: "react-no-untyped-empty-state",
   type: "problem",
   description: "Give `useState([])` a type argument in a `.tsx` file, so the state is not an array of `any`.",
-  source: {
-    entry: "RCT-07",
-    book: "Learn React with TypeScript",
-    section: "§ Answers",
-    passage: "Another problem is that the **data** state will have the **any[]** type, which isn't ideal.",
-  },
+  why: "An empty array gives TypeScript nothing to work with, so the state may become `any[]`, and mistakes with its items go unreported.",
+  source: { entry: "RCT-07", title: "Learn React with TypeScript", section: "§ Answers" },
   messages: {
     untyped: {
       problem: "`useState([])` has no type argument, so TypeScript cannot know what the array holds.",

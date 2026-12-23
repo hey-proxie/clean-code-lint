@@ -9,11 +9,8 @@ export default defineRule({
   name: "no-side-effects-in-predicates",
   type: "problem",
   description: "A function named as a predicate (`is…`, `has…`, `can…`, `should…`) must not assign to anything declared outside it.",
-  book: {
-    entry: "NAM-12",
-    chapter: "4 Meaningful Names § Method Names; Appendix, The Clean Code Debate",
-    passage: "If a reader trusts the name `isMultipleOfNthPrimeFactor` (which suggests a predicate with no side effects) and doesn't bother to read its code, they will not realize that it has side effects",
-  },
+  why: "A reader trusts a name like `isReady` to answer only, so a change hidden behind it is found late, while hunting a bug.",
+  source: { entry: "NAM-12", title: "Clean Code, 2nd Edition", section: "chapter 4 Meaningful Names § Method Names; Appendix, The Clean Code Debate" },
   messages: {
     sideEffect: {
       problem: "Predicate `{{name}}` assigns to `{{target}}`, which is declared outside it.",

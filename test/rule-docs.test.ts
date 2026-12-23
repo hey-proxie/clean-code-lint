@@ -1,15 +1,15 @@
 /**
  * The plugin's rule docs and messages:
  * - every rule has its doc page, with "Why there is no autofix" exactly when it has no fix;
- * - every message names the problem, the book passage (for an `ai` rule, the AI pattern and its harm; for a language rule, its
- *   own book's passage, copied from its catalog entry) and the refactor.
+ * - every message gives the problem, why it matters (for an `ai` rule, the AI pattern and its harm) and the refactor;
+ * - no message, page or guide presents the rules as a book's: a source is one short line on a page, and a list in the README.
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PACKAGE_NAME } from "../src/lib/define-rule.ts";
-import { LANGUAGES, docPath, isAiRule, isLanguageRule, rules } from "./plugin-support.ts";
+import { LANGUAGES, catalog, docPath, isAiRule, isLanguageRule, readme, rules } from "./plugin-support.ts";
 import { ROOT } from "./support.ts";
 
 type Rule = (typeof rules)[string];
@@ -49,14 +49,29 @@ describe("the rule docs and messages", () => {
     });
   }
 
-  it("ai-no-ceremonial-catch's doc explains where it departs from the book's Java delete() example", () => {
+  it("ai-no-ceremonial-catch's doc explains where it departs from its source's Java delete() example", () => {
     const doc = readFileSync(join(ROOT, "docs", "rules", "ai", "ai-no-ceremonial-catch.md"), "utf8");
-    const start = doc.indexOf("\n## Where this departs from the book\n");
-    assert.notEqual(start, -1, "the doc has no \"Where this departs from the book\" section");
+    const start = doc.indexOf("\n## Where this departs from its source\n");
+    assert.notEqual(start, -1, "the doc has no \"Where this departs from its source\" section");
     const section = doc.slice(start);
     assert.match(section, /delete\(\)/);
     assert.match(section, /Java/);
     assert.match(section, /checked exception/);
+  });
+
+  for (const [name, rule] of Object.entries(rules)) {
+    it(`${name}: its page and its description present no book, and its page quotes none`, () => {
+      const doc = readFileSync(join(ROOT, docPath(name)), "utf8");
+      assert.doesNotMatch(doc, /\bbooks?\b|bookCTX/i);
+      assert.doesNotMatch(doc, /^>/m);
+      assertNamesNoSource(rule.meta.docs.description);
+    });
+  }
+
+  it("the README names Clean Code, 2nd Edition once, under Sources, and presents no book", () => {
+    assert.equal(readme.split("*Clean Code, 2nd Edition*").length, 2);
+    assert.ok(readme.indexOf("*Clean Code, 2nd Edition*") > readme.indexOf("\n## Sources\n"));
+    assert.doesNotMatch(readme, /\bbooks?\b|bookCTX/i);
   });
 
   for (const languageRule of languageRules()) testLanguageRule(languageRule);
@@ -67,7 +82,7 @@ describe("the rule docs and messages", () => {
       assert.ok(existsSync(path), `docs/rules/${name}.md is missing`);
       const doc = readFileSync(path, "utf8");
       assert.match(doc, new RegExp(`^# clean-code/${name}\\n`));
-      assert.match(doc, /\n## What the book says\n\n> "/);
+      assertReasonAndSource(doc);
       assert.match(doc, /\n## What it reports\n/);
       assert.match(doc, /\n## Examples\n/);
       if (rule.meta.fixable) assert.match(doc, /\n## Fix\n/);
@@ -75,24 +90,20 @@ describe("the rule docs and messages", () => {
       assert.equal(rule.meta.docs.url, `https://unpkg.com/${PACKAGE_NAME}/docs/rules/${name}.md`);
     });
 
-    it(`${name}: every message names the problem, the book passage and the refactor`, () => {
-      for (const message of Object.values(rule.meta.messages)) {
-        assert.match(message, /^.+ Clean Code, \d+ [^:]+: ".+" Refactor: .+$/s);
-      }
-    });
+    testReason(name, rule, catalog);
   }
 });
 
-/** The tests of the language rule `rule` named `name`: its doc page under the config of `language`, its messages and its passage. */
+/** The tests of the language rule `rule` named `name`: its doc page under the config of `language`, its messages and its source. */
 function testLanguageRule({ language, name, rule }: LanguageRule): void {
-  it(`${name} has its doc page under docs/rules/${language.config}/, quoting its ${language.config} book`, () => {
+  it(`${name} has its doc page under docs/rules/${language.config}/, with its reason and its source`, () => {
     const path = join(ROOT, docPath(name));
     assert.ok(existsSync(path), `${docPath(name)} is missing`);
     const doc = readFileSync(path, "utf8");
     assert.match(doc, new RegExp(`^# clean-code/${name}\\n`));
     assert.match(doc, new RegExp(`\\n- \\*\\*Config:\\*\\* \`${language.config}\`\\n`));
     assert.match(doc, new RegExp(`\\n- \\*\\*Catalog entry:\\*\\* ${language.entry.source} in `));
-    assert.match(doc, /\n## What the book says\n\n> "/);
+    assertReasonAndSource(doc);
     assert.match(doc, /\n## What it reports\n/);
     assert.match(doc, /\n## Examples\n/);
     assert.match(doc, /\n## Why there is no autofix\n/);
@@ -100,19 +111,41 @@ function testLanguageRule({ language, name, rule }: LanguageRule): void {
     assert.equal(rule.meta.docs.url, `https://unpkg.com/${PACKAGE_NAME}/${docPath(name)}`);
   });
 
-  it(`${name}: every message names the problem, its ${language.config} book's passage and the refactor`, () => {
+  it(`${name}: its source is one of the ${language.config} sources`, () => assert.match(rule.meta.docs.source?.title ?? "", language.titles));
+
+  testReason(name, rule, language.catalog);
+}
+
+/** The tests of the reason `rule` named `name` gives, and of its source, an entry of `sourceCatalog` that names the rule. */
+function testReason(name: string, rule: Rule, sourceCatalog: string): void {
+  it(`${name}: every message gives the problem, why it matters and the refactor, and names no source`, () => {
+    assert.ok(rule.meta.docs.why);
     for (const message of Object.values(rule.meta.messages)) {
-      assert.match(message, new RegExp(`^.+ (${language.books.source}), § [^:]+: ".+" Refactor: .+$`, "s"));
+      assert.match(message, /^.+ Why: .+ Refactor: .+$/s);
+      assertNamesNoSource(message);
     }
   });
 
-  it(`${name}: its passage is copied from its catalog entry`, () => {
-    const { source } = rule.meta.docs;
-    assert.ok(source, `${name} names no ${language.config} book source`);
-    const start = language.catalog.indexOf(`\n#### ${source.entry} · `);
-    assert.notEqual(start, -1, `${language.catalogFile} has no entry ${source.entry}`);
-    const entry = language.catalog.slice(start + 1).split(/\n#{2,4} /)[0];
-    assert.match(entry, new RegExp(`\\*\\*Rule:\\*\\* \`${name}\``));
-    assert.ok(entry.includes(source.passage), `${name}'s passage is not in ${source.entry}'s quote`);
+  it(`${name}: each entry its source names is in the catalog, and names the rule`, () => {
+    for (const entry of (rule.meta.docs.source?.entry ?? "").split(", ")) {
+      const [, rulesPart] = catalogEntry(sourceCatalog, entry).split(/\*\*Rules?:\*\*/);
+      assert.ok(rulesPart?.includes(`\`${name}\``), `${entry} does not name ${name}`);
+    }
   });
+}
+
+/** The text of `entry` in `sourceCatalog`, from its heading to the next one. */
+function catalogEntry(sourceCatalog: string, entry: string): string {
+  const start = sourceCatalog.indexOf(`\n#### ${entry} · `);
+  assert.notEqual(start, -1, `the catalog has no entry ${entry}`);
+  return sourceCatalog.slice(start + 1).split(/\n#{2,4} /)[0];
+}
+
+function assertReasonAndSource(doc: string): void {
+  assert.match(doc, /\n- \*\*Source:\*\* \*\S/);
+  assert.match(doc, /\n## Why it matters\n\n[^>#\s]/);
+}
+
+function assertNamesNoSource(text: string): void {
+  assert.doesNotMatch(text, /\bbooks?\b|bookCTX|Clean Code/i);
 }

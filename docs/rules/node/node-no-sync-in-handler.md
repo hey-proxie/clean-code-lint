@@ -5,12 +5,11 @@ Don't call a blocking `…Sync()` function inside an event handler or a server's
 - **Config:** `node`
 - **Fix:** no
 - **Catalog entry:** NODE-01 in [`docs/catalog-node.md`](../../catalog-node.md)
+- **Source:** *JavaScript: The Definitive Guide*, David Flanagan, § 16.4 Events and EventEmitter
 
-## What the book says
+## Why it matters
 
-> "If you write an event handler that calls a blocking function like `fs.readFileSync()` , no further event handling will happen until your synchronous file read is complete. If your program is one-like a network server-that needs to be responsive, then it is important that you keep your event handler functions nonblocking and fast."
-
-*JavaScript: The Definitive Guide*, David Flanagan, § 16.4 Events and EventEmitter (bookCTX `javascript-the-definitive-guide` chunk 54).
+Node runs handlers one at a time, so while one waits for a disk or a process, every other request waits too.
 
 ## What it reports
 
@@ -23,7 +22,7 @@ The handler can be written in place, or passed by the name of a function declara
 
 It does not report:
 
-- a `…Sync()` call at module top level, or in a function that is not passed as a handler: startup code, such as reading a configuration file once, which the book does not object to;
+- a `…Sync()` call at module top level, or in a function that is not passed as a handler: startup code, such as reading a configuration file once, when no request is waiting;
 - a call whose name merely ends in `sync`, lowercase (`rsync`);
 - a handler passed to a framework router (`app.get(path, handler)`): a rule cannot tell a router from any other call by syntax alone, so these are left out (the catalog's owner sign-off);
 - a `…Sync` function imported by name and called on its own (`readFileSync(…)`): the entry names member calls only.

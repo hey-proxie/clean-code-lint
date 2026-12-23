@@ -80,11 +80,8 @@ export default defineRule({
   name: "no-concrete-inheritance",
   type: "suggestion",
   description: "Do not extend a concrete class of the project, and do not override its concrete methods.",
-  book: {
-    entry: "SOL-05, SOL-06",
-    chapter: "19 The SOLID Principles § Stable Abstractions",
-    passage: "In statically typed languages, inheritance is the strongest and most rigid of all the source code relationships, and it should be used with great care.",
-  },
+  why: "A subclass of a working class depends on its details, so a change made for the parent can quietly break the child.",
+  source: { entry: "SOL-05, SOL-06", title: "Clean Code, 2nd Edition", section: "chapter 19 The SOLID Principles § Stable Abstractions" },
   requiresTypeChecking: true,
   messages: {
     concreteBase: {

@@ -16,7 +16,7 @@ export const nodeCatalog = readFileSync(join(ROOT, "docs", "catalog-node.md"), "
 export const reactCatalog = readFileSync(join(ROOT, "docs", "catalog-react.md"), "utf8");
 export const jsdocCatalog = readFileSync(join(ROOT, "docs", "catalog-jsdoc.md"), "utf8");
 export const readme = readFileSync(join(ROOT, "README.md"), "utf8");
-export const rules = plugin.rules as unknown as Record<string, { meta: { fixable?: string; messages: Record<string, string>; docs: { url: string; requiresTypeChecking: boolean; source?: { entry: string; passage: string } } } }>;
+export const rules = plugin.rules as unknown as Record<string, { meta: { fixable?: string; messages: Record<string, string>; docs: { description: string; url: string; requiresTypeChecking: boolean; why?: string; source?: { entry: string; title: string; section: string } } } }>;
 export const isAiRule = (name: string) => name.startsWith(AI_RULE_PREFIX);
 export const isNodeRule = (name: string) => name.startsWith(NODE_RULE_PREFIX);
 export const isReactRule = (name: string) => name.startsWith(REACT_RULE_PREFIX);
@@ -24,12 +24,12 @@ export const isTypescriptRule = (name: string) => name.startsWith(TYPESCRIPT_RUL
 export const isJsdocRule = (name: string) => name.startsWith(JSDOC_RULE_PREFIX);
 export const isLanguageRule = (name: string) => isTypescriptRule(name) || isNodeRule(name) || isReactRule(name) || isJsdocRule(name);
 
-/** The opt-in language configs whose rules quote a book of their own: the config, its rule folder, its catalog and its books. */
+/** The opt-in language configs whose rules have sources of their own: the config, its rule folder, its catalog and its sources' titles. */
 export const LANGUAGES = [
-  { config: "typescript", isRule: isTypescriptRule, catalog: typescriptCatalog, catalogFile: "docs/catalog-typescript.md", entry: /TS-\d{2}/, books: /Programming TypeScript|JavaScript: The Definitive Guide/ },
-  { config: "node", isRule: isNodeRule, catalog: nodeCatalog, catalogFile: "docs/catalog-node.md", entry: /NODE-\d{2}/, books: /Distributed Systems with Node\.js|JavaScript: The Definitive Guide/ },
-  { config: "react", isRule: isReactRule, catalog: reactCatalog, catalogFile: "docs/catalog-react.md", entry: /RCT-\d{2}/, books: /Learn React with TypeScript/ },
-  { config: "jsdoc", isRule: isJsdocRule, catalog: jsdocCatalog, catalogFile: "docs/catalog-jsdoc.md", entry: /DOC-\d{2}/, books: /Clean Code, 2nd Edition/ },
+  { config: "typescript", isRule: isTypescriptRule, catalog: typescriptCatalog, catalogFile: "docs/catalog-typescript.md", entry: /TS-\d{2}/, titles: /Programming TypeScript|JavaScript: The Definitive Guide/ },
+  { config: "node", isRule: isNodeRule, catalog: nodeCatalog, catalogFile: "docs/catalog-node.md", entry: /NODE-\d{2}/, titles: /Distributed Systems with Node\.js|JavaScript: The Definitive Guide/ },
+  { config: "react", isRule: isReactRule, catalog: reactCatalog, catalogFile: "docs/catalog-react.md", entry: /RCT-\d{2}/, titles: /Learn React with TypeScript/ },
+  { config: "jsdoc", isRule: isJsdocRule, catalog: jsdocCatalog, catalogFile: "docs/catalog-jsdoc.md", entry: /DOC-\d{2}/, titles: /Clean Code, 2nd Edition/ },
 ] as const;
 
 /** Where the doc page of the rule `name` is, by the config its prefix names. */

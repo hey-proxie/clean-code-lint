@@ -69,11 +69,8 @@ export default defineRule({
   name: "no-hybrid-class",
   type: "suggestion",
   description: "A class is either an object (hidden data, public behaviour) or a data structure (public data, no behaviour), not both.",
-  book: {
-    entry: "OBJ-04",
-    chapter: "12 Objects and Data Structures § Hybrids",
-    passage: "Such hybrids make it hard to add new functions but also make it hard to add new data structures. They are the worst of both worlds. Avoid creating them.",
-  },
+  why: "With public data and behaviour in one class, callers go round its methods, and neither a new method nor a new field is easy to add.",
+  source: { entry: "OBJ-04", title: "Clean Code, 2nd Edition", section: "chapter 12 Objects and Data Structures § Hybrids" },
   messages: {
     hybrid: {
       problem: "Class `{{name}}` is a hybrid: it exposes the public mutable field `{{field}}` and has the behaviour method `{{method}}()`.",
