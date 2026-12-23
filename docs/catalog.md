@@ -68,7 +68,7 @@ Approving this pull request approves the items below. Each one is a choice the b
 | `no-noise-words` | NAM-08, NAM-11 | recommended | none | no fix |
 | `no-number-series-names` | NAM-04 | recommended | none | no fix |
 | `no-number-series-paths` | NAM-23 | recommended | numbers of 1 or 2 digits (owner sign-off) | no fix |
-| `no-vague-paths` | NAM-24 | by name | 13 words (owner sign-off) | no fix |
+| `no-vague-paths` | NAM-24 | recommended | 13 words (owner sign-off) | no fix |
 | `filename-matches-module` | NAM-25 | by name | 1 shared word (owner sign-off) | no fix |
 | `name-length-matches-scope` | NAM-02 | recommended | 1-letter names in scopes of ≤ 3 lines (owner sign-off) | no fix |
 | `no-side-effects-in-predicates` | NAM-12 | recommended | none | no fix |
@@ -327,7 +327,7 @@ The README will not say which projects this replaces. The pull request body reco
 - **Chapter:** 4 Meaningful Names § Make Meaningful Distinctions. **bookCTX:** chunk 8
 - **Quote (chunk 8):** "We name our source files and the directories that contain them."
 - **Quote (chunk 8):** "Such names are not dis-informative, they are uninformative; they provide no clue to the author's intention."
-- **Class:** syntax. In no config: a project turns it on by name.
+- **Class:** syntax.
 - **Rule:** `no-vague-paths`. It reports a file, or a directory between the linter's working directory and the file, whose whole name is a word such as `utils`, `helpers`, `misc` or `common`.
 - **Threshold:** the 13 words, **owner sign-off**. `lib`, `shared` and `core` are left out, because many projects use them for a layer. The `words` option replaces the list.
 - **Fix:** none. A rename breaks the imports in other files, and the right name depends on what the file holds.

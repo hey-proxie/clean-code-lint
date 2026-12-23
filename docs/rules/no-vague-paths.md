@@ -2,7 +2,7 @@
 
 Do not call a file or a directory `utils`, `helpers`, `misc` or `common`: say what is in it.
 
-- **Config:** none; turn it on by name
+- **Config:** `recommended`
 - **Fix:** none
 - **Catalog entry:** NAM-24
 - **Source:** *Clean Code, 2nd Edition*, chapter 4 Meaningful Names § Make Meaningful Distinctions
