@@ -1,4 +1,4 @@
-# clean-code-book/ts-no-amd-dependency
+# clean-code/ts-no-amd-dependency
 
 Load a module with `import`, not with a `/// <amd-dependency />` directive.
 

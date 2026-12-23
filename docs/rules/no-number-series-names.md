@@ -1,4 +1,4 @@
-# clean-code-book/no-number-series-names
+# clean-code/no-number-series-names
 
 Make meaningful distinctions: no bindings in one scope that differ only by a trailing number (`list1`, `list2`).
 

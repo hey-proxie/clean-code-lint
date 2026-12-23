@@ -1,4 +1,4 @@
-# clean-code-book/no-number-series-paths
+# clean-code/no-number-series-paths
 
 Name files and directories after what they hold: no numbered pieces (`gh-ledger-m2.ts`, `part3/`).
 
@@ -37,7 +37,7 @@ It does not report:
 `ignore`: regular expressions for names to leave alone. Each is tested against one file or directory name, extensions included.
 
 ```json
-{ "clean-code-book/no-number-series-paths": ["error", { "ignore": ["^q[1-4]$"] }] }
+{ "clean-code/no-number-series-paths": ["error", { "ignore": ["^q[1-4]$"] }] }
 ```
 
 ## Examples

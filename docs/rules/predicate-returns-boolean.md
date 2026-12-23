@@ -1,4 +1,4 @@
-# clean-code-book/predicate-returns-boolean
+# clean-code/predicate-returns-boolean
 
 A function named as a question (`is`, `has`, `can`, `should`) returns a boolean.
 

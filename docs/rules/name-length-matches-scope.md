@@ -1,4 +1,4 @@
-# clean-code-book/name-length-matches-scope
+# clean-code/name-length-matches-scope
 
 Use one-letter names only for local variables in very short scopes.
 

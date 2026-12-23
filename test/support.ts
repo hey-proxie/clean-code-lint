@@ -1,6 +1,6 @@
 /**
  * Helpers for the tests that run whole configs: ESLint through its `ESLint` class, and Oxlint through its own binary on
- * files copied into `test/work/`, inside this package, so `eslint-plugin-clean-code-book/…` resolves to the built package
+ * files copied into `test/work/`, inside this package, so `@hey-proxie/clean-code-lint/…` resolves to the built package
  * the way it does in a project that installed it.
  */
 import { spawnSync, type SpawnSyncReturns } from "node:child_process";
@@ -23,7 +23,7 @@ export interface Report {
   warnings: string[];
 }
 
-export const OXLINT_CONFIG = `import { recommended } from "eslint-plugin-clean-code-book/oxlint";\n\nexport default { extends: [recommended] };\n`;
+export const OXLINT_CONFIG = `import { recommended } from "@hey-proxie/clean-code-lint/oxlint";\n\nexport default { extends: [recommended] };\n`;
 
 interface OxlintDiagnostic {
   filename: string;
@@ -83,8 +83,8 @@ export function readTree(dir: string): Record<string, string> {
 }
 
 /**
- * The rule name in an Oxlint diagnostic's `code`: `eslint(max-params)` gives `max-params`, `clean-code-book(stepdown-order)`
- * gives `clean-code-book/stepdown-order`.
+ * The rule name in an Oxlint diagnostic's `code`: `eslint(max-params)` gives `max-params`, `clean-code(stepdown-order)`
+ * gives `clean-code/stepdown-order`.
  */
 function oxlintRuleName(code: string): string {
   const match = /^([\w-]+)\((.+)\)$/.exec(code);

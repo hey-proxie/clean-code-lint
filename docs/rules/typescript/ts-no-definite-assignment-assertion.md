@@ -1,4 +1,4 @@
-# clean-code-book/ts-no-definite-assignment-assertion
+# clean-code/ts-no-definite-assignment-assertion
 
 Assign a variable or a class field where it is declared, instead of asserting with `!` that it will be.
 

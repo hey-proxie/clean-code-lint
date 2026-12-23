@@ -105,7 +105,7 @@ Every rule's tests include:
 
 `docs/rules/<rule>.md` has these sections, in this order:
 
-1. `# clean-code-book/<rule>`, then the one-line description, then the config, fix and catalog entry lines.
+1. `# clean-code/<rule>`, then the one-line description, then the config, fix and catalog entry lines.
 2. `## What the book says`: the passage, quoted, with the chapter, section and bookCTX chunk.
 3. `## What it reports`, including what it does not report and why.
 4. `## Examples`, incorrect then correct.

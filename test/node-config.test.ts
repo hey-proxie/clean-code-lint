@@ -13,14 +13,14 @@ import { ROOT, assertErrorsWithoutFixOrSuggestion, assertNoParseErrors, onFixtur
 const FIXTURES = join(ROOT, "test", "fixtures", "node");
 
 /** The rules this ticket is about: the `node-` rules, the callback-error rule under either linter, and the two `node-extended` leaves out. */
-const NODE_RELATED = /^(clean-code-book\/node-|n\/|node\/)|no-process-exit|no-sync/;
+const NODE_RELATED = /^(clean-code\/node-|n\/|node\/)|no-process-exit|no-sync/;
 
 /** What `recommended` and `node` report in each fixture file, once per report, under either linter. */
 const NODE_EXPECTED: Record<string, string[]> = {
-  "src/fatal.ts": ["clean-code-book/node-exit-after-fatal-error"],
-  "src/handler.ts": ["clean-code-book/node-no-sync-in-handler"],
-  "src/message.ts": ["clean-code-book/node-no-error-message-matching"],
-  "src/tick.ts": ["clean-code-book/node-no-recursive-next-tick"],
+  "src/fatal.ts": ["clean-code/node-exit-after-fatal-error"],
+  "src/handler.ts": ["clean-code/node-no-sync-in-handler"],
+  "src/message.ts": ["clean-code/node-no-error-message-matching"],
+  "src/tick.ts": ["clean-code/node-no-recursive-next-tick"],
 };
 
 /** `node-extended` adds the two callbacks that never check their error, reported by `callbackRule`; the one that does is not reported. */
@@ -34,7 +34,7 @@ function nodeReports(reports: Report[]): Record<string, string[]> {
 
 /** A configuration with Oxlint's native rule at its default setting, which matches only `err`. */
 const OXLINT_DEFAULT_PATTERN = 'export default { plugins: ["node"], rules: { "node/handle-callback-err": "error" } };\n';
-const OXLINT_EXTENDED_ALONE = 'import { nodeExtended } from "eslint-plugin-clean-code-book/oxlint";\n\nexport default { extends: [nodeExtended] };\n';
+const OXLINT_EXTENDED_ALONE = 'import { nodeExtended } from "@hey-proxie/clean-code-lint/oxlint";\n\nexport default { extends: [nodeExtended] };\n';
 
 interface WithoutPluginN {
   /** How many entries each config has, read through `Object.values`, which also reads `node-extended`. */
@@ -57,7 +57,7 @@ registerHooks({
     return next(specifier, context);
   },
 });
-const { default: cleanCode } = await import("eslint-plugin-clean-code-book");
+const { default: cleanCode } = await import("@hey-proxie/clean-code-lint");
 const { Linter } = await import("eslint");
 const lengths = Object.fromEntries(Object.entries(cleanCode.configs).map(([name, config]) => [name, config.length]));
 function lint(config) {
@@ -93,10 +93,10 @@ describe("the node config", () => {
   it("ESLint: each node- report is an error, with no fix and no suggestion", async () => {
     await onFixtures(FIXTURES, async (dir) => {
       const results = await new ESLint({ cwd: dir }).lintFiles(["src/*.ts"]);
-      const messages = results.flatMap((result) => result.messages).filter((message) => message.ruleId?.startsWith("clean-code-book/node-"));
+      const messages = results.flatMap((result) => result.messages).filter((message) => message.ruleId?.startsWith("clean-code/node-"));
       assert.equal(messages.length, 4);
       assertErrorsWithoutFixOrSuggestion(messages);
-      const matching = messages.find((message) => message.ruleId === "clean-code-book/node-no-error-message-matching");
+      const matching = messages.find((message) => message.ruleId === "clean-code/node-no-error-message-matching");
       assert.equal(matching?.line, 7);
     }, { eslintConfig: readmeBlock("eslint-node") });
   });
@@ -138,6 +138,6 @@ describe("the node-extended config", () => {
     const byDefault = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], OXLINT_DEFAULT_PATTERN));
     assert.deepEqual(nodeReports(alone), { "src/callback.ts": ["node/handle-callback-err", "node/handle-callback-err"] });
     assert.deepEqual(nodeReports(byDefault), { "src/callback.ts": ["node/handle-callback-err"] });
-    assert.deepEqual(alone.flatMap((report) => report.rules).filter((rule) => rule.startsWith("clean-code-book/")), []);
+    assert.deepEqual(alone.flatMap((report) => report.rules).filter((rule) => rule.startsWith("clean-code/")), []);
   });
 });

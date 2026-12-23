@@ -1,4 +1,4 @@
-# clean-code-book/no-complex-condition
+# clean-code/no-complex-condition
 
 Extract a condition that mixes `&&` and `||`, or joins more than three operands, into a named predicate.
 
@@ -50,7 +50,7 @@ if (isEligibleForDiscount(order, customer, coupon)) {
 | `maxOperands` | `3` | The most operands one operator may join in a condition. A mix of `&&` and `||` is reported whatever this is. |
 
 ```js
-"clean-code-book/no-complex-condition": ["error", { maxOperands: 3 }]
+"clean-code/no-complex-condition": ["error", { maxOperands: 3 }]
 ```
 
 ## Why there is no autofix

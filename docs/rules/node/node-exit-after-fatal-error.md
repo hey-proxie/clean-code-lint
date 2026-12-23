@@ -1,4 +1,4 @@
-# clean-code-book/node-exit-after-fatal-error
+# clean-code/node-exit-after-fatal-error
 
 A handler for an uncaught exception or an unhandled rejection ends the process; it does not log the error and carry on.
 

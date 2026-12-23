@@ -1,4 +1,4 @@
-# clean-code-book/error-handling-is-one-thing
+# clean-code/error-handling-is-one-thing
 
 A function that handles errors does nothing else: its `try` comes first and nothing follows the `catch` or `finally`.
 

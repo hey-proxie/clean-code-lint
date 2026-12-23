@@ -1,4 +1,4 @@
-# clean-code-book/return-boolean-directly
+# clean-code/return-boolean-directly
 
 Return a boolean expression directly instead of branching to `return true` and `return false`.
 

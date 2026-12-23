@@ -1,4 +1,4 @@
-# clean-code-book/no-position-markers
+# clean-code/no-position-markers
 
 Remove banner comments made of long runs of punctuation.
 
@@ -56,7 +56,7 @@ Better still, let the names and the order of the functions show that they belong
 The shortest run that counts, `5` by default:
 
 ```js
-"clean-code-book/no-position-markers": ["error", 8]
+"clean-code/no-position-markers": ["error", 8]
 ```
 
 ## Fix

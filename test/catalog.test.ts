@@ -72,7 +72,7 @@ describe("the catalog's rule table", () => {
     const typeChecked = rulesOf(plugin.configs["recommended-type-checked"]);
     const configByRule = customRows.flatMap((row) => row.names.map((name) => ({ name, config: row.config })));
     for (const { name, config } of configByRule) {
-      const key = `clean-code-book/${name}`;
+      const key = `clean-code/${name}`;
       if (config === "recommended-type-checked" && !(key in recommended)) assertTypeChecked(name, typeChecked);
       else assertInRecommended(name, recommended);
     }
@@ -196,11 +196,11 @@ describe("the jsdoc catalog", () => {
 
 function assertTypeChecked(name: string, typeChecked: Record<string, unknown>): void {
   assert.ok(rules[name].meta.docs.requiresTypeChecking, `${name} should need type information`);
-  assert.ok(`clean-code-book/${name}` in typeChecked, `${name} is not in recommended-type-checked`);
+  assert.ok(`clean-code/${name}` in typeChecked, `${name} is not in recommended-type-checked`);
 }
 
 function assertInRecommended(name: string, recommended: Record<string, unknown>): void {
-  assert.ok(`clean-code-book/${name}` in recommended, `${name} is not in recommended`);
+  assert.ok(`clean-code/${name}` in recommended, `${name} is not in recommended`);
   assert.ok(!rules[name].meta.docs.requiresTypeChecking, `${name} needs types but is in recommended`);
 }
 

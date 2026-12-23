@@ -1,4 +1,4 @@
-# eslint-plugin-clean-code-book
+# @hey-proxie/clean-code-lint
 
 Lint rules from *Clean Code, 2nd Edition*, for ESLint and Oxlint, with fixes that keep what the code does unchanged.
 
@@ -29,14 +29,14 @@ Every rule of `recommended` comes from a passage of the book, and its doc page q
 Install the plugin, ESLint and typescript-eslint (the TypeScript parser `recommended` uses for `.ts`, `.mts`, `.cts` and `.tsx` files):
 
 ```sh
-npm install --save-dev eslint-plugin-clean-code-book eslint typescript-eslint
+npm install --save-dev @hey-proxie/clean-code-lint eslint typescript-eslint
 ```
 
 Then add `recommended` to `eslint.config.js`:
 
 <!-- setup: eslint -->
 ```js
-import cleanCode from "eslint-plugin-clean-code-book";
+import cleanCode from "@hey-proxie/clean-code-lint";
 
 export default [...cleanCode.configs.recommended];
 ```
@@ -51,7 +51,7 @@ In a project whose `package.json` does not say `"type": "module"`, name the file
 
 <!-- setup: eslint-type-checked -->
 ```js
-import cleanCode from "eslint-plugin-clean-code-book";
+import cleanCode from "@hey-proxie/clean-code-lint";
 
 export default [
   ...cleanCode.configs["recommended-type-checked"],
@@ -69,14 +69,14 @@ Type-aware linting is slower, and only ESLint can do it: Oxlint's JavaScript plu
 Install the plugin and Oxlint. ESLint and typescript-eslint are not needed:
 
 ```sh
-npm install --save-dev eslint-plugin-clean-code-book oxlint
+npm install --save-dev @hey-proxie/clean-code-lint oxlint
 ```
 
 Then extend `recommended` in `oxlint.config.ts`:
 
 <!-- setup: oxlint -->
 ```ts
-import { recommended } from "eslint-plugin-clean-code-book/oxlint";
+import { recommended } from "@hey-proxie/clean-code-lint/oxlint";
 
 export default { extends: [recommended] };
 ```
@@ -91,7 +91,7 @@ and run `oxlint -c oxlint.config.ts`. The Oxlint config has the same rules as ES
 
 <!-- setup: eslint-ai -->
 ```js
-import cleanCode from "eslint-plugin-clean-code-book";
+import cleanCode from "@hey-proxie/clean-code-lint";
 
 export default [...cleanCode.configs.recommended, ...cleanCode.configs.ai];
 ```
@@ -100,7 +100,7 @@ In Oxlint:
 
 <!-- setup: oxlint-ai -->
 ```ts
-import { ai, recommended } from "eslint-plugin-clean-code-book/oxlint";
+import { ai, recommended } from "@hey-proxie/clean-code-lint/oxlint";
 
 export default { extends: [recommended, ai] };
 ```
@@ -115,7 +115,7 @@ Add it after `recommended`. In ESLint:
 
 <!-- setup: eslint-typescript -->
 ```js
-import cleanCode from "eslint-plugin-clean-code-book";
+import cleanCode from "@hey-proxie/clean-code-lint";
 
 export default [...cleanCode.configs.recommended, ...cleanCode.configs.typescript];
 ```
@@ -124,7 +124,7 @@ In Oxlint:
 
 <!-- setup: oxlint-typescript -->
 ```ts
-import { recommended, typescript } from "eslint-plugin-clean-code-book/oxlint";
+import { recommended, typescript } from "@hey-proxie/clean-code-lint/oxlint";
 
 export default { extends: [recommended, typescript] };
 ```
@@ -145,7 +145,7 @@ and add `typescript-extended` after `typescript`:
 
 <!-- setup: eslint-typescript-extended -->
 ```js
-import cleanCode from "eslint-plugin-clean-code-book";
+import cleanCode from "@hey-proxie/clean-code-lint";
 
 export default [...cleanCode.configs.recommended, ...cleanCode.configs.typescript, ...cleanCode.configs["typescript-extended"]];
 ```
@@ -154,7 +154,7 @@ Oxlint runs the same five rules natively, in its `typescript` and `promise` plug
 
 <!-- setup: oxlint-typescript-extended -->
 ```ts
-import { recommended, typescript, typescriptExtended } from "eslint-plugin-clean-code-book/oxlint";
+import { recommended, typescript, typescriptExtended } from "@hey-proxie/clean-code-lint/oxlint";
 
 export default { extends: [recommended, typescript, typescriptExtended] };
 ```
@@ -167,7 +167,7 @@ Turning on Oxlint's `promise` plugin also turns on that plugin's rules in Oxlint
 
 <!-- setup: eslint-typescript-extended-type-checked -->
 ```js
-import cleanCode from "eslint-plugin-clean-code-book";
+import cleanCode from "@hey-proxie/clean-code-lint";
 
 export default [
   ...cleanCode.configs.recommended,
@@ -190,7 +190,7 @@ Add it after `recommended`. In ESLint:
 
 <!-- setup: eslint-node -->
 ```js
-import cleanCode from "eslint-plugin-clean-code-book";
+import cleanCode from "@hey-proxie/clean-code-lint";
 
 export default [...cleanCode.configs.recommended, ...cleanCode.configs.node];
 ```
@@ -199,7 +199,7 @@ In Oxlint:
 
 <!-- setup: oxlint-node -->
 ```ts
-import { node, recommended } from "eslint-plugin-clean-code-book/oxlint";
+import { node, recommended } from "@hey-proxie/clean-code-lint/oxlint";
 
 export default { extends: [recommended, node] };
 ```
@@ -218,7 +218,7 @@ and add `node-extended` after `node`:
 
 <!-- setup: eslint-node-extended -->
 ```js
-import cleanCode from "eslint-plugin-clean-code-book";
+import cleanCode from "@hey-proxie/clean-code-lint";
 
 export default [...cleanCode.configs.recommended, ...cleanCode.configs.node, ...cleanCode.configs["node-extended"]];
 ```
@@ -227,7 +227,7 @@ Oxlint runs the same rule natively, as `node/handle-callback-err`, so nothing mo
 
 <!-- setup: oxlint-node-extended -->
 ```ts
-import { node, nodeExtended, recommended } from "eslint-plugin-clean-code-book/oxlint";
+import { node, nodeExtended, recommended } from "@hey-proxie/clean-code-lint/oxlint";
 
 export default { extends: [recommended, node, nodeExtended] };
 ```
@@ -242,7 +242,7 @@ Add it after `recommended`. In ESLint:
 
 <!-- setup: eslint-react -->
 ```js
-import cleanCode from "eslint-plugin-clean-code-book";
+import cleanCode from "@hey-proxie/clean-code-lint";
 
 export default [...cleanCode.configs.recommended, ...cleanCode.configs.react];
 ```
@@ -251,7 +251,7 @@ In Oxlint:
 
 <!-- setup: oxlint-react -->
 ```ts
-import { react, recommended } from "eslint-plugin-clean-code-book/oxlint";
+import { react, recommended } from "@hey-proxie/clean-code-lint/oxlint";
 
 export default { extends: [recommended, react] };
 ```
@@ -270,7 +270,7 @@ and add `react-extended` after `react`:
 
 <!-- setup: eslint-react-extended -->
 ```js
-import cleanCode from "eslint-plugin-clean-code-book";
+import cleanCode from "@hey-proxie/clean-code-lint";
 
 export default [...cleanCode.configs.recommended, ...cleanCode.configs.react, ...cleanCode.configs["react-extended"]];
 ```
@@ -279,7 +279,7 @@ Oxlint runs the same four rules natively, in its `react` plugin, so nothing more
 
 <!-- setup: oxlint-react-extended -->
 ```ts
-import { react, reactExtended, recommended } from "eslint-plugin-clean-code-book/oxlint";
+import { react, reactExtended, recommended } from "@hey-proxie/clean-code-lint/oxlint";
 
 export default { extends: [recommended, react, reactExtended] };
 ```
@@ -300,7 +300,7 @@ and add `jsdoc` after `recommended`:
 
 <!-- setup: eslint-jsdoc -->
 ```js
-import cleanCode from "eslint-plugin-clean-code-book";
+import cleanCode from "@hey-proxie/clean-code-lint";
 
 export default [...cleanCode.configs.recommended, ...cleanCode.configs.jsdoc];
 ```
@@ -309,7 +309,7 @@ Oxlint runs `jsdoc/check-tag-names` and `jsdoc/empty-tags` natively, in its `jsd
 
 <!-- setup: oxlint-jsdoc -->
 ```ts
-import { jsdoc, recommended } from "eslint-plugin-clean-code-book/oxlint";
+import { jsdoc, recommended } from "@hey-proxie/clean-code-lint/oxlint";
 
 export default { extends: [recommended, jsdoc] };
 ```
@@ -322,15 +322,15 @@ In ESLint:
 
 <!-- setup: eslint-changed -->
 ```js
-import cleanCode from "eslint-plugin-clean-code-book";
+import cleanCode from "@hey-proxie/clean-code-lint";
 
 export default [
   ...cleanCode.configs.recommended,
   {
     rules: {
       "max-params": ["error", { max: 4, countThis: "never" }],
-      "clean-code-book/no-flag-argument": "warn",
-      "clean-code-book/stepdown-order": "off",
+      "clean-code/no-flag-argument": "warn",
+      "clean-code/stepdown-order": "off",
     },
   },
 ];
@@ -340,14 +340,14 @@ In Oxlint:
 
 <!-- setup: oxlint-changed -->
 ```ts
-import { recommended } from "eslint-plugin-clean-code-book/oxlint";
+import { recommended } from "@hey-proxie/clean-code-lint/oxlint";
 
 export default {
   extends: [recommended],
   rules: {
     "max-params": ["error", { max: 4, countThis: "never" }],
-    "clean-code-book/no-flag-argument": "warn",
-    "clean-code-book/stepdown-order": "off",
+    "clean-code/no-flag-argument": "warn",
+    "clean-code/stepdown-order": "off",
   },
 };
 ```

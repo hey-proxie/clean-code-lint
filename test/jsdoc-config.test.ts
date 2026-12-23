@@ -17,17 +17,17 @@ const FIXTURES = join(ROOT, "test", "fixtures", "jsdoc");
  */
 const ESLINT_EXPECTED: Record<string, string[]> = {
   "src/doc.ts": ["jsdoc/check-param-names", "jsdoc/check-tag-names", "jsdoc/empty-tags", "jsdoc/no-types"],
-  "src/unnamed.ts": ["clean-code-book/jsdoc-names-every-parameter"],
+  "src/unnamed.ts": ["clean-code/jsdoc-names-every-parameter"],
 };
 
 /** Oxlint has no `check-param-names` or `no-types`, so it reports the misspelled tag and the content on `@async`, and DOC-05 through `jsPlugins`. */
 const OXLINT_EXPECTED: Record<string, string[]> = {
   "src/doc.ts": ["jsdoc/check-tag-names", "jsdoc/empty-tags"],
-  "src/unnamed.ts": ["clean-code-book/jsdoc-names-every-parameter"],
+  "src/unnamed.ts": ["clean-code/jsdoc-names-every-parameter"],
 };
 
 function jsdocReports(reports: Report[]): Record<string, string[]> {
-  return relatedReports(reports, /^(jsdoc\/|clean-code-book\/jsdoc-)/);
+  return relatedReports(reports, /^(jsdoc\/|clean-code\/jsdoc-)/);
 }
 
 interface WithoutPluginJsdoc {
@@ -51,7 +51,7 @@ registerHooks({
     return next(specifier, context);
   },
 });
-const { default: cleanCode } = await import("eslint-plugin-clean-code-book");
+const { default: cleanCode } = await import("@hey-proxie/clean-code-lint");
 const { Linter } = await import("eslint");
 const lengths = Object.fromEntries(Object.entries(cleanCode.configs).map(([name, config]) => [name, config.length]));
 function lint(config) {

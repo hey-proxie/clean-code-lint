@@ -1,4 +1,4 @@
-# clean-code-book/no-getter-chains
+# clean-code/no-getter-chains
 
 Do not chain getter calls through the objects a getter returns.
 

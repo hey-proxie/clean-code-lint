@@ -4,7 +4,7 @@ This catalog is the specification for the rules of the opt-in `ai` config. It is
 
 Each entry gives:
 
-- **Rule**: the rule's name, `clean-code-book/ai-<name>`.
+- **Rule**: the rule's name, `clean-code/ai-<name>`.
 - **AI pattern**: the habit, as it shows up in generated code.
 - **Harm**: what the habit costs the people who maintain the code.
 - **Book**: a supporting passage, where there is one. It cites the book `clean-code-a-handbook-of-agile-software-craftsmanship-second-edition` (or the book named) in the bookCTX library, at the chunk named.

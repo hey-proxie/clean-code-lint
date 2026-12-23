@@ -1,4 +1,4 @@
-# clean-code-book/no-commented-out-code
+# clean-code/no-commented-out-code
 
 Delete commented-out code; version control keeps it.
 

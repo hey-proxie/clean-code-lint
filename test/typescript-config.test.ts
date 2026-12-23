@@ -16,7 +16,7 @@ const FIXTURES = join(ROOT, "test", "fixtures", "typescript");
  * The rules this ticket is about: the `ts-` rules, `eqeqeq`, the `-extended` configs' rules (under the same names in either
  * linter's report).
  */
-const TYPESCRIPT_RELATED = /^(clean-code-book\/ts-|eqeqeq$|@typescript-eslint\/|promise\/|no-unused-vars$)/;
+const TYPESCRIPT_RELATED = /^(clean-code\/ts-|eqeqeq$|@typescript-eslint\/|promise\/|no-unused-vars$)/;
 
 /** `typescript-extended` adds the type assertion, the `lib` directive, and the `.then()` with a rejection callback in a `.js` file. */
 function extendedExpected(): Record<string, string[]> {
@@ -31,10 +31,10 @@ function extendedExpected(): Record<string, string[]> {
 /** What `recommended` and `typescript` report in each fixture file, under either linter. */
 function typescriptExpected(): Record<string, string[]> {
   return {
-    "src/account.ts": ["clean-code-book/ts-no-definite-assignment-assertion"],
+    "src/account.ts": ["clean-code/ts-no-definite-assignment-assertion"],
     "src/compare.js": ["eqeqeq"],
-    "src/express.ts": ["clean-code-book/ts-no-module-augmentation"],
-    "src/legacy.ts": ["clean-code-book/ts-no-amd-dependency"],
+    "src/express.ts": ["clean-code/ts-no-module-augmentation"],
+    "src/legacy.ts": ["clean-code/ts-no-amd-dependency"],
   };
 }
 
@@ -56,7 +56,7 @@ const ALL_CONFIGS = [
   "jsdoc",
 ];
 
-const OXLINT_EXTENDED_ALONE = 'import { typescriptExtended } from "eslint-plugin-clean-code-book/oxlint";\n\nexport default { extends: [typescriptExtended] };\n';
+const OXLINT_EXTENDED_ALONE = 'import { typescriptExtended } from "@hey-proxie/clean-code-lint/oxlint";\n\nexport default { extends: [typescriptExtended] };\n';
 
 interface WithoutOptionalPlugins {
   lengths: Record<string, number>;
@@ -79,7 +79,7 @@ registerHooks({
     return next(specifier, context);
   },
 });
-const { default: cleanCode } = await import("eslint-plugin-clean-code-book");
+const { default: cleanCode } = await import("@hey-proxie/clean-code-lint");
 const { Linter } = await import("eslint");
 const lengths = Object.fromEntries(Object.entries(cleanCode.configs).map(([name, config]) => [name, config.length]));
 function lint(config) {
@@ -116,11 +116,11 @@ describe("the typescript config", () => {
   it("ESLint: each ts- report is an error, with no fix and no suggestion, on the line of its case", async () => {
     await onFixtures(FIXTURES, async (dir) => {
       const results = await new ESLint({ cwd: dir }).lintFiles(["src/*.{js,ts}"]);
-      const messages = results.flatMap((result) => result.messages).filter((message) => message.ruleId?.startsWith("clean-code-book/ts-"));
+      const messages = results.flatMap((result) => result.messages).filter((message) => message.ruleId?.startsWith("clean-code/ts-"));
       assert.deepEqual(messages.map((message) => [message.ruleId, message.line]).sort(), [
-        ["clean-code-book/ts-no-amd-dependency", 1],
-        ["clean-code-book/ts-no-definite-assignment-assertion", 2],
-        ["clean-code-book/ts-no-module-augmentation", 3],
+        ["clean-code/ts-no-amd-dependency", 1],
+        ["clean-code/ts-no-definite-assignment-assertion", 2],
+        ["clean-code/ts-no-module-augmentation", 3],
       ]);
       assertErrorsWithoutFixOrSuggestion(messages);
     }, { eslintConfig: readmeBlock("eslint-typescript") });
@@ -164,7 +164,7 @@ describe("the typescript-extended config", () => {
       "src/dom.ts": ["@typescript-eslint/triple-slash-reference"],
       "src/fetch.js": ["promise/prefer-catch"],
     });
-    assert.deepEqual(reports.flatMap((report) => report.rules).filter((rule) => rule.startsWith("clean-code-book/")), []);
+    assert.deepEqual(reports.flatMap((report) => report.rules).filter((rule) => rule.startsWith("clean-code/")), []);
   });
 });
 

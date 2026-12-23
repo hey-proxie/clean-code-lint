@@ -1,4 +1,4 @@
-# clean-code-book/no-container-in-name
+# clean-code/no-container-in-name
 
 Do not end a name in `List`, `Array`, `Map` or `Set` unless the value is that kind of container.
 

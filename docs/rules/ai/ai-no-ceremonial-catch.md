@@ -1,4 +1,4 @@
-# clean-code-book/ai-no-ceremonial-catch
+# clean-code/ai-no-ceremonial-catch
 
 Don't catch an error only to log it and rethrow it, or only to log it and carry on.
 

@@ -1,4 +1,4 @@
-# clean-code-book/no-flag-argument
+# clean-code/no-flag-argument
 
 Don't pass a boolean flag into a function: it says the function does more than one thing.
 

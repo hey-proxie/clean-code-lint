@@ -1,4 +1,4 @@
-# clean-code-book/no-hybrid-class
+# clean-code/no-hybrid-class
 
 A class is either an object (hidden data, public behaviour) or a data structure (public data, no behaviour), not both.
 

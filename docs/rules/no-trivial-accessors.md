@@ -1,4 +1,4 @@
-# clean-code-book/no-trivial-accessors
+# clean-code/no-trivial-accessors
 
 Do not push private fields out through trivial getters: hide the implementation behind an abstraction.
 

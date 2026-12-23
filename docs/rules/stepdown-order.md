@@ -1,4 +1,4 @@
-# clean-code-book/stepdown-order
+# clean-code/stepdown-order
 
 Declare a function below the first function that calls it, so the code reads top to bottom (the Stepdown Rule).
 

@@ -1,4 +1,4 @@
-# clean-code-book/no-encodings
+# clean-code/no-encodings
 
 Leave type and scope encodings out of names: no `m_` member prefix, no Hungarian `str`/`sz` prefix, no `I` on interfaces.
 
