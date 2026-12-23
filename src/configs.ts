@@ -77,6 +77,7 @@ export const SYNTAX_RULES = [
   "no-mutable-static-state",
   "no-noise-words",
   "no-number-series-names",
+  "filename-matches-module",
   "no-number-series-paths",
   "no-vague-paths",
   "no-overloaded-constructors",
@@ -105,9 +106,6 @@ export const TYPE_CHECKED_RULES = [
 
 /** FH-04's method-call half: the same rule, resolving `obj.method()` through types. */
 export const TYPE_CHECKED_OPTIONS = { "no-command-query-mix": ["error", { checkMethodCalls: true }] } as const;
-
-/** The rules no config turns on: on real code, too many of their reports are good names, so a project tries them on its own files first. */
-export const BY_NAME_RULES = ["filename-matches-module"] as const;
 
 /**
  * The opt-in `ai` config (ADR 0003): rules for the habits of AI-generated code, from `docs/catalog-ai.md`.

@@ -69,7 +69,7 @@ Approving this pull request approves the items below. Each one is a choice the b
 | `no-number-series-names` | NAM-04 | recommended | none | no fix |
 | `no-number-series-paths` | NAM-23 | recommended | numbers of 1 or 2 digits (owner sign-off) | no fix |
 | `no-vague-paths` | NAM-24 | recommended | 13 words (owner sign-off) | no fix |
-| `filename-matches-module` | NAM-25 | by name | 1 shared word (owner sign-off) | no fix |
+| `filename-matches-module` | NAM-25 | recommended | 1 shared word (owner sign-off) | no fix |
 | `name-length-matches-scope` | NAM-02 | recommended | 1-letter names in scopes of ≤ 3 lines (owner sign-off) | no fix |
 | `no-side-effects-in-predicates` | NAM-12 | recommended | none | no fix |
 | `no-command-query-mix` | FH-04 | recommended | none | no fix |
@@ -336,8 +336,8 @@ The README will not say which projects this replaces. The pull request body reco
 
 - **Chapter:** 13 Clean Classes § Classes and Modules versus Files. **bookCTX:** chunk 21
 - **Quote (chunk 21):** "Generally, stick to a single module or class per source file."
-- **Class:** syntax. In no config: a project turns it on by name.
-- **Rule:** `filename-matches-module`. It reports a file when no word of its name, or of its directory's name, is a word of anything it exports. It compares words and not meanings, so some of its reports are good names; measured on real code, too many for `recommended`.
+- **Class:** syntax.
+- **Rule:** `filename-matches-module`. It reports a file that exports one function, class or value when no word of its name, or of its directory's name, is a word of what it exports. A file with several exports is left alone unless `severalExports` is on, because its name can say what they have in common in a word none of them uses.
 - **Threshold:** one shared word, or two forms of one word that share their first 4 letters, **owner sign-off**.
 - **Fix:** none. A rename breaks the imports in other files, and the right name depends on what the file holds.
 

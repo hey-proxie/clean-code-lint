@@ -10,7 +10,6 @@
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import type { Linter } from "eslint";
 import plugin from "../src/index.ts";
 import { BUILT_IN_RULES, JSDOC_RULES, JSDOC_SYNTAX_RULES, JSDOC_TS_RULES, NODE_EXTENDED_RULES, PLUGIN_PREFIX, TYPESCRIPT_RULES } from "../src/configs.ts";
 import {
@@ -74,8 +73,7 @@ describe("the catalog's rule table", () => {
     const configByRule = customRows.flatMap((row) => row.names.map((name) => ({ name, config: row.config })));
     for (const { name, config } of configByRule) {
       const key = `clean-code/${name}`;
-      if (config === "by name") assertInNoConfig(name);
-      else if (config === "recommended-type-checked" && !(key in recommended)) assertTypeChecked(name, typeChecked);
+      if (config === "recommended-type-checked" && !(key in recommended)) assertTypeChecked(name, typeChecked);
       else assertInRecommended(name, recommended);
     }
   });
@@ -199,12 +197,6 @@ describe("the jsdoc catalog", () => {
 function assertTypeChecked(name: string, typeChecked: Record<string, unknown>): void {
   assert.ok(rules[name].meta.docs.requiresTypeChecking, `${name} should need type information`);
   assert.ok(`clean-code/${name}` in typeChecked, `${name} is not in recommended-type-checked`);
-}
-
-function assertInNoConfig(name: string): void {
-  for (const [config, entries] of Object.entries(plugin.configs as Record<string, Linter.Config[]>)) {
-    assert.ok(!(`clean-code/${name}` in rulesOf(entries)), `${name} is in ${config}`);
-  }
 }
 
 function assertInRecommended(name: string, recommended: Record<string, unknown>): void {
