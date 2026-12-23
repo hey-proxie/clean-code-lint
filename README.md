@@ -4,7 +4,7 @@ Lint rules from *Clean Code, 2nd Edition*, for ESLint and Oxlint, with fixes tha
 
 Every rule of `recommended` comes from a passage of the book, and its doc page quotes it. Every report says three things: what is wrong, what the book says about it, and the refactor the book recommends. That makes the reports something a person or a coding agent can act on without looking anything up. Where a rule can fix what it reports without changing how the code behaves, `--fix` does; where no such fix exists, the rule's doc page says why.
 
-- 36 rules of its own, and the built-in rules that check what the book asks of size and shape (function length, parameters, nesting, complexity, file length), all at the book's values.
+- 37 rules of its own, and the built-in rules that check what the book asks of size and shape (function length, parameters, nesting, complexity, file length), all at the book's values.
 - One codebase for ESLint and Oxlint: every rule's tests run under both.
 - TypeScript, JavaScript, JSX and TSX.
 - An opt-in `ai` config, with five more rules for the habits of AI-generated code. It is separate from the book's rules, and `recommended` does not turn it on.
@@ -384,6 +384,7 @@ Each book rule's page quotes the passage it comes from, each `ai` rule's page na
 | [`no-mutable-static-state`](docs/rules/no-mutable-static-state.md) | Methods share state through instance fields, not through static fields they assign. | no |
 | [`no-noise-words`](docs/rules/no-noise-words.md) | Leave noise words out of names: `variable`, a suffix that repeats the declared type, and `Manager`, `Processor`, `Data` or `Info` in class names. | no |
 | [`no-number-series-names`](docs/rules/no-number-series-names.md) | Make meaningful distinctions: no bindings in one scope that differ only by a trailing number (`list1`, `list2`). | no |
+| [`no-number-series-paths`](docs/rules/no-number-series-paths.md) | Name files and directories after what they hold: no numbered pieces (`gh-ledger-m2.ts`, `part3/`). | no |
 | [`no-overloaded-constructors`](docs/rules/no-overloaded-constructors.md) | Use named static factory methods instead of overloaded constructors. | no |
 | [`no-position-markers`](docs/rules/no-position-markers.md) | Remove banner comments made of long runs of punctuation. | yes |
 | [`no-protected-fields`](docs/rules/no-protected-fields.md) | Avoid `protected` fields: they let code in other files, in subclasses, depend on a class's variables. | no |
