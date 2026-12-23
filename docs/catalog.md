@@ -68,6 +68,8 @@ Approving this pull request approves the items below. Each one is a choice the b
 | `no-noise-words` | NAM-08, NAM-11 | recommended | none | no fix |
 | `no-number-series-names` | NAM-04 | recommended | none | no fix |
 | `no-number-series-paths` | NAM-23 | recommended | numbers of 1 or 2 digits (owner sign-off) | no fix |
+| `no-vague-paths` | NAM-24 | by name | 13 words (owner sign-off) | no fix |
+| `filename-matches-module` | NAM-25 | by name | 1 shared word (owner sign-off) | no fix |
 | `name-length-matches-scope` | NAM-02 | recommended | 1-letter names in scopes of ≤ 3 lines (owner sign-off) | no fix |
 | `no-side-effects-in-predicates` | NAM-12 | recommended | none | no fix |
 | `no-command-query-mix` | FH-04 | recommended | none | no fix |
@@ -318,6 +320,25 @@ The README will not say which projects this replaces. The pull request body reco
 - **Class:** syntax.
 - **Rule:** `no-number-series-paths`. It reports a file, or a directory between the linter's working directory and the file, whose name has a part ending in a number that only tells it from its siblings (`gh-ledger-m2.ts`, `linear-part2.test.ts`, `ledger-3/`). It is what a long file cut by length to satisfy FMT-01 looks like. Unlike NAM-04 it reports one name alone, because a rule sees one file at a time.
 - **Threshold:** a number of one or two digits, **owner sign-off**. Longer ones are ids, years or status codes (`issue-1420`, `404`). Also left alone: terms with digits (NAM-04's list), versions and dates (`4.1.2`, `v2`), headings (`h1`), and numbers at the start of a name (`0002-add-users`).
+- **Fix:** none. A rename breaks the imports in other files, and the right name depends on what the file holds.
+
+#### NAM-24 · Do not name a file or directory with a word that fits anything
+
+- **Chapter:** 4 Meaningful Names § Make Meaningful Distinctions. **bookCTX:** chunk 8
+- **Quote (chunk 8):** "We name our source files and the directories that contain them."
+- **Quote (chunk 8):** "Such names are not dis-informative, they are uninformative; they provide no clue to the author's intention."
+- **Class:** syntax. In no config: a project turns it on by name.
+- **Rule:** `no-vague-paths`. It reports a file, or a directory between the linter's working directory and the file, whose whole name is a word such as `utils`, `helpers`, `misc` or `common`.
+- **Threshold:** the 13 words, **owner sign-off**. `lib`, `shared` and `core` are left out, because many projects use them for a layer. The `words` option replaces the list.
+- **Fix:** none. A rename breaks the imports in other files, and the right name depends on what the file holds.
+
+#### NAM-25 · Name a file after the module in it
+
+- **Chapter:** 13 Clean Classes § Classes and Modules versus Files. **bookCTX:** chunk 21
+- **Quote (chunk 21):** "Generally, stick to a single module or class per source file."
+- **Class:** syntax. In no config: a project turns it on by name.
+- **Rule:** `filename-matches-module`. It reports a file when no word of its name, or of its directory's name, is a word of anything it exports. It compares words and not meanings, so some of its reports are good names; measured on real code, too many for `recommended`.
+- **Threshold:** one shared word, or two forms of one word that share their first 4 letters, **owner sign-off**.
 - **Fix:** none. A rename breaks the imports in other files, and the right name depends on what the file holds.
 
 ### Chapter 5, Comments
@@ -1153,6 +1174,8 @@ These values are this catalog's choices. Approving the pull request approves the
 | CMT-10 | `no-warning-comments` | terms `todo`, `fixme` | The book names TODO. FIXME is the same comment. |
 | NAM-06 | `id-denylist` | adds `I` to the book's `l` and `O` | It has the same problem as `l`. |
 | NAM-23 | `no-number-series-paths` | numbers of 1 or 2 digits | A series is counted in small numbers. A longer number is an id, a year or a status code. |
+| NAM-24 | `no-vague-paths` | 13 words | Each fits any code. `lib`, `shared` and `core` often name a layer, so they are not in the list. |
+| NAM-25 | `filename-matches-module` | 1 shared word; forms of a word share their first 4 letters | One word is enough to find the file by. Four letters join `parse` and `parser` and keep short words apart. |
 
 Interpretations of stated values, also for sign-off:
 
@@ -1176,6 +1199,8 @@ Each rule's doc page will have a "Why there is no autofix" section with the reas
 | `no-noise-words` | Removing the word can leave an empty or colliding name. A better name needs the meaning. |
 | `no-number-series-names` | Needs a name that says what each value is. |
 | `no-number-series-paths` | Renaming a file breaks the imports in other files, and the name must say what the file holds. |
+| `no-vague-paths` | Renaming a file breaks the imports in other files, and the right name depends on what the file holds. |
+| `filename-matches-module` | Renaming a file breaks the imports in other files, and the right name depends on what the file holds. |
 | `name-length-matches-scope` | Needs a name that says what the value is. |
 | `no-side-effects-in-predicates` | The remedy is renaming or separating the effect, and both need a choice. |
 | `no-command-query-mix` | Splitting into a query and a command needs two names. |

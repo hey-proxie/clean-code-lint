@@ -396,6 +396,15 @@ Every rule's page says why the rule matters, and where it comes from; an `ai` ru
 | [`return-boolean-directly`](docs/rules/return-boolean-directly.md) | Return a boolean expression directly instead of branching to `return true` and `return false`. | yes |
 | [`stepdown-order`](docs/rules/stepdown-order.md) | Declare a function below the first function that calls it, so the code reads top to bottom (the Stepdown Rule). | partial |
 
+### In no config: turn on by name
+
+These two compare names, not meanings. Try them on your own files, then add them to your config's `rules`: `"clean-code/no-vague-paths": "error"`. Projects that already use `unicorn/filename-case` can keep it: it checks how a file name is written, and these check what it says.
+
+| Rule | What it reports | Fix |
+| --- | --- | --- |
+| [`filename-matches-module`](docs/rules/filename-matches-module.md) | Name a file after what it exports: its name shares a word with at least one export. | no |
+| [`no-vague-paths`](docs/rules/no-vague-paths.md) | Do not call a file or a directory `utils`, `helpers`, `misc` or `common`: say what is in it. | no |
+
 ### In `recommended`, for test files only
 
 | Rule | What it checks | Fix |

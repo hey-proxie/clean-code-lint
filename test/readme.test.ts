@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import plugin from "../src/index.ts";
-import { AI_RULES, JSDOC_RULES, JSDOC_SYNTAX_RULES, JSDOC_TS_RULES, NODE_EXTENDED_RULES, NODE_RULES, PLUGIN_PREFIX, REACT_RULES, SYNTAX_RULES, TEST_FILE_RULES, TYPE_CHECKED_RULES, TYPESCRIPT_RULES } from "../src/configs.ts";
+import { AI_RULES, BY_NAME_RULES, JSDOC_RULES, JSDOC_SYNTAX_RULES, JSDOC_TS_RULES, NODE_EXTENDED_RULES, NODE_RULES, PLUGIN_PREFIX, REACT_RULES, SYNTAX_RULES, TEST_FILE_RULES, TYPE_CHECKED_RULES, TYPESCRIPT_RULES } from "../src/configs.ts";
 import { docPath, readme, rules, rulesOf, tableCells } from "./plugin-support.ts";
 import { ROOT } from "./support.ts";
 
@@ -32,6 +32,7 @@ function readmeTable(heading: string): ReadmeRow[] {
 describe("the README", () => {
   const SECTIONS = [
     ["In `recommended`", SYNTAX_RULES],
+    ["In no config: turn on by name", BY_NAME_RULES],
     ["In `recommended`, for test files only", TEST_FILE_RULES],
     ["In `recommended-type-checked` only", TYPE_CHECKED_RULES],
     ["In `ai`", AI_RULES],
