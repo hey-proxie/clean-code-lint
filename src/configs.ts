@@ -77,6 +77,7 @@ export const SYNTAX_RULES = [
   "no-mutable-static-state",
   "no-noise-words",
   "no-number-series-names",
+  "no-number-series-paths",
   "no-overloaded-constructors",
   "no-position-markers",
   "no-protected-fields",

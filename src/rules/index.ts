@@ -28,6 +28,7 @@ import noJournalComments from "./no-journal-comments.ts";
 import noMutableStaticState from "./no-mutable-static-state.ts";
 import noNoiseWords from "./no-noise-words.ts";
 import noNumberSeriesNames from "./no-number-series-names.ts";
+import noNumberSeriesPaths from "./no-number-series-paths.ts";
 import noOverloadedConstructors from "./no-overloaded-constructors.ts";
 import noPositionMarkers from "./no-position-markers.ts";
 import noProtectedFields from "./no-protected-fields.ts";
@@ -81,6 +82,7 @@ export const rules: Record<string, CleanCodeRule> = {
   "no-mutable-static-state": noMutableStaticState,
   "no-noise-words": noNoiseWords,
   "no-number-series-names": noNumberSeriesNames,
+  "no-number-series-paths": noNumberSeriesPaths,
   "no-overloaded-constructors": noOverloadedConstructors,
   "no-position-markers": noPositionMarkers,
   "no-protected-fields": noProtectedFields,
