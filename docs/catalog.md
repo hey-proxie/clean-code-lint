@@ -69,6 +69,7 @@ Approving this pull request approves the items below. Each one is a choice the b
 | `no-number-series-names` | NAM-04 | recommended | none | no fix |
 | `no-number-series-paths` | NAM-23 | recommended | numbers of 1 or 2 digits (owner sign-off) | no fix |
 | `no-vague-paths` | NAM-24 | recommended | 13 words (owner sign-off) | no fix |
+| `max-files-per-directory` | FMT-09 | recommended | 20 code files (owner sign-off) | no fix |
 | `filename-matches-module` | NAM-25 | recommended | 1 shared word (owner sign-off) | no fix |
 | `name-length-matches-scope` | NAM-02 | recommended | 1-letter names in scopes of ≤ 3 lines (owner sign-off) | no fix |
 | `no-side-effects-in-predicates` | NAM-12 | recommended | none | no fix |
@@ -330,6 +331,7 @@ The README will not say which projects this replaces. The pull request body reco
 - **Class:** syntax.
 - **Rule:** `no-vague-paths`. It reports a file, or a directory between the linter's working directory and the file, whose whole name is a word such as `utils`, `helpers`, `misc` or `common`.
 - **Threshold:** the 13 words, **owner sign-off**. `lib`, `shared` and `core` are left out, because many projects use them for a layer. The `words` option replaces the list.
+- **Existing rules (checked 2026-12-23):** `check-file/filename-blocklist` blocks file names by glob, for ESLint. It has no word list and does not read directory names. `unicorn/filename-case` checks case only. `recommended` needs no other plugin (ADR 0004), so this is our own rule.
 - **Fix:** none. A rename breaks the imports in other files, and the right name depends on what the file holds.
 
 #### NAM-25 · Name a file after the module in it
@@ -339,6 +341,7 @@ The README will not say which projects this replaces. The pull request body reco
 - **Class:** syntax.
 - **Rule:** `filename-matches-module`. It reports a file that exports one function, class or value when no word of its name, or of its directory's name, is a word of what it exports. A file with several exports is left alone unless `severalExports` is on, because its name can say what they have in common in a word none of them uses.
 - **Threshold:** one shared word, or two forms of one word that share their first 4 letters, **owner sign-off**.
+- **Existing rules (checked 2026-12-23):** `sonarjs/file-name-differ-from-class` reads default exports only, and `filename-export/match-named-export` both kinds; each wants the file name to be the export's name. This one asks for a shared word, so `ledger.ts` may export `parseLedger`.
 - **Fix:** none. A rename breaks the imports in other files, and the right name depends on what the file holds.
 
 ### Chapter 5, Comments
@@ -536,6 +539,15 @@ The README will not say which projects this replaces. The pull request body reco
 - **Chapter:** 6 Formatting § Formatting, § Team Rules. **bookCTX:** chunk 11
 - **Quote:** "You should take care that your code is nicely formatted. You should choose a set of simple rules that govern the format of your code, and then you should consistently apply those rules."
 - **Class:** not lintable by this plugin. A formatter (Prettier, dprint, `oxfmt`, `@stylistic`) does this. It covers horizontal whitespace, alignment, indentation and collapsed scopes too (Formatting § Horizontal Openness and Density, § Horizontal Alignment, § Indentation, § Breaking Indentation).
+
+#### FMT-09 · Keep directories small
+
+- **Chapter:** 6 Formatting § Conceptual Affinity, applied to files: things that belong together are kept together, and apart from the rest. The limit is this package's own, not the book's.
+- **Class:** syntax. It also reads the names of the files beside the linted one.
+- **Rule:** `max-files-per-directory`. It reports a directory with more than 20 code files directly in it, once, on the first of them. Tests, fixtures, stories, declarations and configuration files do not count.
+- **Threshold:** 20 files, **owner sign-off**: about one screen of a file tree.
+- **Existing rules (checked 2026-12-23):** none found. `eslint-plugin-project-structure` limits how deep folders nest and how long paths are, and `eslint-plugin-check-file` checks how folders are named; neither counts files. ESLint, Oxlint, `eslint-plugin-unicorn` and `eslint-plugin-sonarjs` have no such rule either.
+- **Fix:** none. Moving a file breaks the imports in other files, and which files belong together is a decision about the design.
 
 ### Chapter 7, Clean Functions
 
@@ -1176,6 +1188,7 @@ These values are this catalog's choices. Approving the pull request approves the
 | NAM-23 | `no-number-series-paths` | numbers of 1 or 2 digits | A series is counted in small numbers. A longer number is an id, a year or a status code. |
 | NAM-24 | `no-vague-paths` | 13 words | Each fits any code. `lib`, `shared` and `core` often name a layer, so they are not in the list. |
 | NAM-25 | `filename-matches-module` | 1 shared word; forms of a word share their first 4 letters | One word is enough to find the file by. Four letters join `parse` and `parser` and keep short words apart. |
+| FMT-09 | `max-files-per-directory` | 20 code files | About one screen of a file tree. |
 
 Interpretations of stated values, also for sign-off:
 
@@ -1201,6 +1214,7 @@ Each rule's doc page will have a "Why there is no autofix" section with the reas
 | `no-number-series-paths` | Renaming a file breaks the imports in other files, and the name must say what the file holds. |
 | `no-vague-paths` | Renaming a file breaks the imports in other files, and the right name depends on what the file holds. |
 | `filename-matches-module` | Renaming a file breaks the imports in other files, and the right name depends on what the file holds. |
+| `max-files-per-directory` | Moving a file breaks the imports in other files, and which files belong together is a decision about the design. |
 | `name-length-matches-scope` | Needs a name that says what the value is. |
 | `no-side-effects-in-predicates` | The remedy is renaming or separating the effect, and both need a choice. |
 | `no-command-query-mix` | Splitting into a query and a command needs two names. |
