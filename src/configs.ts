@@ -78,6 +78,7 @@ export const SYNTAX_RULES = [
   "no-noise-words",
   "no-number-series-names",
   "filename-matches-module",
+  "max-files-per-directory",
   "no-number-series-paths",
   "no-vague-paths",
   "no-overloaded-constructors",

@@ -1,0 +1,50 @@
+import { readdirSync } from "node:fs";
+import { basename, dirname, relative } from "node:path";
+import type { Rule } from "eslint";
+import { defineRule } from "../../lib/define-rule.ts";
+
+type Options = [{ max?: number; ignore?: string[] }];
+
+/** How many code files a directory may hold: about one screen of a file tree. */
+const DEFAULT_MAX = 20;
+
+/** A code file by its extension, leaving out what stands beside one: a test, a fixture, a story, a declaration or a tool's configuration. */
+const CODE_FILE = /\.[cm]?[jt]sx?$/;
+const BESIDE_A_CODE_FILE = /(?:\.(?:test|spec|stories|config|d)|[-.]fixtures?)\.[cm]?[jt]sx?$/;
+
+/** The names of the code files directly in `directory`, in order, or none when it cannot be read, as for code that is not on the disk. */
+function codeFilesIn(directory: string): string[] {
+  try {
+    return readdirSync(directory).filter((name) => CODE_FILE.test(name) && !BESIDE_A_CODE_FILE.test(name)).sort();
+  } catch {
+    return [];
+  }
+}
+
+export default defineRule<Options>({
+  name: "max-files-per-directory",
+  type: "suggestion",
+  description: "Keep at most 20 code files directly in one directory: put files that belong together in a directory of their own.",
+  why: "A long flat list does not show a reader where to start, or which files belong together.",
+  source: { entry: "FMT-09", title: "Clean Code, 2nd Edition", section: "chapter 6 Formatting § Conceptual Affinity" },
+  messages: {
+    tooMany: {
+      problem: "The directory `{{directory}}` holds {{count}} code files, more than {{max}}.",
+      refactor: "move the files that change together into a directory named after what they do (`src/claims/`, not `src/helpers/`).",
+    },
+  },
+  schema: [{ type: "object", properties: { max: { type: "integer", minimum: 1 }, ignore: { type: "array", items: { type: "string" } } }, additionalProperties: false }],
+  defaultOptions: [{ max: DEFAULT_MAX, ignore: [] }],
+  create(context: Rule.RuleContext) {
+    const { max = DEFAULT_MAX, ignore = [] } = (context.options[0] as Options[0] | undefined) ?? {};
+    const directory = relative(context.cwd, dirname(context.filename)).replaceAll("\\", "/") || ".";
+    if (ignore.some((pattern) => new RegExp(pattern).test(directory))) return {};
+    return {
+      Program(node) {
+        const files = codeFilesIn(dirname(context.filename));
+        const isReportedHere = basename(context.filename) === files[0];
+        if (isReportedHere && files.length > max) context.report({ node, messageId: "tooMany", data: { directory, count: String(files.length), max: String(max) } });
+      },
+    };
+  },
+});

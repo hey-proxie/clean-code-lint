@@ -385,6 +385,7 @@ Every rule's page says why the rule matters, and where it comes from; an `ai` ru
 | [`no-noise-words`](docs/rules/no-noise-words.md) | Leave noise words out of names: `variable`, a suffix that repeats the declared type, and `Manager`, `Processor`, `Data` or `Info` in class names. | no |
 | [`no-number-series-names`](docs/rules/no-number-series-names.md) | Make meaningful distinctions: no bindings in one scope that differ only by a trailing number (`list1`, `list2`). | no |
 | [`filename-matches-module`](docs/rules/filename-matches-module.md) | Name a file after its one main export: the two names share a word. | no |
+| [`max-files-per-directory`](docs/rules/max-files-per-directory.md) | Keep at most 20 code files directly in one directory: put files that belong together in a directory of their own. | no |
 | [`no-number-series-paths`](docs/rules/no-number-series-paths.md) | Name files and directories after what they hold: no numbered pieces (`gh-ledger-m2.ts`, `part3/`). | no |
 | [`no-vague-paths`](docs/rules/no-vague-paths.md) | Do not call a file or a directory `utils`, `helpers`, `misc` or `common`: say what is in it. | no |
 | [`no-overloaded-constructors`](docs/rules/no-overloaded-constructors.md) | Use named static factory methods instead of overloaded constructors. | no |
