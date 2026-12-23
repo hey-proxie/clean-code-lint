@@ -1,16 +1,10 @@
-import { isAbsolute, relative } from "node:path";
 import type { Rule } from "eslint";
 import { defineRule } from "../lib/define-rule.ts";
 import { words } from "../lib/names.ts";
 import { isNumberedTerm } from "../lib/numbered-terms.ts";
+import { pathNames } from "../lib/path-names.ts";
 
 type Options = [{ ignore?: string[] }];
-
-/** One name on the path of the linted file: its own, or that of a directory it is in. */
-interface PathName {
-  name: string;
-  messageId: "directory" | "file";
-}
 
 /** A version or a date: two or more numbers joined by `.`, `-` or `_` (`4.1.2`, `2-1-348`, `2026-12-23`). */
 const VERSION_OR_DATE = /(?<![A-Za-z0-9])v?\d+(?:[._-]\d+)+(?![A-Za-z0-9])/g;
@@ -20,14 +14,6 @@ const SERIES_MARKER = /^[a-z]*(?<!\d)\d{1,2}$/;
 
 /** An API version (`v2`) or an HTML heading (`h1`): the number is what the name means. */
 const NUMBERED_KIND = /^(?:v\d+|h[1-6])$/;
-
-/** The names on the path of `filename` below `root`, the directory the linter runs in, so a report never depends on where the project is checked out. */
-function pathNames(filename: string, root: string): PathName[] {
-  const names = relative(root, filename).split(/[\\/]/);
-  const file: PathName = { name: names.at(-1) ?? "", messageId: "file" };
-  if (names[0] === ".." || isAbsolute(relative(root, filename))) return [file];
-  return [...names.slice(0, -1).map((name): PathName => ({ name, messageId: "directory" })), file];
-}
 
 /** The series marker in `name` (`m2` in `gh-ledger-m2.ts`), looking at each part between its dots, or `null` when it has none. */
 function seriesMarker(name: string): string | null {

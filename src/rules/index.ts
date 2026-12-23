@@ -29,6 +29,8 @@ import noMutableStaticState from "./no-mutable-static-state.ts";
 import noNoiseWords from "./no-noise-words.ts";
 import noNumberSeriesNames from "./no-number-series-names.ts";
 import noNumberSeriesPaths from "./no-number-series-paths.ts";
+import noVaguePaths from "./no-vague-paths.ts";
+import filenameMatchesModule from "./filename-matches-module.ts";
 import noOverloadedConstructors from "./no-overloaded-constructors.ts";
 import noPositionMarkers from "./no-position-markers.ts";
 import noProtectedFields from "./no-protected-fields.ts";
@@ -92,6 +94,8 @@ export const rules: Record<string, CleanCodeRule> = {
   "no-side-effects-in-predicates": noSideEffectsInPredicates,
   "no-subtype-check": noSubtypeCheck,
   "no-trivial-accessors": noTrivialAccessors,
+  "no-vague-paths": noVaguePaths,
+  "filename-matches-module": filenameMatchesModule,
   "node-exit-after-fatal-error": nodeExitAfterFatalError,
   "node-no-error-message-matching": nodeNoErrorMessageMatching,
   "node-no-recursive-next-tick": nodeNoRecursiveNextTick,
