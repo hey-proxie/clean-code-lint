@@ -23,6 +23,13 @@ describe("the published package", () => {
     assert.equal(pkg.peerDependencies?.["@a11ign/toolchain"], undefined);
   });
 
+  it("links its repository, homepage and bug tracker to hey-proxie/clean-code-lint", () => {
+    const repository = "https://github.com/hey-proxie/clean-code-lint";
+    assert.deepEqual(pkg.repository, { type: "git", url: `git+${repository}.git` });
+    assert.equal(pkg.homepage, `${repository}#readme`);
+    assert.equal(pkg.bugs, `${repository}/issues`);
+  });
+
   it("lists eslint-plugin-n as an optional peer dependency, and tests with it as a dev dependency", () => {
     assertOptionalPeerDependency("eslint-plugin-n");
   });

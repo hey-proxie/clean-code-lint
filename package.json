@@ -14,8 +14,10 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/a11ign/eslint-plugin-clean-code.git"
+    "url": "git+https://github.com/hey-proxie/clean-code-lint.git"
   },
+  "homepage": "https://github.com/hey-proxie/clean-code-lint#readme",
+  "bugs": "https://github.com/hey-proxie/clean-code-lint/issues",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
