@@ -385,6 +385,7 @@ Every rule's page says why the rule matters, and where it comes from; an `ai` ru
 | [`no-noise-words`](docs/rules/no-noise-words.md) | Leave noise words out of names: `variable`, a suffix that repeats the declared type, and `Manager`, `Processor`, `Data` or `Info` in class names. | no |
 | [`no-number-series-names`](docs/rules/no-number-series-names.md) | Make meaningful distinctions: no bindings in one scope that differ only by a trailing number (`list1`, `list2`). | no |
 | [`no-number-series-paths`](docs/rules/no-number-series-paths.md) | Name files and directories after what they hold: no numbered pieces (`gh-ledger-m2.ts`, `part3/`). | no |
+| [`no-vague-paths`](docs/rules/no-vague-paths.md) | Do not call a file or a directory `utils`, `helpers`, `misc` or `common`: say what is in it. | no |
 | [`no-overloaded-constructors`](docs/rules/no-overloaded-constructors.md) | Use named static factory methods instead of overloaded constructors. | no |
 | [`no-position-markers`](docs/rules/no-position-markers.md) | Remove banner comments made of long runs of punctuation. | yes |
 | [`no-protected-fields`](docs/rules/no-protected-fields.md) | Avoid `protected` fields: they let code in other files, in subclasses, depend on a class's variables. | no |
@@ -398,12 +399,11 @@ Every rule's page says why the rule matters, and where it comes from; an `ai` ru
 
 ### In no config: turn on by name
 
-These two compare names, not meanings. Try them on your own files, then add them to your config's `rules`: `"clean-code/no-vague-paths": "error"`. Projects that already use `unicorn/filename-case` can keep it: it checks how a file name is written, and these check what it says.
+`filename-matches-module` compares words, not meanings, so it also reports some good names. Try it on your own files, then add it to your config's `rules`: `"clean-code/filename-matches-module": "error"`. Projects that already use `unicorn/filename-case` can keep it: it checks how a file name is written, and this checks what it says.
 
 | Rule | What it reports | Fix |
 | --- | --- | --- |
 | [`filename-matches-module`](docs/rules/filename-matches-module.md) | Name a file after what it exports: its name shares a word with at least one export. | no |
-| [`no-vague-paths`](docs/rules/no-vague-paths.md) | Do not call a file or a directory `utils`, `helpers`, `misc` or `common`: say what is in it. | no |
 
 ### In `recommended`, for test files only
 
