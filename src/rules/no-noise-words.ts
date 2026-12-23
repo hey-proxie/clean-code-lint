@@ -1,7 +1,7 @@
 import type { Rule } from "eslint";
 import { defineRule } from "../lib/define-rule.ts";
 import { asTs, type Node, type TSESTree } from "../lib/ast.ts";
-import { words } from "../lib/names.ts";
+import { words } from "../lib/words.ts";
 import { declaredVariables, keyName } from "../lib/naming.ts";
 
 const CLASS_NOISE = new Map([

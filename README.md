@@ -384,6 +384,7 @@ Every rule's page says why the rule matters, and where it comes from; an `ai` ru
 | [`no-mutable-static-state`](docs/rules/no-mutable-static-state.md) | Methods share state through instance fields, not through static fields they assign. | no |
 | [`no-noise-words`](docs/rules/no-noise-words.md) | Leave noise words out of names: `variable`, a suffix that repeats the declared type, and `Manager`, `Processor`, `Data` or `Info` in class names. | no |
 | [`no-number-series-names`](docs/rules/no-number-series-names.md) | Make meaningful distinctions: no bindings in one scope that differ only by a trailing number (`list1`, `list2`). | no |
+| [`filename-matches-module`](docs/rules/filename-matches-module.md) | Name a file after its one main export: the two names share a word. | no |
 | [`no-number-series-paths`](docs/rules/no-number-series-paths.md) | Name files and directories after what they hold: no numbered pieces (`gh-ledger-m2.ts`, `part3/`). | no |
 | [`no-vague-paths`](docs/rules/no-vague-paths.md) | Do not call a file or a directory `utils`, `helpers`, `misc` or `common`: say what is in it. | no |
 | [`no-overloaded-constructors`](docs/rules/no-overloaded-constructors.md) | Use named static factory methods instead of overloaded constructors. | no |
@@ -396,14 +397,6 @@ Every rule's page says why the rule matters, and where it comes from; an `ai` ru
 | [`one-switch-per-type`](docs/rules/one-switch-per-type.md) | Switch at most once on a class's own type code. | no |
 | [`return-boolean-directly`](docs/rules/return-boolean-directly.md) | Return a boolean expression directly instead of branching to `return true` and `return false`. | yes |
 | [`stepdown-order`](docs/rules/stepdown-order.md) | Declare a function below the first function that calls it, so the code reads top to bottom (the Stepdown Rule). | partial |
-
-### In no config: turn on by name
-
-`filename-matches-module` compares words, not meanings, so it also reports some good names. Try it on your own files, then add it to your config's `rules`: `"clean-code/filename-matches-module": "error"`. Projects that already use `unicorn/filename-case` can keep it: it checks how a file name is written, and this checks what it says.
-
-| Rule | What it reports | Fix |
-| --- | --- | --- |
-| [`filename-matches-module`](docs/rules/filename-matches-module.md) | Name a file after what it exports: its name shares a word with at least one export. | no |
 
 ### In `recommended`, for test files only
 

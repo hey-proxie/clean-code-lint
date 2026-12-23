@@ -1,6 +1,6 @@
 import type { Rule } from "eslint";
 import { defineRule } from "../lib/define-rule.ts";
-import { words } from "../lib/names.ts";
+import { words } from "../lib/words.ts";
 import { isNumberedTerm } from "../lib/numbered-terms.ts";
 import { pathNames } from "../lib/path-names.ts";
 

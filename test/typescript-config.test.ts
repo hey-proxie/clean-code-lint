@@ -84,7 +84,7 @@ const { Linter } = await import("eslint");
 const lengths = Object.fromEntries(Object.entries(cleanCode.configs).map(([name, config]) => [name, config.length]));
 function lint(config) {
   try {
-    const messages = new Linter().verify("export const same = (a: number, b: number) => a == b;", config, "file.ts");
+    const messages = new Linter().verify("export const same = (a: number, b: number) => a == b;", config, "same.ts");
     return messages.map((message) => message.ruleId).join(",");
   } catch (error) {
     return error.message;

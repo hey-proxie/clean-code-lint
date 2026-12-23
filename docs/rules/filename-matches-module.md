@@ -1,8 +1,8 @@
 # clean-code/filename-matches-module
 
-Name a file after what it exports: its name shares a word with at least one export.
+Name a file after its one main export: the two names share a word.
 
-- **Config:** none; turn it on by name
+- **Config:** `recommended`
 - **Fix:** none
 - **Catalog entry:** NAM-25
 - **Source:** *Clean Code, 2nd Edition*, chapter 13 Clean Classes § Classes and Modules versus Files
@@ -13,15 +13,17 @@ People look for code by the names of files, so a file called something else is f
 
 ## What it reports
 
-A file when no word of its name, or of the directory it is in, is a word of anything it exports. `retry-queue.ts`, `retryQueue.ts` and `RetryQueue.ts` are the same words, and so are forms of one word: `parser.ts` may export `parse`, and `board-load/sweep.ts` may export `syncBoardLoad`.
+A file with one main export, when no word of the file's name, or of the directory it is in, is a word of that export or of a type beside it. The main export is the only one that is not a type. `retry-queue.ts`, `retryQueue.ts` and `RetryQueue.ts` are the same words, and so are forms of one word: `parser.ts` may export `parse`, and `board-load/sweep.ts` may export `syncBoardLoad`.
 
 It does not report:
 
-- a file with no exports of its own, or that only passes on another module's;
+- a file with several exports, unless `severalExports` is on;
+- a file with no exports of its own, or that passes on another module's;
+- a file whose one export is `main` or a constant such as `REPO`;
 - `index`, `main`, `cli`, `bin`, `server` and `setup` files;
-- tests, fixtures, harnesses, stories, configuration files and `.d.ts` files.
+- tests, fixtures, harnesses, stories, configuration files, `.d.ts` files, and files in a directory of fixtures.
 
-It compares words, not meanings, so it also reports some good names: `overlap.ts` exporting `parsePaths` may be the right name for the file. That is why no config turns it on. Try it, and decide from its reports on your own files.
+It compares words, not meanings, so it also reports some names a reader would accept, such as `otpauth.ts` exporting `parseTotpSecret`. Use the export's word in the file's name, or list the file in `ignore`.
 
 ## Options
 
@@ -30,6 +32,8 @@ It compares words, not meanings, so it also reports some good names: `overlap.ts
 ```json
 { "clean-code/filename-matches-module": ["error", { "ignore": ["^routes\\."] }] }
 ```
+
+`severalExports` (default `false`): also check files with more than one main export, which need to share a word with any one of them. It reports many more good names: in one repository of 4,338 files, 97 reports instead of 9.
 
 ## Examples
 
