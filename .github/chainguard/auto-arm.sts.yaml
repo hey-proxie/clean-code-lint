@@ -19,11 +19,11 @@
 # `pull_request_target`, which also ran `main`'s copy and presented `sub` = `...:pull_request`, is no longer admitted: GitHub refuses to start it on a
 # public repository by default since 2026-12-04, and the chairman left that default on (2026-12-05, A11-536; a11ign/agent-org#2162 did the same).
 #
-# `sub` carries IMMUTABLE ids (`repo:<owner>@<id>/<repo>@<id>`), so `repo:a11ign/eslint-plugin-clean-code:...` never matches.
+# `sub` carries IMMUTABLE ids (`repo:<owner>@<id>/<repo>@<id>`), so `repo:hey-proxie/clean-code-lint:...` never matches.
 issuer: https://token.actions.githubusercontent.com
-subject_pattern: repo:a11ign@320310787/eslint-plugin-clean-code@1448235545:ref:refs/heads/main
+subject_pattern: repo:hey-proxie@365637711/clean-code-lint@1448235545:ref:refs/heads/main
 claim_pattern:
-  job_workflow_ref: a11ign/eslint-plugin-clean-code/\.github/workflows/auto-arm\.yml@refs/heads/main
+  job_workflow_ref: hey-proxie/clean-code-lint/\.github/workflows/auto-arm\.yml@refs/heads/main
   event_name: push|workflow_dispatch
 permissions:
   pull_requests: write

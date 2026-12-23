@@ -17,8 +17,8 @@ const WORKFLOWS = join(ROOT, ".github", "workflows");
 const POLICY_FILE = join(ROOT, ".github", "chainguard", "auto-arm.sts.yaml");
 const AUTO_ARM = "auto-arm.yml";
 const TARGET = "pull_request_target";
-const SELF = "a11ign/eslint-plugin-clean-code";
-const REPOSITORY_SUB = "repo:a11ign@320310787/eslint-plugin-clean-code@1448235545";
+const SELF = "hey-proxie/clean-code-lint";
+const REPOSITORY_SUB = "repo:hey-proxie@365637711/clean-code-lint@1448235545";
 const ARM_WORKFLOW = `${SELF}/.github/workflows/${AUTO_ARM}`;
 /** A floor, not a count: an `offenders` list of `[]` over an empty or wrong directory would pass for the wrong reason. */
 const MIN_WORKFLOWS = 4;
@@ -185,9 +185,9 @@ describe("auto-arm.yml arms through main's copy (A11-536)", () => {
       ["a CHANGES_REQUESTED review", reviewEvent({ state: "changes_requested" })],
       ["a COMMENTED review", reviewEvent({ state: "commented" })],
       ["an approving review of a pull request whose base is not main", reviewEvent({ base: "agent/x" })],
-      ["an approving review of a fork's head", reviewEvent({ head: "someone/eslint-plugin-clean-code" })],
+      ["an approving review of a fork's head", reviewEvent({ head: "someone/clean-code-lint" })],
       ["a draft", pullRequestEvent({ draft: true })],
-      ["a fork's pull request", pullRequestEvent({ head: "someone/eslint-plugin-clean-code" })],
+      ["a fork's pull request", pullRequestEvent({ head: "someone/clean-code-lint" })],
       ["edited without a base change (a retitle)", pullRequestEvent({ action: "edited" })],
       ["unlabeled for a label that is not a hold", pullRequestEvent({ action: "unlabeled", labelName: "bug" })],
       ["a push", pushEvent()],
@@ -230,7 +230,7 @@ describe("auto-arm.sts.yaml admits only main's copy (A11-536)", () => {
       ["another workflow of this repository", { sub: mainsCopy.sub, job_workflow_ref: `${SELF}/.github/workflows/ci.yml@refs/heads/main`, event_name: "push" }],
       ["main's copy on a schedule", { ...mainsCopy, event_name: "schedule" }],
       ["main's copy on a workflow_run", { ...mainsCopy, event_name: "workflow_run" }],
-      ["another repository's id", { ...mainsCopy, sub: "repo:a11ign@320310787/other@1:ref:refs/heads/main", event_name: "push" }],
+      ["another repository's id", { ...mainsCopy, sub: "repo:hey-proxie@365637711/other@1:ref:refs/heads/main", event_name: "push" }],
       ["a workflow file whose dot is any character (the dots are escaped)", { ...mainsCopy, job_workflow_ref: `${SELF}/xgithub/workflows/auto-arm.yml@refs/heads/main`, event_name: "push" }],
     ];
     for (const [label, claims] of refusedClaims) assert.ok(!mints(claims), `${label} must NOT mint`);
