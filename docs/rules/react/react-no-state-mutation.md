@@ -1,4 +1,4 @@
-# clean-code-book/react-no-state-mutation
+# clean-code/react-no-state-mutation
 
 Don't mutate a value from `useState` or `useReducer`; pass a new value to its setter.
 

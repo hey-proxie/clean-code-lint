@@ -1,4 +1,4 @@
-# clean-code-book/no-protected-fields
+# clean-code/no-protected-fields
 
 Avoid `protected` fields: they let code in other files, in subclasses, depend on a class's variables.
 

@@ -11,7 +11,7 @@ name: release
 #
 # WHAT THE FIRST RELEASE NEEDS FROM A PERSON, once (none of it lives in this repository):
 #   - an `npm-publish` environment in this repository's settings, with deployment branches limited to `main`;
-#   - on npm, a trusted publisher for `eslint-plugin-clean-code-book`: this repository, the workflow file `release.yml` (THIS file's name;
+#   - on npm, a trusted publisher for `@hey-proxie/clean-code-lint`: this repository, the workflow file `release.yml` (THIS file's name;
 #     the OIDC token names the calling workflow, so renaming this file breaks the publish), and the environment `npm-publish`.
 #     npm may accept a trusted publisher only for a package that already exists; then the first version is published once by hand from
 #     the npm account, and every later release goes through this workflow.

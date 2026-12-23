@@ -1,4 +1,4 @@
-# clean-code-book/no-subtype-check
+# clean-code/no-subtype-check
 
 Do not test whether a value is a particular subtype of its declared type.
 

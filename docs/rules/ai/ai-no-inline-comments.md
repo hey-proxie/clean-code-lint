@@ -1,4 +1,4 @@
-# clean-code-book/ai-no-inline-comments
+# clean-code/ai-no-inline-comments
 
 Say it in the code, not in a comment: only `/** */` doc comments on declarations, a file overview and tool directives stay.
 
@@ -58,7 +58,7 @@ export function invoiceTotal(invoice: Invoice): number {
 - `allow` (`string[]`, default `[]`): regular expressions, tested against the comment's text (without `//` or `/* */`). A comment that matches one is not reported. For example, to keep comments that explain why:
 
 ```js
-{ "clean-code-book/ai-no-inline-comments": ["error", { allow: ["^ ?WHY:"] }] }
+{ "clean-code/ai-no-inline-comments": ["error", { allow: ["^ ?WHY:"] }] }
 ```
 
 ## Why there is no autofix

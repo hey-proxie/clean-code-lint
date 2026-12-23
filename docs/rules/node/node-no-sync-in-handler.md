@@ -1,4 +1,4 @@
-# clean-code-book/node-no-sync-in-handler
+# clean-code/node-no-sync-in-handler
 
 Don't call a blocking `…Sync()` function inside an event handler or a server's request handler.
 

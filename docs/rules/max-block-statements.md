@@ -1,4 +1,4 @@
-# clean-code-book/max-block-statements
+# clean-code/max-block-statements
 
 Keep the blocks inside `if`, `else`, loops, `try`, `catch` and `finally` to one or two statements.
 
@@ -49,7 +49,7 @@ if (order.isPaid()) {
 | `max` | `2` | The most statements a block may hold. The book's "one or two lines", read as statements so that a formatter's line wrapping does not change the result. |
 
 ```js
-"clean-code-book/max-block-statements": ["error", { max: 2 }]
+"clean-code/max-block-statements": ["error", { max: 2 }]
 ```
 
 ## Why there is no autofix

@@ -20,9 +20,9 @@ const FILES = {
   "typed.ts": TYPED_BODY,
   "component.tsx": `${TYPED_BODY}\nexport const view = <p>{add(1, 2, 3, 4)}</p>;\n`,
 };
-const EXPECTED = ["max-params", "clean-code-book/return-boolean-directly"];
+const EXPECTED = ["max-params", "clean-code/return-boolean-directly"];
 
-const packageName = "eslint-plugin-clean-code-book";
+const packageName = "@hey-proxie/clean-code-lint";
 const CONFIG_FILES = new Set(["eslint.config.js", "oxlint.config.ts"]);
 
 function assertRecommendedReportsEveryLanguage(reports: Report[]): void {
@@ -57,7 +57,7 @@ import assert from "node:assert/strict";
 it("adds", () => {
 ${Array.from({ length: 25 }, () => "  assert.equal(1 + 1, 2);\n").join("")}});
 `;
-const CHANGED_RULES = ["max-params", "clean-code-book/no-flag-argument", "clean-code-book/stepdown-order"];
+const CHANGED_RULES = ["max-params", "clean-code/no-flag-argument", "clean-code/stepdown-order"];
 
 /** Which of CHANGED_RULES the one source file got in `reports`, each as `rule (error)` or `rule (warning)`. */
 function changedRulesReported(reports: Report[]): string[] {
@@ -66,7 +66,7 @@ function changedRulesReported(reports: Report[]): string[] {
 }
 
 const ALL_ERRORS = CHANGED_RULES.map((rule) => `${rule} (error)`);
-const AFTER_CHANGE = ["clean-code-book/no-flag-argument (warning)"];
+const AFTER_CHANGE = ["clean-code/no-flag-argument (warning)"];
 
 /** Each `max-lines-per-function` report among `reports` on the project's source files. */
 function maxLinesPerFunctionReports(reports: Report[]): string[] {
@@ -76,9 +76,9 @@ function maxLinesPerFunctionReports(reports: Report[]): string[] {
 /** In `reports`, `shapes.ts` got the type-aware `predicate-returns-boolean`, `plain.js` got `return-boolean-directly`, and no file failed to parse. */
 function assertTypeAwareAndPlainRulesReported(reports: Report[]): void {
   const shapes = reports.find((report) => report.file === "shapes.ts");
-  assert.ok(shapes?.rules.includes("clean-code-book/predicate-returns-boolean"), shapes?.rules.join(", "));
+  assert.ok(shapes?.rules.includes("clean-code/predicate-returns-boolean"), shapes?.rules.join(", "));
   const plain = reports.find((report) => report.file === "plain.js");
-  assert.ok(plain?.rules.includes("clean-code-book/return-boolean-directly"), plain?.rules.join(", "));
+  assert.ok(plain?.rules.includes("clean-code/return-boolean-directly"), plain?.rules.join(", "));
   assertNoParseErrors(reports);
 }
 

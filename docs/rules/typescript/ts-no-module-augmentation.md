@@ -1,4 +1,4 @@
-# clean-code-book/ts-no-module-augmentation
+# clean-code/ts-no-module-augmentation
 
 Wrap a module and export the wrapper, instead of augmenting the module with `declare module "…"`.
 

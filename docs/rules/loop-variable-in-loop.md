@@ -1,4 +1,4 @@
-# clean-code-book/loop-variable-in-loop
+# clean-code/loop-variable-in-loop
 
 Declare a loop's control variable in the loop statement instead of before it.
 

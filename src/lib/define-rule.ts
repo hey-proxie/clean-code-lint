@@ -7,7 +7,7 @@
  */
 import type { Rule } from "eslint";
 
-export const PACKAGE_NAME = "eslint-plugin-clean-code-book";
+export const PACKAGE_NAME = "@hey-proxie/clean-code-lint";
 
 /** The rules of the opt-in `ai` config are named `ai-<name>`, and their doc pages are under `docs/rules/ai/`. */
 export const AI_RULE_PREFIX = "ai-";

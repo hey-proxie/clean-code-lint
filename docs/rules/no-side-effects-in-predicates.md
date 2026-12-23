@@ -1,4 +1,4 @@
-# clean-code-book/no-side-effects-in-predicates
+# clean-code/no-side-effects-in-predicates
 
 A function named as a predicate (`is…`, `has…`, `can…`, `should…`) must not assign to anything declared outside it.
 

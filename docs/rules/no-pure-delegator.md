@@ -1,4 +1,4 @@
-# clean-code-book/no-pure-delegator
+# clean-code/no-pure-delegator
 
 Don't extract the whole body of a function into another one, leaving a function that only passes its parameters on.
 

@@ -1,4 +1,4 @@
-# clean-code-book/no-concrete-inheritance
+# clean-code/no-concrete-inheritance
 
 Do not extend a concrete class of the project, and do not override its concrete methods.
 

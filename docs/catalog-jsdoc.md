@@ -85,7 +85,7 @@ The Oxlint export `jsdoc` uses Oxlint's native `jsdoc` plugin (`plugins: ["jsdoc
 | `jsdoc/check-tag-names` | `jsdoc/check-tag-names` | native |
 | `jsdoc/empty-tags` | `jsdoc/empty-tags` | native |
 | `jsdoc/no-types` | none | ESLint only: Oxlint 1.92 has no `jsdoc/no-types` |
-| `clean-code-book/jsdoc-names-every-parameter` | `clean-code-book/jsdoc-names-every-parameter` | this plugin, through `jsPlugins` |
+| `clean-code/jsdoc-names-every-parameter` | `clean-code/jsdoc-names-every-parameter` | this plugin, through `jsPlugins` |
 
 ## Optional peer dependency
 

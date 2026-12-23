@@ -1,4 +1,4 @@
-# clean-code-book/fields-first
+# clean-code/fields-first
 
 Declare a class's fields together, above its constructor, methods and accessors.
 

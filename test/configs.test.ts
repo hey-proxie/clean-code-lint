@@ -55,8 +55,8 @@ describe("the configs", () => {
     const recommended = rulesOf(plugin.configs.recommended);
     const oxlint = { ...oxlintRecommended.rules, ...oxlintRecommended.overrides[0].rules };
     for (const name of TYPE_CHECKED_RULES) {
-      assert.ok(!(`clean-code-book/${name}` in recommended), name);
-      assert.ok(!(`clean-code-book/${name}` in oxlint), name);
+      assert.ok(!(`clean-code/${name}` in recommended), name);
+      assert.ok(!(`clean-code/${name}` in oxlint), name);
     }
   });
 
@@ -240,7 +240,7 @@ describe("the configs", () => {
     const byFiles = plugin.configs.jsdoc.map((entry) => [entry.files, entry.rules]);
     assert.deepEqual(byFiles, [
       [["**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}"], {
-        "jsdoc/check-param-names": "error", "jsdoc/check-tag-names": "error", "jsdoc/empty-tags": "error", "clean-code-book/jsdoc-names-every-parameter": "error",
+        "jsdoc/check-param-names": "error", "jsdoc/check-tag-names": "error", "jsdoc/empty-tags": "error", "clean-code/jsdoc-names-every-parameter": "error",
       }],
       [["**/*.{ts,mts,cts,tsx}"], { "jsdoc/no-types": "error" }],
     ]);
@@ -268,13 +268,13 @@ describe("the configs", () => {
     assert.deepEqual(oxlintJsdoc, {
       plugins: ["jsdoc"],
       jsPlugins: [{ name: PLUGIN_PREFIX, specifier: `${PACKAGE_NAME}/plugin` }],
-      rules: { "jsdoc/check-tag-names": "error", "jsdoc/empty-tags": "error", "clean-code-book/jsdoc-names-every-parameter": "error" },
+      rules: { "jsdoc/check-tag-names": "error", "jsdoc/empty-tags": "error", "clean-code/jsdoc-names-every-parameter": "error" },
     });
   });
 
   it("the Oxlint config has the same custom rules as ESLint's recommended", () => {
-    const eslint = Object.keys(rulesOf(plugin.configs.recommended)).filter((name) => name.startsWith("clean-code-book/"));
-    const oxlint = Object.keys({ ...oxlintRecommended.rules, ...oxlintRecommended.overrides[0].rules }).filter((name) => name.startsWith("clean-code-book/"));
+    const eslint = Object.keys(rulesOf(plugin.configs.recommended)).filter((name) => name.startsWith("clean-code/"));
+    const oxlint = Object.keys({ ...oxlintRecommended.rules, ...oxlintRecommended.overrides[0].rules }).filter((name) => name.startsWith("clean-code/"));
     assert.deepEqual(oxlint.sort(), eslint.sort());
     assert.equal(eslint.length, SYNTAX_RULES.length + TEST_FILE_RULES.length);
   });

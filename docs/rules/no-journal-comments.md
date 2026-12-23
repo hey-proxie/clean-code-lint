@@ -1,4 +1,4 @@
-# clean-code-book/no-journal-comments
+# clean-code/no-journal-comments
 
 Delete change-log comments; version control keeps the history.
 
@@ -51,7 +51,7 @@ Correct: no comment. `git log` holds every change, its date and its author.
 The number of dated lines that makes a journal, `3` by default:
 
 ```js
-"clean-code-book/no-journal-comments": ["error", 5]
+"clean-code/no-journal-comments": ["error", 5]
 ```
 
 ## Fix

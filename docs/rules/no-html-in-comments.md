@@ -1,4 +1,4 @@
-# clean-code-book/no-html-in-comments
+# clean-code/no-html-in-comments
 
 Write comments as plain text, without HTML tags or entities.
 

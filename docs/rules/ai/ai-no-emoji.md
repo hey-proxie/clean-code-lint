@@ -1,4 +1,4 @@
-# clean-code-book/ai-no-emoji
+# clean-code/ai-no-emoji
 
 Keep emoji out of comments, strings and log messages.
 

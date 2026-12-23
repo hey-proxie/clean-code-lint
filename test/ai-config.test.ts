@@ -11,18 +11,18 @@ import { ESLint } from "eslint";
 import { ROOT, assertNoParseErrors, onFixtures, readmeBlock, runEslintWithConfigFile, runOxlint, type Report } from "./support.ts";
 
 const FIXTURES = join(ROOT, "test", "fixtures", "ai");
-const AI_PREFIX = "clean-code-book/ai-";
+const AI_PREFIX = "clean-code/ai-";
 
 /**
  * What the `ai` config reports in each fixture file, once per report. `documented.ts` (a doc comment, a directive and a
  * licence header) and `invoices.test.ts` (a stub and a placeholder in a test file) get nothing.
  */
 const EXPECTED: Record<string, string[]> = {
-  "src/catch.ts": ["clean-code-book/ai-no-ceremonial-catch", "clean-code-book/ai-no-ceremonial-catch"],
-  "src/emoji.tsx": ["clean-code-book/ai-no-emoji", "clean-code-book/ai-no-emoji"],
-  "src/invoices.ts": ["clean-code-book/ai-no-placeholder-implementation"],
-  "src/loop.ts": ["clean-code-book/ai-no-inline-comments"],
-  "src/values.ts": ["clean-code-book/ai-no-placeholder-values"],
+  "src/catch.ts": ["clean-code/ai-no-ceremonial-catch", "clean-code/ai-no-ceremonial-catch"],
+  "src/emoji.tsx": ["clean-code/ai-no-emoji", "clean-code/ai-no-emoji"],
+  "src/invoices.ts": ["clean-code/ai-no-placeholder-implementation"],
+  "src/loop.ts": ["clean-code/ai-no-inline-comments"],
+  "src/values.ts": ["clean-code/ai-no-placeholder-values"],
 };
 
 /** The `ai-` rules each file in `reports` got, sorted, leaving out the files that got none. */
@@ -64,7 +64,7 @@ describe("the ai config", () => {
       const eslint = new ESLint({ cwd: dir, fix: true });
       const [result] = await eslint.lintFiles(["src/loop.ts"]);
       await ESLint.outputFixes([result]);
-      const comment = result.messages.find((message) => message.ruleId === "clean-code-book/ai-no-inline-comments");
+      const comment = result.messages.find((message) => message.ruleId === "clean-code/ai-no-inline-comments");
       assert.ok(comment, "ai-no-inline-comments did not report");
       assert.equal(comment.severity, 2);
       assert.equal(comment.line, 2);

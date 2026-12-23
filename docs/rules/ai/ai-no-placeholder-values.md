@@ -1,4 +1,4 @@
-# clean-code-book/ai-no-placeholder-values
+# clean-code/ai-no-placeholder-values
 
 Don't leave placeholder strings such as `"YOUR_API_KEY"` or `"<insert token>"` in the code.
 

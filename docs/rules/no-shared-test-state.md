@@ -1,4 +1,4 @@
-# clean-code-book/no-shared-test-state
+# clean-code/no-shared-test-state
 
 A test does not assign variables declared outside it, so no test sets up the conditions for the next.
 

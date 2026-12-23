@@ -31,7 +31,7 @@ describe("the rule docs and messages", () => {
       const path = join(ROOT, "docs", "rules", "ai", `${name}.md`);
       assert.ok(existsSync(path), `docs/rules/ai/${name}.md is missing`);
       const doc = readFileSync(path, "utf8");
-      assert.match(doc, new RegExp(`^# clean-code-book/${name}\\n`));
+      assert.match(doc, new RegExp(`^# clean-code/${name}\\n`));
       assert.match(doc, /\n- \*\*Config:\*\* `ai`\n/);
       assert.match(doc, /\n## The AI pattern\n/);
       assert.match(doc, /\n\*\*Language basis:\*\* (universal|JS\/TS-specific)\. \S/);
@@ -66,7 +66,7 @@ describe("the rule docs and messages", () => {
       const path = join(ROOT, "docs", "rules", `${name}.md`);
       assert.ok(existsSync(path), `docs/rules/${name}.md is missing`);
       const doc = readFileSync(path, "utf8");
-      assert.match(doc, new RegExp(`^# clean-code-book/${name}\\n`));
+      assert.match(doc, new RegExp(`^# clean-code/${name}\\n`));
       assert.match(doc, /\n## What the book says\n\n> "/);
       assert.match(doc, /\n## What it reports\n/);
       assert.match(doc, /\n## Examples\n/);
@@ -89,7 +89,7 @@ function testLanguageRule({ language, name, rule }: LanguageRule): void {
     const path = join(ROOT, docPath(name));
     assert.ok(existsSync(path), `${docPath(name)} is missing`);
     const doc = readFileSync(path, "utf8");
-    assert.match(doc, new RegExp(`^# clean-code-book/${name}\\n`));
+    assert.match(doc, new RegExp(`^# clean-code/${name}\\n`));
     assert.match(doc, new RegExp(`\\n- \\*\\*Config:\\*\\* \`${language.config}\`\\n`));
     assert.match(doc, new RegExp(`\\n- \\*\\*Catalog entry:\\*\\* ${language.entry.source} in `));
     assert.match(doc, /\n## What the book says\n\n> "/);

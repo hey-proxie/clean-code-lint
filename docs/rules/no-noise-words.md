@@ -1,4 +1,4 @@
-# clean-code-book/no-noise-words
+# clean-code/no-noise-words
 
 Leave noise words out of names: `variable`, a suffix that repeats the declared type, and `Manager`, `Processor`, `Data` or `Info` in class names.
 

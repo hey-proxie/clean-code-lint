@@ -1,4 +1,4 @@
-# clean-code-book/law-of-demeter
+# clean-code/law-of-demeter
 
 Do not call methods on objects returned by other method calls: talk to friends, not to strangers.
 

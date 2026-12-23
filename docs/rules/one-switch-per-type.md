@@ -1,4 +1,4 @@
-# clean-code-book/one-switch-per-type
+# clean-code/one-switch-per-type
 
 Switch at most once on a class's own type code.
 

@@ -1,4 +1,4 @@
-# clean-code-book/jsdoc-names-every-parameter
+# clean-code/jsdoc-names-every-parameter
 
 A doc comment names every parameter: in its description as a code span, or with an `@param` tag that describes it.
 

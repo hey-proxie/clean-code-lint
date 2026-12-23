@@ -1,4 +1,4 @@
-# clean-code-book/no-disabled-tests
+# clean-code/no-disabled-tests
 
 Don't turn failing tests off; a test that must stay off carries its reason in a comment.
 

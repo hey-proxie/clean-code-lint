@@ -1,4 +1,4 @@
-# clean-code-book/test-asserts
+# clean-code/test-asserts
 
 Every test asserts, so it passes or fails by itself.
 

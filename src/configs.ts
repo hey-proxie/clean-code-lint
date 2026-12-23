@@ -119,8 +119,8 @@ export const AI_RULES = [
 
 /** A stub body and a placeholder value are what a test is allowed to use (AI-03, AI-05). */
 export const AI_TEST_FILE_OFF = {
-  "clean-code-book/ai-no-placeholder-implementation": "off",
-  "clean-code-book/ai-no-placeholder-values": "off",
+  "clean-code/ai-no-placeholder-implementation": "off",
+  "clean-code/ai-no-placeholder-values": "off",
 } as const;
 
 /**
@@ -236,7 +236,7 @@ export const TEST_FILES = [`**/*.{test,spec}.${SOURCE_EXTENSIONS}`, `**/__tests_
 /** TST-01's one exception: a `describe` callback is a group of tests, not a function in the book's sense. */
 export const TEST_FILE_OFF = { "max-lines-per-function": "off" } as const;
 
-export const PLUGIN_PREFIX = "clean-code-book";
+export const PLUGIN_PREFIX = "clean-code";
 
 export function prefixed(names: readonly string[]): Record<string, "error"> {
   return pluginRules(PLUGIN_PREFIX, names);

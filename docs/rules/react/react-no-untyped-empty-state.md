@@ -1,4 +1,4 @@
-# clean-code-book/react-no-untyped-empty-state
+# clean-code/react-no-untyped-empty-state
 
 Give `useState([])` a type argument in a `.tsx` file, so the state is not an array of `any`.
 

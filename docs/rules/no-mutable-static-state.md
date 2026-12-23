@@ -1,4 +1,4 @@
-# clean-code-book/no-mutable-static-state
+# clean-code/no-mutable-static-state
 
 Methods share state through instance fields, not through static fields they assign.
 

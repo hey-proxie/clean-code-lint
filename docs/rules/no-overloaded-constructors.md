@@ -1,4 +1,4 @@
-# clean-code-book/no-overloaded-constructors
+# clean-code/no-overloaded-constructors
 
 Use named static factory methods instead of overloaded constructors.
 

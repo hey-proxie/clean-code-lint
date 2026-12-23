@@ -15,9 +15,10 @@ import { ROOT } from "./support.ts";
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 
 describe("the published package", () => {
-  it("has an unscoped name, and the toolchain is a dev dependency only", () => {
+  it("has the scoped name @hey-proxie/clean-code-lint, and the toolchain is a dev dependency only", () => {
     assert.equal(pkg.name, PACKAGE_NAME);
-    assert.doesNotMatch(pkg.name, /^@/);
+    assert.equal(pkg.name, "@hey-proxie/clean-code-lint");
+    assert.deepEqual(pkg.publishConfig, { access: "public" });
     assert.ok(pkg.devDependencies["@a11ign/toolchain"]);
     assert.equal(pkg.dependencies?.["@a11ign/toolchain"], undefined);
     assert.equal(pkg.peerDependencies?.["@a11ign/toolchain"], undefined);

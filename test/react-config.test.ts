@@ -17,13 +17,13 @@ const FIXTURES = join(ROOT, "test", "fixtures", "react");
  * The rules this ticket is about: the `react-` rules, the four `react-extended` rules (under the same names in either linter's
  * report), and FN-01's `max-lines-per-function`, which `react` keeps.
  */
-const REACT_RELATED = /^(clean-code-book\/react-|react-hooks\/(rules-of-hooks|exhaustive-deps)$|react\/(jsx-key|no-array-index-key)$|max-lines-per-function$)/;
+const REACT_RELATED = /^(clean-code\/react-|react-hooks\/(rules-of-hooks|exhaustive-deps)$|react\/(jsx-key|no-array-index-key)$|max-lines-per-function$)/;
 
 /** What `recommended` and `react` report in each fixture file, under either linter. */
 const REACT_EXPECTED: Record<string, string[]> = {
-  "src/List.tsx": ["clean-code-book/react-no-state-mutation"],
+  "src/List.tsx": ["clean-code/react-no-state-mutation"],
   "src/Panel.tsx": ["max-lines-per-function"],
-  "src/Users.tsx": ["clean-code-book/react-no-untyped-empty-state"],
+  "src/Users.tsx": ["clean-code/react-no-untyped-empty-state"],
 };
 
 /** `react-extended` adds the rules of hooks, on components and on the `useChecked.ts` hook, and the list-key rules on `.tsx`. */
@@ -53,7 +53,7 @@ function reactWarnings(reports: Report[]): string[] {
 /** Copies `from` to `to` in the work directory: the same code under a name the configs do cover, so a check of a skipped file could fail. */
 const renamed = (from: string, to: string) => (dir: string) => copyFileSync(join(dir, from), join(dir, to));
 
-const OXLINT_EXTENDED_ALONE = 'import { reactExtended } from "eslint-plugin-clean-code-book/oxlint";\n\nexport default { extends: [reactExtended] };\n';
+const OXLINT_EXTENDED_ALONE = 'import { reactExtended } from "@hey-proxie/clean-code-lint/oxlint";\n\nexport default { extends: [reactExtended] };\n';
 
 interface WithoutReactPlugins {
   lengths: Record<string, number>;
@@ -76,7 +76,7 @@ registerHooks({
     return next(specifier, context);
   },
 });
-const { default: cleanCode } = await import("eslint-plugin-clean-code-book");
+const { default: cleanCode } = await import("@hey-proxie/clean-code-lint");
 const { Linter } = await import("eslint");
 const lengths = Object.fromEntries(Object.entries(cleanCode.configs).map(([name, config]) => [name, config.length]));
 function lint(config) {
@@ -112,10 +112,10 @@ describe("the react config", () => {
   it("ESLint: each react- report is an error, with no fix and no suggestion, and the 20-line component is held to 12 lines", async () => {
     await onFixtures(FIXTURES, async (dir) => {
       const results = await new ESLint({ cwd: dir }).lintFiles(["src/*.{ts,tsx}"]);
-      const messages = results.flatMap((result) => result.messages).filter((message) => message.ruleId?.startsWith("clean-code-book/react-"));
+      const messages = results.flatMap((result) => result.messages).filter((message) => message.ruleId?.startsWith("clean-code/react-"));
       assert.equal(messages.length, 2);
       assertErrorsWithoutFixOrSuggestion(messages);
-      assert.equal(messages.find((message) => message.ruleId === "clean-code-book/react-no-state-mutation")?.line, 6);
+      assert.equal(messages.find((message) => message.ruleId === "clean-code/react-no-state-mutation")?.line, 6);
       const panel = results.find((result) => result.filePath.endsWith("Panel.tsx"))?.messages.find((message) => message.ruleId === "max-lines-per-function");
       assert.match(panel?.message ?? "", /has too many lines \(20\)\. Maximum allowed is 12\./);
     }, { eslintConfig: readmeBlock("eslint-react") });
@@ -128,9 +128,9 @@ describe("the react config", () => {
     assert.ok(eslintReports.some((report) => report.file === "src/store.ts"), "ESLint did not lint store.ts, so this check could not fail");
     for (const reports of [eslintReports, oxlintReports]) {
       assert.deepEqual(rulesIn(reports, "src/store.ts").filter((rule) => rule.includes("react")), []);
-      assert.deepEqual(rulesIn(reports, "src/store.tsx").filter((rule) => rule.startsWith("clean-code-book/react-")).sort(), [
-        "clean-code-book/react-no-state-mutation",
-        "clean-code-book/react-no-untyped-empty-state",
+      assert.deepEqual(rulesIn(reports, "src/store.tsx").filter((rule) => rule.startsWith("clean-code/react-")).sort(), [
+        "clean-code/react-no-state-mutation",
+        "clean-code/react-no-untyped-empty-state",
       ]);
     }
   });
@@ -182,6 +182,6 @@ describe("the react-extended config", () => {
     const reports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], OXLINT_EXTENDED_ALONE));
     assert.deepEqual(rulesIn(reports, "src/Dialog.tsx").filter((rule) => REACT_RELATED.test(rule)), ["react-hooks/rules-of-hooks"]);
     assert.deepEqual(rulesIn(reports, "src/useChecked.ts").filter((rule) => REACT_RELATED.test(rule)), ["react-hooks/rules-of-hooks"]);
-    assert.deepEqual(reports.flatMap((report) => report.rules).filter((rule) => rule.startsWith("clean-code-book/")), []);
+    assert.deepEqual(reports.flatMap((report) => report.rules).filter((rule) => rule.startsWith("clean-code/")), []);
   });
 });

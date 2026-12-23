@@ -1,4 +1,4 @@
-# clean-code-book/node-no-error-message-matching
+# clean-code/node-no-error-message-matching
 
 Tell errors apart by their `code` or their class, not by matching the text of their message.
 

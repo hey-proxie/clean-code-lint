@@ -1,4 +1,4 @@
-# clean-code-book/no-command-query-mix
+# clean-code/no-command-query-mix
 
 A function used as a condition either answers something or does something, not both.
 

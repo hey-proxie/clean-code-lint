@@ -1,4 +1,4 @@
-# clean-code-book/ai-no-placeholder-implementation
+# clean-code/ai-no-placeholder-implementation
 
 Don't ship a function whose body is only a placeholder: `throw new Error("Not implemented")` or a stub return.
 

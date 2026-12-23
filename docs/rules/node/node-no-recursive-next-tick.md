@@ -1,4 +1,4 @@
-# clean-code-book/node-no-recursive-next-tick
+# clean-code/node-no-recursive-next-tick
 
 Don't break work up by having a function schedule itself again with `process.nextTick()`.
 

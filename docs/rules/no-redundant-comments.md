@@ -1,4 +1,4 @@
-# clean-code-book/no-redundant-comments
+# clean-code/no-redundant-comments
 
 Delete doc comments and `@param` tags that only restate the name.
 

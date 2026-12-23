@@ -1,4 +1,4 @@
-# clean-code-book/no-attribution-comments
+# clean-code/no-attribution-comments
 
 Delete bylines and `@author` tags; version control records who changed what.
 

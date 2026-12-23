@@ -1,5 +1,5 @@
 {
-  "name": "eslint-plugin-clean-code-book",
+  "name": "@hey-proxie/clean-code-lint",
   "version": "0.0.0",
   "description": "Lint rules from Clean Code, 2nd Edition, for ESLint and Oxlint, with fixes that keep behaviour unchanged.",
   "license": "Apache-2.0",
@@ -10,7 +10,9 @@
     "eslintplugin",
     "eslint-plugin",
     "oxlint",
-    "clean-code"
+    "clean-code",
+    "oxlint-plugin",
+    "lint"
   ],
   "repository": {
     "type": "git",
@@ -41,6 +43,9 @@
   ],
   "engines": {
     "node": ">=22.18.0"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "dependencies": {
     "espree": "11.2.0"
