@@ -28,19 +28,21 @@ interface OwnExport {
 /** What a module of `body` exports that is declared in it, leaving out what it only passes on from other modules. */
 function ownExports(body: TSESTree.ProgramStatement[]): OwnExport[] {
   return body.flatMap((statement) => {
-    const isType = statement.type === "ExportNamedDeclaration" && isTypeExport(statement);
-    return exportedNames(statement).map((name) => ({ name, isType }));
+    if (statement.type === "ExportDefaultDeclaration") return defaultName(statement.declaration).map((name) => ({ name, isType: false }));
+    if (statement.type !== "ExportNamedDeclaration" || statement.source) return [];
+    return statement.declaration ? declaredExports(statement.declaration) : statement.specifiers.map((specifier) => listedExport(specifier, statement));
   });
 }
 
-function isTypeExport({ exportKind, declaration }: TSESTree.ExportNamedDeclaration): boolean {
-  return exportKind === "type" || declaration?.type === "TSInterfaceDeclaration" || declaration?.type === "TSTypeAliasDeclaration";
+/** The exports of `declaration`, written after `export`. */
+function declaredExports(declaration: TSESTree.NamedExportDeclarations): OwnExport[] {
+  const isType = declaration.type === "TSInterfaceDeclaration" || declaration.type === "TSTypeAliasDeclaration";
+  return declaredNames(declaration).map((name) => ({ name, isType }));
 }
 
-function exportedNames(statement: TSESTree.ProgramStatement): string[] {
-  if (statement.type === "ExportDefaultDeclaration") return defaultName(statement.declaration);
-  if (statement.type !== "ExportNamedDeclaration" || statement.source) return [];
-  return statement.declaration ? declaredNames(statement.declaration) : statement.specifiers.map((specifier) => exportedName(specifier.exported));
+/** The export `specifier` of `list` names. Either can say that it is a type: `export { type Row }`, `export type { Row }`. */
+function listedExport(specifier: TSESTree.ExportSpecifier, list: TSESTree.ExportNamedDeclaration): OwnExport {
+  return { name: exportedName(specifier.exported), isType: specifier.exportKind === "type" || list.exportKind === "type" };
 }
 
 function defaultName(declaration: TSESTree.ExportDefaultDeclaration["declaration"]): string[] {
