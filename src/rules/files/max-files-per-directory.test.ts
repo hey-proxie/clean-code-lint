@@ -1,7 +1,9 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { after } from "node:test";
+import { after, it } from "node:test";
+import { Linter } from "eslint";
 import { runRuleTests } from "../../testing/run-rule-tests.ts";
 import rule from "./max-files-per-directory.ts";
 
@@ -36,4 +38,22 @@ runRuleTests("max-files-per-directory", rule, {
     { name: "every kind of code file counts", code, filename: firstOf("mixed", ["a.ts", "b.tsx", "c.mjs", "d.cts", "e.jsx"]), options: [{ max: 4 }], output: null, errors: reported(5, 4) },
     { name: "a directory that `ignore` does not match", code, filename: crowded, options: [{ ignore: ["^full$"] }], output: null, errors: reported(21, 20) },
   ],
+});
+
+/** Runs `check` while nobody can list `directory`. */
+function whileUnreadable(directory: string, check: () => void): void {
+  try {
+    chmodSync(directory, 0o100);
+    check();
+  } finally {
+    chmodSync(directory, 0o700);
+  }
+}
+
+it("max-files-per-directory: a directory that cannot be read is an error, not an empty one", { skip: process.getuid?.() === 0 && "root reads every directory" }, () => {
+  const filename = firstOf("unreadable", numbered(21));
+  const config = [{ files: ["**/*.ts"], plugins: { files: { rules: { max: rule } } }, rules: { "files/max": "error" as const } }];
+  whileUnreadable(join(root, "unreadable"), () => {
+    assert.throws(() => new Linter({ cwd: root }).verify(code, config, filename), /EACCES/);
+  });
 });
