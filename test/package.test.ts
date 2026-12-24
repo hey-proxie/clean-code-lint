@@ -40,6 +40,10 @@ describe("the published package", () => {
     assertOptionalPeerDependency("eslint-plugin-unicorn");
   });
 
+  it("lists eslint-plugin-package-json as an optional peer dependency, and tests with it as a dev dependency", () => {
+    assertOptionalPeerDependency("eslint-plugin-package-json");
+  });
+
   it("lists eslint-plugin-jsdoc as an optional peer dependency, and tests with it as a dev dependency", () => {
     assertOptionalPeerDependency("eslint-plugin-jsdoc");
   });

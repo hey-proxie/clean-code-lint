@@ -13,6 +13,7 @@ The rules catch what makes code hard to read, test and change: names that mislea
 - An opt-in `node` config, with four rules for Node's event loop and error model, and a `node-extended` companion that adds `eslint-plugin-n`'s callback-error check.
 - An opt-in `react` config, with two rules for React state, on `.jsx` and `.tsx` files, and a `react-extended` companion that adds the rules of hooks and the list-key rules.
 - An opt-in `jsdoc` config, with `eslint-plugin-jsdoc`'s rules that check doc comments are well-formed, on JavaScript and TypeScript files.
+- An opt-in `package-json` config, for ESLint only, which checks that every `package.json` is valid and says which Node versions the code runs on.
 
 ## Requirements
 
@@ -25,6 +26,7 @@ The rules catch what makes code hard to read, test and change: names that mislea
 - For `node-extended` with ESLint only: `eslint-plugin-n` 17 or later. Nothing else needs it, and Oxlint runs the same rule natively.
 - For `react-extended` with ESLint only: `eslint-plugin-react-hooks` 6 or later and `eslint-plugin-react` 7.37 or later. Nothing else needs them, and Oxlint runs the same rules natively.
 - For `jsdoc` with ESLint only: `eslint-plugin-jsdoc` 65 or later. Nothing else needs it, and Oxlint runs two of its four rules natively.
+- For `package-json`, which needs ESLint: `eslint-plugin-package-json` 1.15 or later. That plugin itself needs Node 22.22.2 or later in 22.x, or 24.15 or later.
 
 ## Setup with ESLint
 
@@ -354,6 +356,31 @@ import { jsdoc, recommended } from "@hey-proxie/clean-code-lint/oxlint";
 export default { extends: [recommended, jsdoc] };
 ```
 
+## The `package-json` config
+
+`package-json` is an opt-in config for every `package.json`, with two rules of this package and the rules of `eslint-plugin-package-json` that find an invalid field. It asks for `engines.node`, so that a reader, and `recommended-extended`, can tell which language features the code may use:
+
+```json
+{ "engines": { "node": ">=24" } }
+```
+
+It also reports a key written twice, a comment or a trailing comma, a version or a dependency range npm cannot read, and a dependency declared in two places. [`docs/catalog-package-json.md`](docs/catalog-package-json.md) gives the reason for each rule, and for each one left out.
+
+It works in ESLint only, because Oxlint does not lint JSON files. Install `eslint-plugin-package-json`, an optional peer dependency that only `package-json` needs:
+
+```sh
+npm install --save-dev eslint-plugin-package-json
+```
+
+and add `package-json` to `eslint.config.js`:
+
+<!-- setup: eslint-package-json -->
+```js
+import cleanCode from "@hey-proxie/clean-code-lint";
+
+export default [...cleanCode.configs.recommended, ...cleanCode.configs["package-json"]];
+```
+
 ## Changing a rule
 
 Every rule is an `error`, and the thresholds are the defaults, with reasons in the [catalog](docs/catalog.md#thresholds-we-chose). To change one, add your own settings after `recommended`. A setting added this way applies to every file. In ESLint that includes test files, where `recommended` turns `max-lines-per-function` off, so to change that rule, give the entry a `files` or `ignores` of its own.
@@ -563,6 +590,15 @@ Everything in `typescript-extended`, and, under ESLint only:
 | `jsdoc/empty-tags` | every file | `jsdoc/empty-tags` | DOC-03 |
 | `jsdoc/no-types` | TypeScript | none: ESLint only | DOC-04 |
 
+### In `package-json`
+
+| Rule | What it checks | Fix |
+| --- | --- | --- |
+| [`package-json-node-version`](docs/rules/package-json/package-json-node-version.md) | `engines.node` is a range that names the oldest Node version the code runs on. | no |
+| [`package-json-strict-json`](docs/rules/package-json/package-json-strict-json.md) | The file is strict JSON, and no key is written twice. | no |
+
+`package-json` also turns on rules of `eslint-plugin-package-json`, listed in the [catalog](docs/catalog-package-json.md): every `valid-` rule, five `require-` rules, `unique-dependencies`, `no-redundant-files`, `no-redundant-publishConfig` and `specify-peers-locally`.
+
 ### Built-in rules
 
 `recommended` also turns on these built-in rules, under ESLint and under Oxlint. The catalog gives the reason for each threshold:
@@ -589,7 +625,7 @@ Everything in `typescript-extended`, and, under ESLint only:
 
 ## The catalog
 
-[`docs/catalog.md`](docs/catalog.md) is the record of the rules and where each comes from. It lists each one with its source, and says whether it is checked from syntax, needs type information, is covered by a built-in rule, or cannot be linted, and why. Rules that cannot be linted, such as "one level of abstraction per function", are not in this plugin. The `recommended-extended` config's rules have a catalog of their own, [`docs/catalog-recommended-extended.md`](docs/catalog-recommended-extended.md), and so do the `ai` config's, [`docs/catalog-ai.md`](docs/catalog-ai.md), the `typescript` config's, [`docs/catalog-typescript.md`](docs/catalog-typescript.md), the `node` config's, [`docs/catalog-node.md`](docs/catalog-node.md), the `react` config's, [`docs/catalog-react.md`](docs/catalog-react.md), and the `jsdoc` config's, [`docs/catalog-jsdoc.md`](docs/catalog-jsdoc.md).
+[`docs/catalog.md`](docs/catalog.md) is the record of the rules and where each comes from. It lists each one with its source, and says whether it is checked from syntax, needs type information, is covered by a built-in rule, or cannot be linted, and why. Rules that cannot be linted, such as "one level of abstraction per function", are not in this plugin. The `recommended-extended` config's rules have a catalog of their own, [`docs/catalog-recommended-extended.md`](docs/catalog-recommended-extended.md), and so do the `ai` config's, [`docs/catalog-ai.md`](docs/catalog-ai.md), the `typescript` config's, [`docs/catalog-typescript.md`](docs/catalog-typescript.md), the `node` config's, [`docs/catalog-node.md`](docs/catalog-node.md), the `react` config's, [`docs/catalog-react.md`](docs/catalog-react.md), the `jsdoc` config's, [`docs/catalog-jsdoc.md`](docs/catalog-jsdoc.md), and the `package-json` config's, [`docs/catalog-package-json.md`](docs/catalog-package-json.md).
 
 The decisions behind the plugin's shape, such as why `ai` and the language configs are separate from `recommended`, are recorded in [`docs/adr/`](docs/adr/).
 
@@ -602,6 +638,7 @@ The rules rest on more than one source, and the catalogs cite each of them:
 - *JavaScript: The Definitive Guide*, by David Flanagan
 - *Distributed Systems with Node.js*, by Thomas Hunter II
 - *Learn React with TypeScript*, by Carl Rippon
+- *npm Docs* and *RFC 8259*, for `package.json`
 
 The `ai` rules rest on habits seen in AI-generated code.
 

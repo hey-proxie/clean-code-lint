@@ -56,6 +56,8 @@ import tsNoDefiniteAssignmentAssertion from "./typescript/ts-no-definite-assignm
 import tsNoModuleAugmentation from "./typescript/ts-no-module-augmentation.ts";
 import tsTypesInTypesFile from "./typescript/ts-types-in-types-file.ts";
 import type { CleanCodeRule } from "../lib/define-rule.types.ts";
+import packageJsonNodeVersion from "./package-json/package-json-node-version.ts";
+import packageJsonStrictJson from "./package-json/package-json-strict-json.ts";
 
 export const rules: Record<string, CleanCodeRule> = {
   "ai-no-ceremonial-catch": aiNoCeremonialCatch,
@@ -104,6 +106,8 @@ export const rules: Record<string, CleanCodeRule> = {
   "node-no-recursive-next-tick": nodeNoRecursiveNextTick,
   "node-no-sync-in-handler": nodeNoSyncInHandler,
   "one-switch-per-type": oneSwitchPerType,
+  "package-json-node-version": packageJsonNodeVersion,
+  "package-json-strict-json": packageJsonStrictJson,
   "predicate-returns-boolean": predicateReturnsBoolean,
   "react-no-state-mutation": reactNoStateMutation,
   "react-no-untyped-empty-state": reactNoUntypedEmptyState,

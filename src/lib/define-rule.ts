@@ -23,6 +23,9 @@ export const REACT_RULE_PREFIX = "react-";
 /** The rules of the opt-in `jsdoc` config are named `jsdoc-<name>`, and their doc pages are under `docs/rules/jsdoc/`. */
 export const JSDOC_RULE_PREFIX = "jsdoc-";
 
+/** The rules of the opt-in `package-json` config are named `package-json-<name>`, and their doc pages are under `docs/rules/package-json/`. */
+export const PACKAGE_JSON_RULE_PREFIX = "package-json-";
+
 export function defineRule<Options extends unknown[]>(spec: RuleSpec<Options>): CleanCodeRule {
   const docs: CleanCodeDocs = {
     description: spec.description,
@@ -93,6 +96,15 @@ export function defineJsdocRule<Options extends unknown[]>(spec: LanguageRuleSpe
 /** Where the doc page of the `jsdoc` rule `ruleName` is served from. */
 export function jsdocDocsUrl(ruleName: string): string {
   return `https://unpkg.com/${PACKAGE_NAME}/docs/rules/jsdoc/${ruleName}.md`;
+}
+
+export function definePackageJsonRule<Options extends unknown[]>(spec: LanguageRuleSpec<Options>): CleanCodeRule {
+  return defineLanguageRule(spec, packageJsonDocsUrl(spec.name));
+}
+
+/** Where the doc page of the `package-json` rule `ruleName` is served from. */
+export function packageJsonDocsUrl(ruleName: string): string {
+  return `https://unpkg.com/${PACKAGE_NAME}/docs/rules/package-json/${ruleName}.md`;
 }
 
 function defineLanguageRule<Options extends unknown[]>(spec: LanguageRuleSpec<Options>, url: string): CleanCodeRule {

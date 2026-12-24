@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Linter } from "eslint";
 import plugin from "../src/index.ts";
-import { AI_RULE_PREFIX, JSDOC_RULE_PREFIX, NODE_RULE_PREFIX, REACT_RULE_PREFIX, TYPESCRIPT_RULE_PREFIX } from "../src/lib/define-rule.ts";
+import { AI_RULE_PREFIX, JSDOC_RULE_PREFIX, NODE_RULE_PREFIX, PACKAGE_JSON_RULE_PREFIX, REACT_RULE_PREFIX, TYPESCRIPT_RULE_PREFIX } from "../src/lib/define-rule.ts";
 import { ROOT } from "./support.ts";
 import type { RegisteredRule } from "./plugin-support.types.ts";
 
@@ -16,6 +16,7 @@ export const typescriptCatalog = readFileSync(join(ROOT, "docs", "catalog-typesc
 export const nodeCatalog = readFileSync(join(ROOT, "docs", "catalog-node.md"), "utf8");
 export const reactCatalog = readFileSync(join(ROOT, "docs", "catalog-react.md"), "utf8");
 export const jsdocCatalog = readFileSync(join(ROOT, "docs", "catalog-jsdoc.md"), "utf8");
+export const packageJsonCatalog = readFileSync(join(ROOT, "docs", "catalog-package-json.md"), "utf8");
 export const recommendedExtendedCatalog = readFileSync(join(ROOT, "docs", "catalog-recommended-extended.md"), "utf8");
 export const readme = readFileSync(join(ROOT, "README.md"), "utf8");
 export const rules = plugin.rules as unknown as Record<string, RegisteredRule>;
@@ -24,7 +25,8 @@ export const isNodeRule = (name: string) => name.startsWith(NODE_RULE_PREFIX);
 export const isReactRule = (name: string) => name.startsWith(REACT_RULE_PREFIX);
 export const isTypescriptRule = (name: string) => name.startsWith(TYPESCRIPT_RULE_PREFIX);
 export const isJsdocRule = (name: string) => name.startsWith(JSDOC_RULE_PREFIX);
-export const isLanguageRule = (name: string) => isTypescriptRule(name) || isNodeRule(name) || isReactRule(name) || isJsdocRule(name);
+export const isPackageJsonRule = (name: string) => name.startsWith(PACKAGE_JSON_RULE_PREFIX);
+export const isLanguageRule = (name: string) => isTypescriptRule(name) || isNodeRule(name) || isReactRule(name) || isJsdocRule(name) || isPackageJsonRule(name);
 
 /** The opt-in language configs whose rules have sources of their own: the config, its rule folder, its catalog and its sources' titles. */
 export const LANGUAGES = [
@@ -32,6 +34,7 @@ export const LANGUAGES = [
   { config: "node", isRule: isNodeRule, catalog: nodeCatalog, catalogFile: "docs/catalog-node.md", entry: /NODE-\d{2}/, titles: /Distributed Systems with Node\.js|JavaScript: The Definitive Guide/ },
   { config: "react", isRule: isReactRule, catalog: reactCatalog, catalogFile: "docs/catalog-react.md", entry: /RCT-\d{2}/, titles: /Learn React with TypeScript/ },
   { config: "jsdoc", isRule: isJsdocRule, catalog: jsdocCatalog, catalogFile: "docs/catalog-jsdoc.md", entry: /DOC-\d{2}/, titles: /Clean Code, 2nd Edition/ },
+  { config: "package-json", isRule: isPackageJsonRule, catalog: packageJsonCatalog, catalogFile: "docs/catalog-package-json.md", entry: /PKG-\d{2}/, titles: /npm Docs|RFC 8259/ },
 ] as const;
 
 /** Where the doc page of the rule `name` is, by the config its prefix names. */

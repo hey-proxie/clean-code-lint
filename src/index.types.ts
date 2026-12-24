@@ -20,7 +20,8 @@ export type ConfigName =
   | "node-extended"
   | "react"
   | "react-extended"
-  | "jsdoc";
+  | "jsdoc"
+  | "package-json";
 
 /** The configs of this plugin, by name. */
 export interface WithConfigs {
