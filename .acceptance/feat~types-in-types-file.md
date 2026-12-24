@@ -1,4 +1,4 @@
-`typescript` reports a type defined outside a types file, under ESLint and Oxlint, and this repository's own types are all in types files.
+`typescript` reports, under ESLint and Oxlint, a type defined outside a types file: an `interface` or `type` declaration, and an object, function, constructor or mapped type written where it is used. It does not report a use of types that have names (names, unions, arrays, tuples, generics), a type made with `typeof` from a value the same file declares, or what is in a `declare global` or a `declare module "…"`. This repository's own types follow the rule, with no suppressions.
 
 Acceptance:
 ```bash
@@ -13,6 +13,10 @@ packed="$(mktemp -d)" && npm pack --ignore-scripts --pack-destination "$packed" 
 for linter in eslint oxlint; do
   project="$(mktemp -d)" && cd "$project" && npm init -y >/dev/null && npm pkg set type=module && mkdir -p src/types
   echo 'export function report(body: string | null, run: (command: string) => number, deps: { retries?: number } = {}): { ok: boolean } { return { ok: run(body ?? "") === (deps.retries ?? 0) }; }' > src/report.ts
+  # The exceptions: none of these is reported.
+  { echo 'import type { Row } from "./invoice.types.ts";'; echo 'const SIZES = ["small", "large"] as const;'; echo 'export type Size = (typeof SIZES)[number];'
+    echo 'export function first(rows: Row[], size: Size | null): Map<string, Row> { return new Map([[size ?? SIZES[0], rows[0]]]); }'
+    echo 'declare global { interface Window { app: string } }'; } > src/first.ts
   for file in invoice.types.ts index.types.ts types/shared.ts; do echo 'export interface Row { id: number }' > "src/$file"; done
   if [ "$linter" = eslint ]; then
     npm install --no-audit --no-fund "$packed"/*.tgz eslint@10 typescript-eslint >/dev/null
