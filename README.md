@@ -7,7 +7,7 @@ The rules catch what makes code hard to read, test and change: names that mislea
 - 37 rules of its own, and the built-in rules that check size and shape (function length, parameters, nesting, complexity, file length), with the defaults explained in the [catalog](docs/catalog.md).
 - One codebase for ESLint and Oxlint: every rule's tests run under both.
 - TypeScript, JavaScript, JSX and TSX.
-- An opt-in `recommended-extended` config, which adds 262 rules of `eslint-plugin-unicorn`: no abbreviations, early returns, no hand-written index loops, no hidden mutation, and more.
+- An opt-in `recommended-extended` config, which adds 263 rules of `eslint-plugin-unicorn`: no abbreviations, early returns, no hand-written index loops, no hidden mutation, and more.
 - An opt-in `ai` config, with five more rules for the habits of AI-generated code. `recommended` does not turn it on.
 - An opt-in `typescript` config, with four rules for the TypeScript type system, one of which keeps types in types files, and strict equality, and `typescript-extended` and `typescript-extended-type-checked` companions that add typescript-eslint's and `eslint-plugin-promise`'s rules for type assertions, `any`, directives and promises.
 - An opt-in `node` config, with four rules for Node's event loop and error model, and a `node-extended` companion that adds `eslint-plugin-n`'s callback-error check.
@@ -87,7 +87,7 @@ and run `oxlint -c oxlint.config.ts`. The Oxlint config has the same rules as ES
 
 ## The `recommended-extended` config
 
-`recommended-extended` is an opt-in config of 262 rules from `eslint-plugin-unicorn`, each chosen for the clean code principle it protects. They ask for full names instead of abbreviations, guard clauses instead of nesting, `for…of` instead of index loops, and copies instead of changes to a caller's array. [`docs/catalog-recommended-extended.md`](docs/catalog-recommended-extended.md) lists every rule with its principle, and gives the reason for each rule of the plugin that is left out.
+`recommended-extended` is an opt-in config of 263 rules from `eslint-plugin-unicorn`, each chosen for the clean code principle it protects. They ask for full names instead of abbreviations, guard clauses instead of nesting, `for…of` instead of index loops, and copies instead of changes to a caller's array. [`docs/catalog-recommended-extended.md`](docs/catalog-recommended-extended.md) lists every rule with its principle, and gives the reason for each rule of the plugin that is left out.
 
 With either linter, install `eslint-plugin-unicorn`, an optional peer dependency that only `recommended-extended` needs:
 
@@ -112,6 +112,14 @@ import { recommended, recommendedExtended } from "@hey-proxie/clean-code-lint/ox
 
 export default { extends: [recommended, recommendedExtended] };
 ```
+
+Ten more rules ask for features that Node 22 does not have, such as `Promise.try()` (Node 24) and `Temporal` (Node 26). They turn on by themselves when `engines.node` in your `package.json` starts at a version that has the feature:
+
+```json
+{ "engines": { "node": ">=24" } }
+```
+
+The config reads the `package.json` nearest to the folder you run the linter in. Without `engines.node`, none of the ten is on.
 
 Many of these rules have fixes of their own, which `--fix` applies. This package has not reviewed those fixes, so read the diff.
 
@@ -467,7 +475,7 @@ All from `eslint-plugin-unicorn`. The [catalog](docs/catalog-recommended-extende
 | EXT-08 | Asynchronous code reads top to bottom | 16 | `prefer-await`, `no-await-in-promise-methods` |
 | EXT-09 | No dead or needless code | 33 | `no-useless-coercion`, `no-unused-builtin-method-return` |
 | EXT-10 | Use the language's own words | 50 | `prefer-structured-clone`, `prefer-string-slice` |
-| EXT-11 | Code does what it appears to do | 36 | `require-array-sort-compare`, `no-unsafe-string-replacement` |
+| EXT-11 | Code does what it appears to do | 37 | `require-array-sort-compare`, `no-unsafe-string-replacement` |
 
 ### In `ai`
 

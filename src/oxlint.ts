@@ -23,7 +23,8 @@ import {
   UNUSED_PARAMETER_OPTIONS, pluginRules, pluginSettings, prefixed,
 } from "./configs.ts";
 import { PACKAGE_NAME } from "./lib/define-rule.ts";
-import { OXLINT_NATIVE_DEFAULTS, UNICORN_SETTINGS } from "./unicorn-rules.ts";
+import { oldestNodeOf } from "./lib/node-version.ts";
+import { OXLINT_NATIVE_DEFAULTS, unicornSettings } from "./unicorn-rules.ts";
 
 /**
  * HRM-01 under Oxlint: its `no-unused-vars` covers JavaScript and TypeScript. Its fixes are suggestions, which
@@ -46,10 +47,11 @@ export const recommended = {
 /**
  * EXT-01 to EXT-11 under Oxlint. Oxlint reserves the name `unicorn` for its native copy of the plugin, which has only some of the
  * rules, so the plugin itself is loaded as `unicorn-js` (ADR 0006), and the native copies that are on by default are turned off.
+ * The rules for newer Node versions follow the project Oxlint runs in, as in ESLint.
  */
 export const recommendedExtended = {
   jsPlugins: [{ name: "unicorn-js", specifier: "eslint-plugin-unicorn" }],
-  rules: { ...pluginSettings("unicorn-js", UNICORN_SETTINGS), ...Object.fromEntries(OXLINT_NATIVE_DEFAULTS.map((name) => [`unicorn/${name}`, "off"])) },
+  rules: { ...pluginSettings("unicorn-js", unicornSettings(oldestNodeOf(process.cwd()))), ...Object.fromEntries(OXLINT_NATIVE_DEFAULTS.map((name) => [`unicorn/${name}`, "off"])) },
 };
 
 export const ai = {
