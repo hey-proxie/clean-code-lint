@@ -30,7 +30,7 @@ A rule earns a place in the opt-in `node` config the same way, with a source on 
 
 A `node` rule is named `node-<name>`, lives in `src/rules/node/`, is built with `defineNodeRule` instead of `defineRule`, and its page is `docs/rules/node/<rule>.md`. `defineNodeRule` takes the same `why` and `source` as `defineRule`, and writes the same message. A `node` rule reports only: like an `ai` rule, it has no `fixable`. Its page has the same sections as a `recommended` rule's, with `## Why there is no autofix`. The helpers in `src/rules/node/node-calls.ts` read a call's method and receiver and resolve a function passed by name. Add the rule to `NODE_RULES` in `src/configs.ts`, which builds the `node` config for both linters, and to the README's "In `node`" table.
 
-A `third-party` entry of the catalog is configuration, not a rule: it goes in `NODE_EXTENDED_RULES` in `src/configs.ts`, which builds the ESLint `node-extended` config, and its native Oxlint name goes in `nodeExtended` in `src/oxlint.ts`. List each rule one by one; never turn on a plugin's preset. The plugin it comes from is an optional peer dependency, loaded only when `node-extended` is read, so the plain `node` config never needs it.
+A `third-party` entry of the catalog is configuration, not a rule: it goes in `NODE_EXTENDED_RULES` in `src/configs.ts`, or in `NODE_UNICORN_RULES` in `src/unicorn-rules.ts` for a rule of `eslint-plugin-unicorn`, which build the ESLint `node-extended` config, and its native Oxlint name goes in `nodeExtended` in `src/oxlint.ts`. List each rule one by one; never turn on a plugin's preset. The plugin it comes from is an optional peer dependency, loaded only when `node-extended` is read, so the plain `node` config never needs it.
 
 ## A rule for `react`
 

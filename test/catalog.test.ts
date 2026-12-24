@@ -11,7 +11,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import plugin from "../src/index.ts";
-import { BUILT_IN_RULES, JSDOC_RULES, JSDOC_SYNTAX_RULES, JSDOC_TS_RULES, NODE_EXTENDED_RULES, PLUGIN_PREFIX, TYPESCRIPT_RULES } from "../src/configs.ts";
+import { BUILT_IN_RULES, JSDOC_RULES, JSDOC_SYNTAX_RULES, JSDOC_TS_RULES, PLUGIN_PREFIX, TYPESCRIPT_RULES } from "../src/configs.ts";
 import {
   aiCatalog, catalog, isAiRule, isJsdocRule, isLanguageRule, isNodeRule, isReactRule, isTypescriptRule, jsdocCatalog, nodeCatalog, reactCatalog, rules, rulesOf, tableCells, typescriptCatalog,
 } from "./plugin-support.ts";
@@ -133,8 +133,8 @@ describe("the node catalog", () => {
 
   it("each third-party row is in node-extended, and node-extended has no rule the table does not name", () => {
     const thirdParty = languageTable(nodeCatalog).filter((row) => row.ruleClass === "third-party");
-    assert.deepEqual(thirdParty.map((row) => row.config), ["node-extended"]);
-    assert.deepEqual(Object.keys(NODE_EXTENDED_RULES), thirdParty.map((row) => row.name));
+    assert.deepEqual([...new Set(thirdParty.map((row) => row.config))], ["node-extended"]);
+    assert.deepEqual(Object.keys(rulesOf(plugin.configs["node-extended"])), thirdParty.map((row) => row.name));
   });
 
   it("leaves the book's catalog alone: it names no node- rule", () => {

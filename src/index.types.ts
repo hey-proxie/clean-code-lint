@@ -18,6 +18,7 @@ export type ConfigName =
   | "typescript-extended-type-checked"
   | "node"
   | "node-extended"
+  | "browser"
   | "react"
   | "react-extended"
   | "jsdoc"

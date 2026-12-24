@@ -10,7 +10,8 @@ The rules catch what makes code hard to read, test and change: names that mislea
 - An opt-in `recommended-extended` config, which adds 263 rules of `eslint-plugin-unicorn`: no abbreviations, early returns, no hand-written index loops, no hidden mutation, and more.
 - An opt-in `ai` config, with five more rules for the habits of AI-generated code. `recommended` does not turn it on.
 - An opt-in `typescript` config, with four rules for the TypeScript type system, one of which keeps types in types files, and strict equality, and `typescript-extended` and `typescript-extended-type-checked` companions that add typescript-eslint's and `eslint-plugin-promise`'s rules for type assertions, `any`, directives and promises.
-- An opt-in `node` config, with four rules for Node's event loop and error model, and a `node-extended` companion that adds `eslint-plugin-n`'s callback-error check.
+- An opt-in `node` config, with four rules for Node's event loop and error model, and a `node-extended` companion that adds four rules of `eslint-plugin-n` and `eslint-plugin-unicorn`.
+- An opt-in `browser` config, with 34 rules of `eslint-plugin-unicorn` for code that uses the DOM.
 - An opt-in `react` config, with two rules for React state, on `.jsx` and `.tsx` files, and a `react-extended` companion that adds the rules of hooks and the list-key rules.
 - An opt-in `jsdoc` config, with `eslint-plugin-jsdoc`'s rules that check doc comments are well-formed, on JavaScript and TypeScript files.
 - An opt-in `package-json` config, for ESLint only, which checks that every `package.json` is valid and says which Node versions the code runs on.
@@ -23,7 +24,8 @@ The rules catch what makes code hard to read, test and change: names that mislea
 - With Oxlint: nothing else, except for `recommended-extended`. Oxlint doesn't need ESLint or typescript-eslint.
 - For `recommended-extended`, with either linter: `eslint-plugin-unicorn` 81 or later. It needs ESLint 10.4 or later, which npm installs with it.
 - For `typescript-extended` and `typescript-extended-type-checked` with ESLint only: `eslint-plugin-promise` 7.2 or later. Nothing else needs it, and Oxlint runs the same rule natively. `typescript-extended-type-checked` also needs a `tsconfig.json`.
-- For `node-extended` with ESLint only: `eslint-plugin-n` 17 or later. Nothing else needs it, and Oxlint runs the same rule natively.
+- For `node-extended`: `eslint-plugin-unicorn` 81 or later, and with ESLint only, `eslint-plugin-n` 17 or later, whose rule Oxlint runs natively.
+- For `browser`: `eslint-plugin-unicorn` 81 or later.
 - For `react-extended` with ESLint only: `eslint-plugin-react-hooks` 6 or later and `eslint-plugin-react` 7.37 or later. Nothing else needs them, and Oxlint runs the same rules natively.
 - For `jsdoc` with ESLint only: `eslint-plugin-jsdoc` 65 or later. Nothing else needs it, and Oxlint runs two of its four rules natively.
 - For `package-json`, which needs ESLint: `eslint-plugin-package-json` 1.15 or later. That plugin itself needs Node 22.22.2 or later in 22.x, or 24.15 or later.
@@ -248,12 +250,12 @@ export default { extends: [recommended, node] };
 
 ### `node-extended`
 
-`node-extended` adds `eslint-plugin-n`'s `n/handle-callback-err`, which reports a Node-style callback that never checks its error argument, named `err` or `error`. It lists that one rule rather than using `eslint-plugin-n`'s presets, and leaves out `n/no-process-exit`, which would report the exit `node-exit-after-fatal-error` asks for, and `n/no-sync`, which would report the startup reads `node-no-sync-in-handler` leaves alone.
+`node-extended` adds `eslint-plugin-n`'s `n/handle-callback-err`, which reports a Node-style callback that never checks its error argument, named `err` or `error`. It also adds three rules of `eslint-plugin-unicorn` for Node's own names: `node:path` rather than `path`, `import.meta.dirname` rather than working it out from the URL, and `Buffer.from()` rather than `new Buffer()`. It lists the rules one by one rather than using a preset, and leaves out `n/no-process-exit`, which would report the exit `node-exit-after-fatal-error` asks for, and `n/no-sync`, which would report the startup reads `node-no-sync-in-handler` leaves alone.
 
-With ESLint, install `eslint-plugin-n`, an optional peer dependency that only `node-extended` needs:
+With ESLint, install both plugins, which are optional peer dependencies:
 
 ```sh
-npm install --save-dev eslint-plugin-n
+npm install --save-dev eslint-plugin-n eslint-plugin-unicorn
 ```
 
 and add `node-extended` after `node`:
@@ -265,13 +267,41 @@ import cleanCode from "@hey-proxie/clean-code-lint";
 export default [...cleanCode.configs.recommended, ...cleanCode.configs.node, ...cleanCode.configs["node-extended"]];
 ```
 
-Oxlint runs the same rule natively, as `node/handle-callback-err`, so nothing more is installed:
+Oxlint runs the callback rule natively, as `node/handle-callback-err`, so it needs only `eslint-plugin-unicorn`:
 
 <!-- setup: oxlint-node-extended -->
 ```ts
 import { node, nodeExtended, recommended } from "@hey-proxie/clean-code-lint/oxlint";
 
 export default { extends: [recommended, node, nodeExtended] };
+```
+
+## The `browser` config
+
+`browser` is an opt-in config for code that uses the DOM. It finds a listener that can never be removed, a `preventDefault()` that comes too late, an attribute the browser reads the other way round (`disabled="false"`), HTML built from text, and long ways to say what one DOM call says. [`docs/catalog-browser.md`](docs/catalog-browser.md) lists its rules by what each one protects.
+
+Install `eslint-plugin-unicorn`, an optional peer dependency:
+
+```sh
+npm install --save-dev eslint-plugin-unicorn
+```
+
+and add `browser` after `recommended`. In ESLint:
+
+<!-- setup: eslint-browser -->
+```js
+import cleanCode from "@hey-proxie/clean-code-lint";
+
+export default [...cleanCode.configs.recommended, ...cleanCode.configs.browser];
+```
+
+In Oxlint:
+
+<!-- setup: oxlint-browser -->
+```ts
+import { browser, recommended } from "@hey-proxie/clean-code-lint/oxlint";
+
+export default { extends: [recommended, browser] };
 ```
 
 ## The `react` config
@@ -558,6 +588,21 @@ Everything in `typescript-extended`, and, under ESLint only:
 | Rule | Setting | Catalog entry |
 | --- | --- | --- |
 | `n/handle-callback-err` | `^(err\|error)$`; `node/handle-callback-err` in Oxlint | NODE-08 |
+| `unicorn/no-new-buffer` | default; `unicorn-js/no-new-buffer` in Oxlint | NODE-11 |
+| `unicorn/prefer-import-meta-properties` | default; `unicorn-js/prefer-import-meta-properties` in Oxlint | NODE-12 |
+| `unicorn/prefer-node-protocol` | default; `unicorn-js/prefer-node-protocol` in Oxlint | NODE-13 |
+
+### In `browser`
+
+Every rule is one of `eslint-plugin-unicorn`'s, listed in the [catalog](docs/catalog-browser.md).
+
+| Entry | What it protects | Rules |
+| --- | --- | --- |
+| BRW-01 | An event listener does what it says | 7 |
+| BRW-02 | The browser gets values it accepts | 7 |
+| BRW-03 | Nothing untrusted gets in or out | 3 |
+| BRW-04 | Say it with the DOM's own words | 12 |
+| BRW-05 | No needless work | 5 |
 
 ### In `react`
 
@@ -625,7 +670,7 @@ Everything in `typescript-extended`, and, under ESLint only:
 
 ## The catalog
 
-[`docs/catalog.md`](docs/catalog.md) is the record of the rules and where each comes from. It lists each one with its source, and says whether it is checked from syntax, needs type information, is covered by a built-in rule, or cannot be linted, and why. Rules that cannot be linted, such as "one level of abstraction per function", are not in this plugin. The `recommended-extended` config's rules have a catalog of their own, [`docs/catalog-recommended-extended.md`](docs/catalog-recommended-extended.md), and so do the `ai` config's, [`docs/catalog-ai.md`](docs/catalog-ai.md), the `typescript` config's, [`docs/catalog-typescript.md`](docs/catalog-typescript.md), the `node` config's, [`docs/catalog-node.md`](docs/catalog-node.md), the `react` config's, [`docs/catalog-react.md`](docs/catalog-react.md), the `jsdoc` config's, [`docs/catalog-jsdoc.md`](docs/catalog-jsdoc.md), and the `package-json` config's, [`docs/catalog-package-json.md`](docs/catalog-package-json.md).
+[`docs/catalog.md`](docs/catalog.md) is the record of the rules and where each comes from. It lists each one with its source, and says whether it is checked from syntax, needs type information, is covered by a built-in rule, or cannot be linted, and why. Rules that cannot be linted, such as "one level of abstraction per function", are not in this plugin. The `recommended-extended` config's rules have a catalog of their own, [`docs/catalog-recommended-extended.md`](docs/catalog-recommended-extended.md), and so do the `ai` config's, [`docs/catalog-ai.md`](docs/catalog-ai.md), the `typescript` config's, [`docs/catalog-typescript.md`](docs/catalog-typescript.md), the `node` config's, [`docs/catalog-node.md`](docs/catalog-node.md), the `react` config's, [`docs/catalog-react.md`](docs/catalog-react.md), the `jsdoc` config's, [`docs/catalog-jsdoc.md`](docs/catalog-jsdoc.md), the `browser` config's, [`docs/catalog-browser.md`](docs/catalog-browser.md), and the `package-json` config's, [`docs/catalog-package-json.md`](docs/catalog-package-json.md).
 
 The decisions behind the plugin's shape, such as why `ai` and the language configs are separate from `recommended`, are recorded in [`docs/adr/`](docs/adr/).
 

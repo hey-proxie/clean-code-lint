@@ -491,13 +491,22 @@ The config reads the `package.json` nearest to the folder the linter runs in. Wi
 
 ## For other configs
 
-These rules are not turned on by any config yet. Each belongs in the config of its own language or runtime.
+Each of these rules belongs in the config of its own language or runtime. The ones for Node are in `node-extended` ([`docs/catalog-node.md`](catalog-node.md)), and the ones for the browser are in `browser` ([`docs/catalog-browser.md`](catalog-browser.md)). The others are not turned on by any config yet.
 
 | Where | Rules |
 | --- | --- |
-| Node | `unicorn/no-new-buffer`, `unicorn/prefer-event-target`, `unicorn/prefer-import-meta-properties`, `unicorn/prefer-node-protocol`, `unicorn/prefer-queue-microtask` |
-| Browser | `unicorn/better-dom-traversing`, `unicorn/dom-node-dataset`, `unicorn/no-blob-to-file`, `unicorn/no-canvas-to-image`, `unicorn/no-document-cookie`, `unicorn/no-incorrect-query-selector`, `unicorn/no-invalid-boolean-attribute-value`, `unicorn/no-invalid-dom-token`, `unicorn/no-invalid-file-input-accept`, `unicorn/no-invalid-remove-event-listener`, `unicorn/no-invalid-style-set-property`, `unicorn/no-late-current-target-access`, `unicorn/no-late-event-control`, `unicorn/no-prevent-default-in-passive-listener`, `unicorn/no-selector-as-dom-name`, `unicorn/no-unsafe-dom-html`, `unicorn/prefer-add-event-listener`, `unicorn/prefer-add-event-listener-options`, `unicorn/prefer-blob-reading-methods`, `unicorn/prefer-classlist-toggle`, `unicorn/prefer-dom-node-append`, `unicorn/prefer-dom-node-html-methods`, `unicorn/prefer-dom-node-remove`, `unicorn/prefer-dom-node-replace-children`, `unicorn/prefer-dom-node-text-content`, `unicorn/prefer-keyboard-event-key`, `unicorn/prefer-location-assign`, `unicorn/prefer-modern-dom-apis`, `unicorn/prefer-observer-apis`, `unicorn/prefer-path2d`, `unicorn/prefer-query-selector`, `unicorn/prefer-scoped-selector`, `unicorn/prefer-toggle-attribute`, `unicorn/require-css-escape`, `unicorn/require-passive-events`, `unicorn/require-post-message-target-origin` |
+| Node | `unicorn/no-new-buffer`, `unicorn/prefer-import-meta-properties`, `unicorn/prefer-node-protocol` |
+| Browser | `unicorn/better-dom-traversing`, `unicorn/dom-node-dataset`, `unicorn/no-blob-to-file`, `unicorn/no-canvas-to-image`, `unicorn/no-document-cookie`, `unicorn/no-incorrect-query-selector`, `unicorn/no-invalid-boolean-attribute-value`, `unicorn/no-invalid-dom-token`, `unicorn/no-invalid-file-input-accept`, `unicorn/no-invalid-remove-event-listener`, `unicorn/no-invalid-style-set-property`, `unicorn/no-late-current-target-access`, `unicorn/no-late-event-control`, `unicorn/no-prevent-default-in-passive-listener`, `unicorn/no-selector-as-dom-name`, `unicorn/no-unsafe-dom-html`, `unicorn/prefer-add-event-listener`, `unicorn/prefer-add-event-listener-options`, `unicorn/prefer-blob-reading-methods`, `unicorn/prefer-classlist-toggle`, `unicorn/prefer-dom-node-append`, `unicorn/prefer-dom-node-remove`, `unicorn/prefer-dom-node-replace-children`, `unicorn/prefer-dom-node-text-content`, `unicorn/prefer-keyboard-event-key`, `unicorn/prefer-location-assign`, `unicorn/prefer-modern-dom-apis`, `unicorn/prefer-observer-apis`, `unicorn/prefer-path2d`, `unicorn/prefer-scoped-selector`, `unicorn/prefer-toggle-attribute`, `unicorn/require-css-escape`, `unicorn/require-passive-events`, `unicorn/require-post-message-target-origin` |
 | CSS | `unicorn/no-conflicting-constraints`, `unicorn/no-shorthand-property-overrides`, `unicorn/no-transition-all` |
 | HTML | `unicorn/no-ineffective-csp-directives`, `unicorn/no-invalid-integrity`, `unicorn/prefer-named-character-references` |
 | JSON | `unicorn/comma-spacing`, `unicorn/indent`, `unicorn/key-name-casing`, `unicorn/no-loss-of-precision` |
 | Markdown | `unicorn/no-empty-link-text`, `unicorn/no-javascript-url`, `unicorn/require-frontmatter-fields` |
+
+Four rules for Node and the browser are in neither config:
+
+| Rule | Why |
+| --- | --- |
+| `unicorn/prefer-dom-node-html-methods` | It asks for `setHTML()` and `getHTML()`, which not every current browser has. |
+| `unicorn/prefer-query-selector` | `getElementById()` takes the id as it is. `querySelector()` needs it escaped, which `require-css-escape` then asks for. |
+| `unicorn/prefer-event-target` | Node's own streams, servers and processes are `EventEmitter`s, so Node code that follows them is not wrong. |
+| `unicorn/prefer-queue-microtask` | `process.nextTick()` runs before microtasks, so changing one for the other changes the order. `node-no-recursive-next-tick` reports the harmful use. |

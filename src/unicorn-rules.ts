@@ -338,7 +338,65 @@ const UNICORN_OPTIONS = {
 } as const;
 
 /**
- * The rules above that Oxlint also turns on by default from its native copy of the plugin, as `unicorn/<name>`. The Oxlint config
+ * The rules of the opt-in `browser` config, for code that uses the DOM, by their entry in `docs/catalog-browser.md`.
+ */
+export const BROWSER_RULES = {
+  /** An event listener does what it says */
+  "BRW-01": [
+    "no-invalid-remove-event-listener",
+    "no-late-current-target-access",
+    "no-late-event-control",
+    "no-prevent-default-in-passive-listener",
+    "prefer-add-event-listener",
+    "prefer-add-event-listener-options",
+    "prefer-keyboard-event-key",
+  ],
+  /** The browser gets values it accepts */
+  "BRW-02": [
+    "no-incorrect-query-selector",
+    "no-invalid-boolean-attribute-value",
+    "no-invalid-dom-token",
+    "no-invalid-file-input-accept",
+    "no-invalid-style-set-property",
+    "no-selector-as-dom-name",
+    "require-css-escape",
+  ],
+  /** Nothing untrusted gets in or out */
+  "BRW-03": [
+    "no-document-cookie",
+    "no-unsafe-dom-html",
+    "require-post-message-target-origin",
+  ],
+  /** Say it with the DOM's own words */
+  "BRW-04": [
+    "better-dom-traversing",
+    "dom-node-dataset",
+    "prefer-blob-reading-methods",
+    "prefer-classlist-toggle",
+    "prefer-dom-node-append",
+    "prefer-dom-node-remove",
+    "prefer-dom-node-replace-children",
+    "prefer-dom-node-text-content",
+    "prefer-location-assign",
+    "prefer-modern-dom-apis",
+    "prefer-scoped-selector",
+    "prefer-toggle-attribute",
+  ],
+  /** No needless work */
+  "BRW-05": [
+    "no-blob-to-file",
+    "no-canvas-to-image",
+    "prefer-observer-apis",
+    "prefer-path2d",
+    "require-passive-events",
+  ],
+} as const;
+
+/** The rules `node-extended` takes from this plugin: NODE-11 to NODE-13 of `docs/catalog-node.md`. */
+export const NODE_UNICORN_RULES = ["no-new-buffer", "prefer-import-meta-properties", "prefer-node-protocol"] as const;
+
+/**
+ * The rules of `UNICORN_RULES` that Oxlint also turns on by default from its native copy of the plugin, as `unicorn/<name>`. The Oxlint config
  * turns the native copies off, so a defect is reported once.
  */
 export const OXLINT_NATIVE_DEFAULTS = [
@@ -355,6 +413,9 @@ export const OXLINT_NATIVE_DEFAULTS = [
   "prefer-set-size",
   "prefer-string-starts-ends-with",
 ] as const;
+
+/** The same for `BROWSER_RULES`. */
+export const OXLINT_NATIVE_BROWSER_DEFAULTS = ["no-invalid-remove-event-listener"] as const;
 
 /** The setting of every rule in `UNICORN_RULES`, by its name without the prefix: `"error"`, with its options where it has any. */
 export const UNICORN_SETTINGS: Record<string, unknown> = {

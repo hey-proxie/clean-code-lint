@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import plugin from "../src/index.ts";
-import { AI_RULES, JSDOC_RULES, JSDOC_SYNTAX_RULES, JSDOC_TS_RULES, NODE_EXTENDED_RULES, NODE_RULES, PLUGIN_PREFIX, REACT_RULES, SYNTAX_RULES, TEST_FILE_RULES, TYPE_CHECKED_RULES, TYPESCRIPT_RULES } from "../src/configs.ts";
+import { AI_RULES, JSDOC_RULES, JSDOC_SYNTAX_RULES, JSDOC_TS_RULES, NODE_RULES, PLUGIN_PREFIX, REACT_RULES, SYNTAX_RULES, TEST_FILE_RULES, TYPE_CHECKED_RULES, TYPESCRIPT_RULES } from "../src/configs.ts";
 import { PACKAGE_JSON_SYNTAX_RULES } from "../src/package-json-rules.ts";
 import { docPath, readme, rules, rulesOf, tableCells } from "./plugin-support.ts";
 import { ROOT } from "./support.ts";
@@ -52,7 +52,7 @@ describe("the README", () => {
   });
 
   it("lists exactly the rules node-extended turns on", () => {
-    assert.deepEqual(readmeTable("In `node-extended`").map((row) => row.name), Object.keys(NODE_EXTENDED_RULES));
+    assert.deepEqual(readmeTable("In `node-extended`").map((row) => row.name), Object.keys(rulesOf(plugin.configs["node-extended"])));
   });
 
   it("lists exactly the rules jsdoc turns on: its own, each linked to its doc page, then eslint-plugin-jsdoc's", () => {
