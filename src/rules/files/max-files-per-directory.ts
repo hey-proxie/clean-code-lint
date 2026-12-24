@@ -17,6 +17,10 @@ function codeFilesIn(directory: string): string[] {
   return readdirSync(directory).filter((name) => CODE_FILE.test(name) && !BESIDE_A_CODE_FILE.test(name)).sort();
 }
 
+/**
+ * It reads the real path, `physicalFilename`: a processor gives a script inside another file, such as an `.astro` file, a path below
+ * that file (`page.astro/1_1.ts`), and no directory is there.
+ */
 export default defineRule<Options>({
   name: "max-files-per-directory",
   type: "suggestion",
@@ -33,12 +37,12 @@ export default defineRule<Options>({
   defaultOptions: [{ max: DEFAULT_MAX, ignore: [] }],
   create(context: Rule.RuleContext) {
     const { max = DEFAULT_MAX, ignore = [] } = (context.options[0] as Options[0] | undefined) ?? {};
-    const directory = relative(context.cwd, dirname(context.filename)).replaceAll("\\", "/") || ".";
+    const directory = relative(context.cwd, dirname(context.physicalFilename)).replaceAll("\\", "/") || ".";
     if (ignore.some((pattern) => new RegExp(pattern).test(directory))) return {};
     return {
       Program(node) {
-        const files = codeFilesIn(dirname(context.filename));
-        const isReportedHere = basename(context.filename) === files[0];
+        const files = codeFilesIn(dirname(context.physicalFilename));
+        const isReportedHere = basename(context.physicalFilename) === files[0];
         if (isReportedHere && files.length > max) context.report({ node, messageId: "tooMany", data: { directory, count: String(files.length), max: String(max) } });
       },
     };

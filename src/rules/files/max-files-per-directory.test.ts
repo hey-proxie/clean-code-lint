@@ -58,3 +58,11 @@ it("max-files-per-directory: a directory that cannot be read is an error, not an
     assert.throws(() => new Linter({ cwd: root }).verify(code, config, filename), /EACCES/);
   });
 });
+
+it("max-files-per-directory: a script that a processor takes out of another file is not a file of its own", () => {
+  const filename = firstOf("pages", ["page.astro", ...numbered(21)]);
+  const scripts = { preprocess: (text: string) => [{ text, filename: "1_1.ts" }], postprocess: (messages: Linter.LintMessage[][]) => messages.flat() };
+  const plugins = { files: { rules: { max: rule }, processors: { scripts } } };
+  const config = [{ files: ["**/*.astro"], plugins, processor: "files/scripts" }, { files: ["**/*.ts"], plugins, rules: { "files/max": "error" as const } }];
+  assert.deepEqual(new Linter({ cwd: root }).verify(code, config, { filename, filterCodeBlock: () => true }), []);
+});
