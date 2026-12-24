@@ -22,6 +22,7 @@ export const nodeCatalog = readFileSync(join(ROOT, "docs", "catalog-node.md"), "
 export const reactCatalog = readFileSync(join(ROOT, "docs", "catalog-react.md"), "utf8");
 export const jsdocCatalog = readFileSync(join(ROOT, "docs", "catalog-jsdoc.md"), "utf8");
 export const packageJsonCatalog = readFileSync(join(ROOT, "docs", "catalog-package-json.md"), "utf8");
+export const filesCatalog = readFileSync(join(ROOT, "docs", "catalog-files.md"), "utf8");
 export const browserCatalog = readFileSync(join(ROOT, "docs", "catalog-browser.md"), "utf8");
 export const recommendedExtendedCatalog = readFileSync(join(ROOT, "docs", "catalog-recommended-extended.md"), "utf8");
 export const readme = readFileSync(join(ROOT, "README.md"), "utf8");
