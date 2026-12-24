@@ -1,23 +1,10 @@
-import type { Rule, SourceCode } from "eslint";
+import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-import { asTs, type Node, type TSESTree } from "../../lib/ast.ts";
-import {
-  declaredVariables,
-  isAmbient,
-  isAnonymousFunctionOrClass,
-  isBindableName,
-  isEsModuleFile,
-  isExportedDeclaration,
-  isInImportOrExport,
-  isNameFree,
-  isShorthand,
-  lowerFirstWord,
-  receivesNamedFunction,
-  renameAll,
-  usesEval,
-  variableIdentifiers,
-  type VariableT,
-} from "../../lib/naming.ts";
+import { asTs, type TSESTree } from "../../lib/ast.ts";
+import { declaredVariables, isAmbient, isAnonymousFunctionOrClass, isBindableName, isEsModuleFile, isExportedDeclaration, isInImportOrExport, isNameFree, isShorthand, lowerFirstWord, receivesNamedFunction, renameAll, usesEval, variableIdentifiers } from "../../lib/naming.ts";
+import type { Node } from "../../lib/ast.types.ts";
+import type { VariableT } from "../../lib/naming.types.ts";
+import type { Candidate, Encoding, LintedFile, MaybeKeyed, MaybeWithParameters, Member, NamedKey, RenameTarget } from "./no-encodings.types.ts";
 
 const MEMBER_PREFIX = /^m_(?=.)/;
 const HUNGARIAN = /^(str|sz)(?=[A-Z])/;
@@ -25,39 +12,11 @@ const INTERFACE_PREFIX = /^I(?=[A-Z][a-z])/;
 /** Words that start with `I` and a capital, so a name starting with them has no `I` prefix (`IFrameProps`). */
 const I_WORDS = /^IFrame(?![a-z])/;
 
-type MessageId = "memberPrefix" | "hungarian" | "interfacePrefix";
-
-interface Encoding {
-  messageId: MessageId;
-  prefix: string;
-  suggestion: string;
-}
-
 const INTERFACE_MESSAGE = {
   why: "The prefix tells every caller a detail they do not need, and has to be removed everywhere when the interface becomes a class.",
   problem: "Interface `{{name}}` is prefixed with `I`; without it the name is `{{suggestion}}`.",
   refactor: "drop the `I` and leave the interface unadorned; if the interface and its implementation need different names, encode the implementation (`ShapeFactoryImp`).",
 };
-
-interface Candidate {
-  messageId: MessageId;
-  node: Node;
-  data: Record<string, string>;
-  /** The rename, when every condition but the name being unique among the file's renames holds. */
-  rename: ((fixer: Rule.RuleFixer) => Rule.Fix[]) | null;
-  newName: string;
-}
-
-/** The file being linted, and the `#private` names in it. */
-interface LintedFile {
-  sourceCode: SourceCode;
-  filename: string;
-  privates: TSESTree.PrivateIdentifier[];
-}
-
-type NamedKey = TSESTree.Identifier | TSESTree.PrivateIdentifier;
-
-type Member = TSESTree.PropertyDefinition | TSESTree.MethodDefinition | TSESTree.AccessorProperty | TSESTree.TSAbstractPropertyDefinition | TSESTree.TSAbstractMethodDefinition | TSESTree.TSAbstractAccessorProperty;
 
 function memberCollectors(members: Member[]): Rule.RuleListener {
   const collectMember = (node: unknown) => members.push(asTs<Member>(node));
@@ -120,12 +79,12 @@ function canRenameVariable(variable: VariableT, encoding: Encoding, filename: st
 }
 
 /** Whether the rename may change the declaration `def`: a local variable or a plain identifier parameter, or, `forInterface` (for `I`), an interface. */
-function isRenamableDef(def: VariableT["defs"][number], { forInterface }: { forInterface: boolean }): boolean {
+function isRenamableDef(def: VariableT["defs"][number], { forInterface }: RenameTarget): boolean {
   const name = asTs(def.name);
   if (forInterface) return isInterfaceDef(def);
   if (def.type === "Variable") return true;
   if (def.type !== "Parameter") return false;
-  const owner = name.parent as { params?: Node[] } | undefined;
+  const owner = name.parent as MaybeWithParameters | undefined;
   return owner?.params?.includes(name) ?? false;
 }
 
@@ -194,7 +153,7 @@ function privateOwner(identifier: TSESTree.PrivateIdentifier): Node | null {
 function declaredPrivateNames(body: TSESTree.ClassBody): Set<string> {
   const names = new Set<string>();
   for (const member of body.body) {
-    const key = (member as { key?: Node }).key;
+    const key = (member as MaybeKeyed).key;
     if (key?.type === "PrivateIdentifier") names.add(key.name);
   }
   return names;

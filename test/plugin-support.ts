@@ -8,6 +8,7 @@ import type { Linter } from "eslint";
 import plugin from "../src/index.ts";
 import { AI_RULE_PREFIX, JSDOC_RULE_PREFIX, NODE_RULE_PREFIX, REACT_RULE_PREFIX, TYPESCRIPT_RULE_PREFIX } from "../src/lib/define-rule.ts";
 import { ROOT } from "./support.ts";
+import type { RegisteredRule } from "./plugin-support.types.ts";
 
 export const catalog = readFileSync(join(ROOT, "docs", "catalog.md"), "utf8");
 export const aiCatalog = readFileSync(join(ROOT, "docs", "catalog-ai.md"), "utf8");
@@ -16,7 +17,7 @@ export const nodeCatalog = readFileSync(join(ROOT, "docs", "catalog-node.md"), "
 export const reactCatalog = readFileSync(join(ROOT, "docs", "catalog-react.md"), "utf8");
 export const jsdocCatalog = readFileSync(join(ROOT, "docs", "catalog-jsdoc.md"), "utf8");
 export const readme = readFileSync(join(ROOT, "README.md"), "utf8");
-export const rules = plugin.rules as unknown as Record<string, { meta: { fixable?: string; messages: Record<string, string>; docs: { description: string; url: string; requiresTypeChecking: boolean; why?: string; source?: { entry: string; title: string; section: string } } } }>;
+export const rules = plugin.rules as unknown as Record<string, RegisteredRule>;
 export const isAiRule = (name: string) => name.startsWith(AI_RULE_PREFIX);
 export const isNodeRule = (name: string) => name.startsWith(NODE_RULE_PREFIX);
 export const isReactRule = (name: string) => name.startsWith(REACT_RULE_PREFIX);
@@ -26,7 +27,7 @@ export const isLanguageRule = (name: string) => isTypescriptRule(name) || isNode
 
 /** The opt-in language configs whose rules have sources of their own: the config, its rule folder, its catalog and its sources' titles. */
 export const LANGUAGES = [
-  { config: "typescript", isRule: isTypescriptRule, catalog: typescriptCatalog, catalogFile: "docs/catalog-typescript.md", entry: /TS-\d{2}/, titles: /Programming TypeScript|JavaScript: The Definitive Guide/ },
+  { config: "typescript", isRule: isTypescriptRule, catalog: typescriptCatalog, catalogFile: "docs/catalog-typescript.md", entry: /TS-\d{2}/, titles: /Programming TypeScript|JavaScript: The Definitive Guide|Defect measured in/ },
   { config: "node", isRule: isNodeRule, catalog: nodeCatalog, catalogFile: "docs/catalog-node.md", entry: /NODE-\d{2}/, titles: /Distributed Systems with Node\.js|JavaScript: The Definitive Guide/ },
   { config: "react", isRule: isReactRule, catalog: reactCatalog, catalogFile: "docs/catalog-react.md", entry: /RCT-\d{2}/, titles: /Learn React with TypeScript/ },
   { config: "jsdoc", isRule: isJsdocRule, catalog: jsdocCatalog, catalogFile: "docs/catalog-jsdoc.md", entry: /DOC-\d{2}/, titles: /Clean Code, 2nd Edition/ },

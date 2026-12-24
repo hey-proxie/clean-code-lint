@@ -7,7 +7,9 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
-import { ROOT, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint, type Report } from "./support.ts";
+import { ROOT, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint } from "./support.ts";
+import type { WithoutPluginJsdoc } from "./jsdoc-config.types.ts";
+import type { Report } from "./support.types.ts";
 
 const FIXTURES = join(ROOT, "test", "fixtures", "jsdoc");
 
@@ -28,14 +30,6 @@ const OXLINT_EXPECTED: Record<string, string[]> = {
 
 function jsdocReports(reports: Report[]): Record<string, string[]> {
   return relatedReports(reports, /^(jsdoc\/|clean-code\/jsdoc-)/);
-}
-
-interface WithoutPluginJsdoc {
-  /** How many entries each config has, read through `Object.values`, which also reads `jsdoc`. */
-  lengths: Record<string, number>;
-  /** What linting a file with `recommended`, and with `jsdoc`, gave: `ok`, or the error's message. */
-  recommendedLint: string;
-  jsdocLint: string;
 }
 
 /**

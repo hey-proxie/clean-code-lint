@@ -58,6 +58,7 @@ Approving this pull request approves the items below.
 | `@typescript-eslint/triple-slash-reference` | TS-13 | typescript-extended | third-party | none |
 | `ts-no-amd-dependency` | TS-14 | typescript | syntax | no fix |
 | `ts-no-module-augmentation` | TS-15 | typescript | syntax | no fix |
+| `ts-types-in-types-file` | TS-17 | typescript | syntax | no fix |
 | `@typescript-eslint/switch-exhaustiveness-check` | TS-16 | typescript-extended-type-checked | third-party | none |
 
 ## Entries
@@ -191,6 +192,20 @@ Approving this pull request approves the items below.
 - **Quote:** "That `never` line looks small, but it changes how the system behaves under change. If you add a third variant later, say `kind: 'rate-limited'` , and forget to handle it, the build fails. Correctness is enforced structurally."
 - **Class:** third-party. typescript-eslint `@typescript-eslint/switch-exhaustiveness-check`, which needs type information and checks the same thing without the `never` line. Oxlint lists it as `typescript/switch-exhaustiveness-check` with `type_aware: true`.
 - **Setting:** `"error"`, default options.
+
+### Where types live
+
+#### TS-17 · Define types in types files
+
+- **Source:** a defect measured in [hey-proxie/atomaut](https://github.com/hey-proxie/atomaut) on 2026-12-24, not a book ([ADR 0005](adr/0005-scoped-name-and-reasons-in-our-own-words.md)). Outside fixtures, its TypeScript files write out about 11,500 object types in place, and 634 of those shapes are written out in more than one file: `{ refusal: string }` in 62 files, `{ error: string }` in 40. The owner asked for the rule after reading signatures such as `acceptanceReport(body: string | null | undefined, run: (command: string) => number, deps: { … } = {}): { ok: boolean; lines: string[]; }`.
+- **Class:** syntax.
+- **Rule:** `ts-types-in-types-file`.
+- **Reports:** in a file that is not a types file, an `interface` or `type` declaration, and an object, function, constructor or mapped type written where it is used. A shape inside another definition is part of it, and is not reported again.
+- **Types files:** `<name>.types.ts`, `index.types.ts`, `types.ts`, any file in a directory called `types`, and `.d.ts` files.
+- **Does not report:** names, unions, arrays, tuples and generics, which put named types together; a type made with `typeof` from a value the same file declares, which could only move if the value were exported; `declare global` and `declare module "…"` (TS-15); classes and enums, which are values too.
+- **Existing rules (checked 2026-12-24):** none that fits. `@cbnventures/nova` 0.70.1 has `no-inline-type-annotation`, which accepts only `.d.ts` files as the home of a type, needs ESLint 9 and is not an Oxlint plugin. typescript-eslint's `consistent-type-definitions` chooses between `interface` and `type`, not where they go. ESLint's `no-restricted-syntax` could match the nodes, but a project that sets its own `no-restricted-syntax`, as atomaut does, would replace this setting.
+- **With `max-files-per-directory`:** a `.types.ts` file does not count, or following this rule would break that one.
+- **Fix:** no fix. The change needs a second file, an inline type needs a name, and which types file it belongs in is a decision about the design.
 
 ## Conflicts with `recommended` and `ai`
 

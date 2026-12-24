@@ -1,24 +1,12 @@
 import type { Rule, Scope, SourceCode } from "eslint";
 import type * as ts from "typescript";
 import { defineRule } from "../../lib/define-rule.ts";
-import { asTs, isFunction, type FunctionNode, type Node, type TSESTree } from "../../lib/ast.ts";
+import { asTs, isFunction, type TSESTree } from "../../lib/ast.ts";
 import { findMethod, returnedValues, thisOwner, unwrapTs, walkIntoFunctions } from "../../lib/classes.ts";
+import type { FunctionNode, Node } from "../../lib/ast.types.ts";
+import type { CommandWriteFinder, ConditionCheck, MaybeRanged, Options, TypeServices } from "./no-command-query-mix.types.ts";
 
 const COMPARISON = new Set(["==", "!=", "===", "!==", "<", ">", "<=", ">=", "instanceof", "in"]);
-
-interface Options {
-  checkMethodCalls?: boolean;
-}
-
-/** The parts of typescript-eslint's parser services this rule reads, when type information is present. */
-interface TypeServices {
-  program: ts.Program;
-  esTreeNodeToTSNodeMap: { get(node: Node): ts.Node };
-  tsNodeToESTreeNodeMap: { get(node: ts.Node): Node | undefined };
-}
-
-type ConditionCheck = (test: Node) => void;
-type CommandWriteFinder = (fn: FunctionNode) => Node | null;
 
 function typeServices(sourceCode: SourceCode): TypeServices | null {
   const services = sourceCode.parserServices as Partial<TypeServices> | undefined;
@@ -163,7 +151,7 @@ function findVariable(scope: Scope.Scope | null, name: string): Scope.Variable |
   return null;
 }
 
-function isInside(node: Node | { range?: [number, number] }, fn: FunctionNode): boolean {
+function isInside(node: Node | MaybeRanged, fn: FunctionNode): boolean {
   const range = node.range;
   return Boolean(range) && range![0] >= fn.range[0] && range![1] <= fn.range[1];
 }

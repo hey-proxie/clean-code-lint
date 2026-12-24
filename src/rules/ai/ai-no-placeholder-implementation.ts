@@ -1,6 +1,7 @@
 import type { SourceCode } from "eslint";
 import { defineAiRule } from "../../lib/define-rule.ts";
-import { asTs, type FunctionNode, type TSESTree } from "../../lib/ast.ts";
+import { asTs, type TSESTree } from "../../lib/ast.ts";
+import type { FunctionNode } from "../../lib/ast.types.ts";
 
 /** What a placeholder's error message or marker comment says. */
 const STUB_MARKER = /not (yet )?implemented|todo|implement (me|this)|stub/i;

@@ -6,9 +6,7 @@
  * 3. Directive comments are never changed: see `isDirectiveComment`.
  */
 import type { Rule, SourceCode } from "eslint";
-import type { Comment, Token } from "./ast.ts";
-
-type Range = [number, number];
+import type { Comment, Range, Token } from "./ast.types.ts";
 
 /** A line starting with one of these continues the statement above it when that statement has no `;`. */
 const CONTINUING_START = /^[([`+\-/*]/;

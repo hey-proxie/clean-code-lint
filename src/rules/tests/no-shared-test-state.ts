@@ -1,7 +1,9 @@
 import type { Rule, Scope, SourceCode } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-import { asTs, isFunction, type FunctionNode, type TSESTree } from "../../lib/ast.ts";
+import { asTs, isFunction, type TSESTree } from "../../lib/ast.ts";
 import { hookCallback, readTestCall } from "../../lib/test-calls.ts";
+import type { FunctionNode } from "../../lib/ast.types.ts";
+import type { MaybeRanged, OuterWrite, Owner, Ranged, Write, Writes } from "./no-shared-test-state.types.ts";
 
 /** Hooks that run around every test, so a variable they assign is reset for each one. */
 const RESET_HOOKS = new Set(["beforeEach", "afterEach"]);
@@ -30,20 +32,6 @@ export default defineRule({
     };
   },
 });
-
-type Write = TSESTree.AssignmentExpression | TSESTree.UpdateExpression | TSESTree.ForInStatement | TSESTree.ForOfStatement;
-
-/** A write to a variable declared outside the test or hook that makes it. */
-interface OuterWrite {
-  identifier: TSESTree.Identifier;
-  variable: Scope.Variable;
-}
-
-/** The outer writes tests make, reported at the end, and the variables a reset hook assigns, which are not. */
-interface Writes {
-  pending: OuterWrite[];
-  reset: Set<Scope.Variable>;
-}
 
 function recordWrite(sourceCode: SourceCode, writes: Writes, node: Write): void {
   const owner = ownerOf(node);
@@ -93,12 +81,6 @@ function resolve(scope: Scope.Scope, identifier: TSESTree.Identifier): Scope.Var
   return null;
 }
 
-/** A test or reset hook, and its callback. */
-interface Owner {
-  kind: "test" | "hook";
-  callback: FunctionNode;
-}
-
 /** The nearest test (`it`, `test`) or `beforeEach`/`afterEach` callback around `node`, whichever is innermost. */
 function ownerOf(node: TSESTree.Node): Owner | null {
   for (let current = node.parent; current; current = current.parent) {
@@ -121,7 +103,7 @@ function declaredInside(variable: Scope.Variable, callback: FunctionNode): boole
   return variable.identifiers.some((identifier) => contains(callback, asTs<TSESTree.Identifier>(identifier)));
 }
 
-function contains(outer: { range: [number, number] }, inner: { range?: [number, number] }): boolean {
+function contains(outer: Ranged, inner: MaybeRanged): boolean {
   return inner.range !== undefined && outer.range[0] <= inner.range[0] && inner.range[1] <= outer.range[1];
 }
 

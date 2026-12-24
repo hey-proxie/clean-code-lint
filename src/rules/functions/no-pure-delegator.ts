@@ -1,19 +1,13 @@
 import type { Rule, Scope, SourceCode } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-import { asTs, isModule, type Comment, type Node, type TSESTree } from "../../lib/ast.ts";
+import { asTs, isModule, type TSESTree } from "../../lib/ast.ts";
 import { isDirectiveComment, isDocComment, removeRange } from "../../lib/safe-fix.ts";
 import { directCall, hasOtherDeclarations, hasSpread, isDirectEval, isExported, nameVariable, overloadSignatures, resolveAt } from "../../lib/functions.ts";
-
-type Parameter = TSESTree.Parameter;
+import type { Comment, Node } from "../../lib/ast.types.ts";
+import type { CalledByName, DelegatedCall, Delegation, FoundDelegator, Parameter } from "./no-pure-delegator.types.ts";
 
 /** The literals that take their type from the parameter they are passed to. */
 const CONTEXTUALLY_TYPED = new Set(["ArrowFunctionExpression", "FunctionExpression", "ObjectExpression", "ArrayExpression"]);
-
-/** A pure delegator, and the variable its name binds. */
-interface FoundDelegator {
-  delegation: Delegation;
-  self: Scope.Variable;
-}
 
 /**
  * The pure delegators of a file. They are reported at the end, once the whole file is known: a direct `eval` anywhere can
@@ -65,7 +59,7 @@ function findDelegator(sourceCode: SourceCode, fn: TSESTree.FunctionDeclaration)
 }
 
 /** Whether `call` is a plain, non-optional call of a name: `g(…)`, not `g?.(…)` or `o.g(…)`. */
-function callsByName(call: TSESTree.CallExpression): call is TSESTree.CallExpression & { callee: TSESTree.Identifier } {
+function callsByName(call: TSESTree.CallExpression): call is TSESTree.CallExpression & CalledByName {
   return !call.optional && call.callee.type === "Identifier";
 }
 
@@ -75,7 +69,7 @@ function isOtherDeclaredFunction(target: Scope.Variable | null, self: Scope.Vari
 }
 
 /** The call the body of the delegator `fn` consists of, `return g(…)` or `g(…);`, and whether it returns the result. */
-function delegatedCall(fn: TSESTree.FunctionDeclaration): { call: TSESTree.CallExpression; returns: boolean } | null {
+function delegatedCall(fn: TSESTree.FunctionDeclaration): DelegatedCall | null {
   if (fn.body.body.length !== 1) return null;
   const statement = fn.body.body[0];
   if (statement.type === "ReturnStatement" && statement.argument?.type === "CallExpression") return { call: statement.argument, returns: true };
@@ -117,13 +111,6 @@ function declaredFunction(variable: Scope.Variable | null): Node | null {
 function isConstFunction(declarator: TSESTree.VariableDeclarator): boolean {
   const init = declarator.init;
   return declarator.parent?.kind === "const" && (init?.type === "FunctionExpression" || init?.type === "ArrowFunctionExpression");
-}
-
-interface Delegation {
-  fn: TSESTree.FunctionDeclaration;
-  call: TSESTree.CallExpression;
-  returns: boolean;
-  target: Scope.Variable;
 }
 
 function fixFor(sourceCode: SourceCode, delegation: Delegation, self: Scope.Variable): Rule.ReportFixer | null {

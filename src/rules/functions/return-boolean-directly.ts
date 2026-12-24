@@ -1,9 +1,7 @@
 import type { Rule, SourceCode } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
-
-type Statement = TSESTree.Statement;
-type Expression = TSESTree.Expression;
+import type { Expression, ReturnForm, Statement } from "./return-boolean-directly.types.ts";
 
 const COMPARISON = new Set(["==", "!=", "===", "!==", "<", ">", "<=", ">=", "instanceof", "in"]);
 
@@ -61,7 +59,7 @@ function returnedBoolean(statement: Statement | null | undefined): boolean | nul
   return typeof only.argument.value === "boolean" ? only.argument.value : null;
 }
 
-function returnText(sourceCode: SourceCode, test: Expression, { inverse }: { inverse: boolean }): string {
+function returnText(sourceCode: SourceCode, test: Expression, { inverse }: ReturnForm): string {
   const text = sourceCode.getText(test as never);
   if (inverse) return `return !(${text});`;
   return isBooleanBySyntax(test) ? `return ${text};` : `return !!(${text});`;

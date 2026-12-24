@@ -1,10 +1,5 @@
 import { isAbsolute, relative } from "node:path";
-
-/** One name on the path of a linted file: its own, or that of a directory it is in. */
-export interface PathName {
-  name: string;
-  messageId: "directory" | "file";
-}
+import type { PathName } from "./path-names.types.ts";
 
 /** The names on the path of `filename` below `root`, the directory the linter runs in, so a report never depends on where the project is checked out. */
 export function pathNames(filename: string, root: string): PathName[] {

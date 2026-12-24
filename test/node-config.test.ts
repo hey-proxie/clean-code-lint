@@ -8,7 +8,9 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { ESLint } from "eslint";
-import { ROOT, assertErrorsWithoutFixOrSuggestion, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint, type Report } from "./support.ts";
+import { ROOT, assertErrorsWithoutFixOrSuggestion, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint } from "./support.ts";
+import type { WithoutPluginN } from "./node-config.types.ts";
+import type { Report } from "./support.types.ts";
 
 const FIXTURES = join(ROOT, "test", "fixtures", "node");
 
@@ -35,14 +37,6 @@ function nodeReports(reports: Report[]): Record<string, string[]> {
 /** A configuration with Oxlint's native rule at its default setting, which matches only `err`. */
 const OXLINT_DEFAULT_PATTERN = 'export default { plugins: ["node"], rules: { "node/handle-callback-err": "error" } };\n';
 const OXLINT_EXTENDED_ALONE = 'import { nodeExtended } from "@hey-proxie/clean-code-lint/oxlint";\n\nexport default { extends: [nodeExtended] };\n';
-
-interface WithoutPluginN {
-  /** How many entries each config has, read through `Object.values`, which also reads `node-extended`. */
-  lengths: Record<string, number>;
-  /** What linting a file with `recommended`, and with `node-extended`, gave: `ok`, or the error's message. */
-  recommendedLint: string;
-  extendedLint: string;
-}
 
 /**
  * Imports the built package with `eslint-plugin-n` made unresolvable, as in a project that never installed it, lists every

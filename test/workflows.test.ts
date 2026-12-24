@@ -12,6 +12,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { ROOT } from "./support.ts";
+import type { Claims, Job, ParsedWorkflow, Policy, PullRequestOverrides, ReviewOverrides, Workflow } from "./workflows.types.ts";
 
 const WORKFLOWS = join(ROOT, ".github", "workflows");
 const POLICY_FILE = join(ROOT, ".github", "chainguard", "auto-arm.sts.yaml");
@@ -23,14 +24,6 @@ const ARM_WORKFLOW = `${SELF}/.github/workflows/${AUTO_ARM}`;
 /** A floor, not a count: an `offenders` list of `[]` over an empty or wrong directory would pass for the wrong reason. */
 const MIN_WORKFLOWS = 4;
 const MINTING_JOBS = ["arm", "arm-approved"];
-
-type Trigger = { types?: string[]; branches?: string[] } | null;
-type Step = { run?: string; uses?: string; with?: { identity?: string } };
-type Concurrency = { group?: string; "cancel-in-progress"?: boolean };
-type Job = { if?: string; permissions?: Record<string, string>; concurrency?: Concurrency; steps?: Step[] };
-type Workflow = { on?: Record<string, Trigger>; jobs?: Record<string, Job> };
-type Policy = { subject_pattern: string; claim_pattern: Record<string, string>; permissions: Record<string, string> };
-type Claims = { sub: string; job_workflow_ref: string; event_name: string };
 
 const workflowNames = readdirSync(WORKFLOWS).filter((name) => /\.ya?ml$/.test(name)).sort();
 const workflowText = (name: string): string => readFileSync(join(WORKFLOWS, name), "utf8");
@@ -44,7 +37,7 @@ const mintsFor = (candidate: Policy, claims: Claims): boolean =>
   fullMatch(candidate.subject_pattern, claims.sub) && Object.entries(candidate.claim_pattern).every(([claim, pattern]) => fullMatch(pattern, claims[claim as keyof Claims] ?? ""));
 const mints = (claims: Claims): boolean => mintsFor(policy, claims);
 
-const pullRequestEvent = (over: { action?: string; draft?: boolean; head?: string; labelName?: string; baseChanged?: boolean } = {}) => ({
+const pullRequestEvent = (over: PullRequestOverrides = {}) => ({
   event_name: "pull_request",
   repository: SELF,
   event: {
@@ -54,7 +47,7 @@ const pullRequestEvent = (over: { action?: string; draft?: boolean; head?: strin
     ...(over.baseChanged ? { changes: { base: { ref: { from: "agent/x" } } } } : {}),
   },
 });
-const reviewEvent = (over: { state?: string; base?: string; head?: string; draft?: boolean } = {}) => ({
+const reviewEvent = (over: ReviewOverrides = {}) => ({
   event_name: "pull_request_review",
   repository: SELF,
   event: {
@@ -92,7 +85,7 @@ const declaresTarget = (text: string): boolean => triggersOf(text).includes(TARG
 
 /** The trigger names a workflow's `on` declares in `text`, whichever of the three forms GitHub accepts it in. A file that does not parse throws: it is never "no triggers". */
 function triggersOf(text: string): string[] {
-  const on = (parse(text) as { on?: unknown } | null)?.on;
+  const on = (parse(text) as ParsedWorkflow | null)?.on;
   if (typeof on === "string") return [on];
   if (Array.isArray(on)) return on.map(String);
   if (on !== null && typeof on === "object") return Object.keys(on);

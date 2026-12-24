@@ -2,10 +2,7 @@ import type { Rule, Scope, SourceCode } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { isSkipped, isTodo, readTestCall } from "../../lib/test-calls.ts";
-
-interface Options {
-  assertFunctionNames?: string[];
-}
+import type { NamePattern, Options, TestWalk } from "./test-asserts.types.ts";
 
 /** A name that makes a call an assertion when the callee starts with it: `expect(…)`, `assert.equal(…)`, `assertTaxFor(…)`. */
 const ASSERTION_PREFIX = /^(expect|assert)/;
@@ -52,16 +49,6 @@ export default defineRule<[Options]>({
     } as Rule.RuleListener;
   },
 });
-
-/** What the walk through a file knows: the project's assertion helpers, the assertions the file imports, and the tests it is in. */
-interface TestWalk {
-  /** The `assertFunctionNames` option, as patterns. */
-  extra: NamePattern[];
-  /** The variables, at the top of the file, that hold an assertion module or function. */
-  imported: Set<Scope.Variable>;
-  /** The tests being walked, innermost last, each with whether an assertion was found in it yet. */
-  open: Array<{ call: TSESTree.CallExpression; asserted: boolean }>;
-}
 
 function startWalk(context: Rule.RuleContext): TestWalk {
   const options = (context.options[0] ?? {}) as Options;
@@ -214,8 +201,6 @@ function resolve(scope: Scope.Scope, name: string): Scope.Variable | null {
   }
   return null;
 }
-
-type NamePattern = Array<RegExp | "**">;
 
 /** Reads `name` (`request.**.expect`, `verify*`) into one matcher per name: `*` matches within one name, `**` any number of names. */
 function namePattern(name: string): NamePattern {

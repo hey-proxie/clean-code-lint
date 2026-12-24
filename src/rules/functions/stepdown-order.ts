@@ -1,32 +1,11 @@
 import type { Rule, Scope, SourceCode } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-import { asTs, hasUseStrictDirective, isFunction, isModule, type Node, type Token, type TSESTree } from "../../lib/ast.ts";
-import { blockOf, childOf, crossesDirective, endOfLineAfter, insertedAfter, mergeAdjacent, removeBlock, type Block } from "../../lib/moves.ts";
-
-type Statement = TSESTree.ProgramStatement;
-type ClassMember = TSESTree.ClassElement;
-
-interface ListGraph {
-  edges: Map<number, Set<number>>;
-  variables: Map<number, Scope.Variable>;
-}
-
-/** A function declaration with the overload signatures above it (`statements[start..index]`), which move as one. */
-interface Unit {
-  start: number;
-  index: number;
-}
-
-/** A list of statements, the node that holds it, and its source. */
-interface Siblings {
-  sourceCode: SourceCode;
-  statements: readonly Node[];
-  container: Node;
-}
-
-interface List extends Siblings {
-  graph: ListGraph;
-}
+import { asTs, hasUseStrictDirective, isFunction, isModule, type TSESTree } from "../../lib/ast.ts";
+import { blockOf, childOf, crossesDirective, endOfLineAfter, insertedAfter, mergeAdjacent, removeBlock } from "../../lib/moves.ts";
+import type { Node, Token } from "../../lib/ast.types.ts";
+import type { Decoratable } from "../../lib/classes.types.ts";
+import type { Block } from "../../lib/moves.types.ts";
+import type { ClassMember, EnclosingMember, Insertion, List, ListGraph, MethodCall, MethodReference, MisplacedFunction, MisplacedMethod, Misplacement, PositionOf, SettledOrder, Siblings, Statement, StatementList, Unit } from "./stepdown-order.types.ts";
 
 function checkClass(context: Rule.RuleContext, body: TSESTree.ClassBody, references: TSESTree.MemberExpression[]): void {
   const methods = methodIndexes(body.body);
@@ -58,18 +37,11 @@ function methodCalls(body: TSESTree.ClassBody, references: TSESTree.MemberExpres
 }
 
 /** The member of `body` that `expression` is in and the method of `methods` it names, as indexes among the class's members. */
-function methodCall(body: TSESTree.ClassBody, expression: TSESTree.MemberExpression, methods: Map<string, number>): { caller: number; callee: number } | null {
+function methodCall(body: TSESTree.ClassBody, expression: TSESTree.MemberExpression, methods: Map<string, number>): MethodCall | null {
   const found = enclosingMember(expression);
   const reference = found?.body === body ? methodReference(expression, found.member) : null;
   const callee = reference ? methods.get(`${reference.isStatic}:${reference.name}`) : undefined;
   return found && callee !== undefined ? { caller: body.body.indexOf(found.member), callee } : null;
-}
-
-/** A method declared above its first caller: its `static:name` key, and its and its caller's indexes among the members. */
-interface MisplacedMethod {
-  key: string;
-  index: number;
-  caller: number;
 }
 
 function reportMethodAboveCaller(context: Rule.RuleContext, members: ClassMember[], { key, index, caller }: MisplacedMethod): void {
@@ -85,7 +57,7 @@ function isMethodImplementation(member: ClassMember): member is TSESTree.MethodD
 }
 
 /** The class member that `expression` is in, when `this` there (or the class's name) means this class. */
-function enclosingMember(expression: TSESTree.MemberExpression): { body: TSESTree.ClassBody; member: ClassMember } | null {
+function enclosingMember(expression: TSESTree.MemberExpression): EnclosingMember | null {
   const viaName = expression.object.type === "Identifier" ? expression.object.name : null;
   for (const [current, parent] of withParents(expression)) {
     if (isBodyOfClass(parent, viaName)) return { body: parent, member: current as ClassMember };
@@ -117,7 +89,7 @@ function rebindsThis(node: Node, parent: Node): boolean {
 }
 
 /** The method that `expression`, a `this.x`, `this.#x` or `ClassName.x` inside `member`, names: its name and whether it is static. */
-function methodReference(expression: TSESTree.MemberExpression, member: ClassMember): { name: string; isStatic: boolean } | null {
+function methodReference(expression: TSESTree.MemberExpression, member: ClassMember): MethodReference | null {
   if (expression.computed) return null;
   const name = expression.property.type === "PrivateIdentifier" ? `#${expression.property.name}` : expression.property.type === "Identifier" ? expression.property.name : null;
   if (!name) return null;
@@ -168,7 +140,7 @@ function reachableFrom(edges: Map<number, Set<number>>, from: number): Set<numbe
 }
 
 /** The first of `callers` by `position` (source order by default). */
-function earliest(callers: number[], position: (index: number) => number = (index) => index): number | null {
+function earliest(callers: number[], position: PositionOf = (index) => index): number | null {
   if (callers.length === 0) return null;
   return callers.reduce((first, caller) => (position(caller) < position(first) ? caller : first));
 }
@@ -184,9 +156,6 @@ function checkList(context: Rule.RuleContext, container: StatementList): void {
   for (const unit of reported) reportFunctionAboveCaller(context, list, { unit, fix: fixOf(unit) });
 }
 
-/** A node that holds a list of statements. */
-type StatementList = TSESTree.Program | TSESTree.BlockStatement | TSESTree.StaticBlock | TSESTree.SwitchCase | TSESTree.TSModuleBlock;
-
 function statementsOf(container: StatementList): readonly Node[] {
   return container.type === "SwitchCase" ? container.consequent : container.body;
 }
@@ -195,12 +164,6 @@ function statementsOf(container: StatementList): readonly Node[] {
 function isAboveCaller(list: List, unit: Unit): boolean {
   const caller = unwrap(list.statements[unit.index]).type === "FunctionDeclaration" ? firstCaller(list.graph.edges, unit.index) : null;
   return caller !== null && caller > unit.index;
-}
-
-/** A function declared above its first caller, and the list's fix when this function is one that can move. */
-interface MisplacedFunction {
-  unit: Unit;
-  fix: Rule.ReportFixer | null;
 }
 
 function reportFunctionAboveCaller(context: Rule.RuleContext, list: List, { unit, fix }: MisplacedFunction): void {
@@ -276,7 +239,7 @@ function canMove(list: List, unit: Unit): boolean {
   const variable = graph.variables.get(unit.index);
   if (variable && variable.defs.some((def) => !group.has(asTs(def.node)))) return false;
   if (statements.some((statement) => !group.has(unwrap(statement)) && declaredName(statement) === name)) return false;
-  return ![...group].some((node) => ((node as { decorators?: unknown[] }).decorators ?? []).length > 0);
+  return ![...group].some((node) => ((node as Decoratable).decorators ?? []).length > 0);
 }
 
 function isStrict(sourceCode: SourceCode, node: Node): boolean {
@@ -328,7 +291,7 @@ function moveFix(sourceCode: SourceCode, removed: Block[], inserts: Insertion[])
  * until none is misplaced: what `--fix` passes would reach one move at a time, computed at once so one pass is enough.
  * `null` when it does not settle.
  */
-function settle(edges: Map<number, Set<number>>, units: number[], movable: Set<number>): { order: number[]; moved: Set<number> } | null {
+function settle(edges: Map<number, Set<number>>, units: number[], movable: Set<number>): SettledOrder | null {
   const order = [...units];
   const moved = new Set<number>();
   const callers = new Map([...movable].map((unit) => [unit, callersOf(edges, unit)]));
@@ -338,12 +301,6 @@ function settle(edges: Map<number, Set<number>>, units: number[], movable: Set<n
     else return { order, moved };
   }
   return null;
-}
-
-/** A movable function placed above its first caller in an order, and that caller. */
-interface Misplacement {
-  unit: number;
-  caller: number;
 }
 
 /** The first movable function in `order` that is above its first caller; `callers` holds the callers of each movable one. */
@@ -379,12 +336,6 @@ function insertions(list: List, groups: Map<number, number[]>, blocks: Map<numbe
   const nonEmpty = [...groups].filter(([, group]) => group.length > 0);
   const result = nonEmpty.map(([anchor, group]) => insertionAfter(list.sourceCode, list.statements[anchor], group.map((unit) => blocks.get(unit)!)));
   return result.includes(null) ? null : (result as Insertion[]);
-}
-
-/** Text to insert, and the offset to insert it at. */
-interface Insertion {
-  at: number;
-  text: string;
 }
 
 /** The insertion into `sourceCode` that puts `blocks` after the statement `anchor`, or `null` when it cannot be made safely. */

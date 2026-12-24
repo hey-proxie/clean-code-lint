@@ -2,7 +2,8 @@
  * What the `react` rules read in a hook call: which React hook a call is, written as `useState(…)` or `React.useState(…)`.
  * They read only the syntax tree, so they work the same under ESLint and Oxlint.
  */
-import type { Node, TSESTree } from "../../lib/ast.ts";
+import type { TSESTree } from "../../lib/ast.ts";
+import type { Node } from "../../lib/ast.types.ts";
 
 /** The hook `node` calls, when its callee is `<hook>` or `React.<hook>` and `<hook>` is one of `hooks`; otherwise `null`. */
 export function hookCalled(node: Node | null | undefined, hooks: ReadonlySet<string>): string | null {

@@ -1,6 +1,8 @@
 import { defineRule } from "../../lib/define-rule.ts";
-import { asTs, type Node, type TSESTree } from "../../lib/ast.ts";
+import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { unwrapTs } from "../../lib/classes.ts";
+import type { Node } from "../../lib/ast.types.ts";
+import type { Options } from "./no-getter-chains.types.ts";
 
 const DEFAULT_CHAIN_LENGTH = 2;
 
@@ -9,10 +11,6 @@ const GETTER = /^get[A-Z]/;
 const GET_OR = /^getOr[A-Z]/;
 
 const TYPE_WRAPPERS = new Set(["TSNonNullExpression", "TSAsExpression", "TSTypeAssertion", "TSSatisfiesExpression"]);
-
-interface Options {
-  chainLength?: number;
-}
 
 /** The getter call made on the result of `call`, which continues the chain. */
 function nextGetter(call: TSESTree.CallExpression): TSESTree.CallExpression | null {

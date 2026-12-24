@@ -1,13 +1,9 @@
 import { defineAiRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
+import type { Options } from "./ai-no-ceremonial-catch.types.ts";
 
 /** The last names of a callee that make a call a logging call, besides any call on `console`. */
 const DEFAULT_LOGGER_NAMES = ["log", "logger", "logError", "warn", "error"];
-
-interface Options {
-  allowSwallow?: boolean;
-  loggerNames?: string[];
-}
 
 /** What `clause`, when it only logs through `console` or `loggerNames`, does with the error: `rethrow` or `swallow` it; `null` when it does more than log. */
 function ceremonyOf(clause: TSESTree.CatchClause, loggerNames: Set<string>): "rethrow" | "swallow" | null {

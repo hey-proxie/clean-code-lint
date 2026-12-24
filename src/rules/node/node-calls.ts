@@ -3,8 +3,9 @@
  * whether written in place or named. They read only the syntax tree and its scopes, so they work the same under ESLint and Oxlint.
  */
 import type { SourceCode } from "eslint";
-import { isFunction, type FunctionNode, type Node, type TSESTree } from "../../lib/ast.ts";
+import { isFunction, type TSESTree } from "../../lib/ast.ts";
 import { resolveAt } from "../../lib/functions.ts";
+import type { FunctionNode, Node } from "../../lib/ast.types.ts";
 
 /** Whether `call` is `<receiver>.<method>(…)` with its receiver one of `receivers` and its method one of `methods`. */
 export function isMethodCall(call: TSESTree.CallExpression, receivers: ReadonlySet<string>, methods: ReadonlySet<string>): boolean {

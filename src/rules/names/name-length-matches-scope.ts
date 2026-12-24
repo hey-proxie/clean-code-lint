@@ -1,13 +1,13 @@
 import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
 import { asTs } from "../../lib/ast.ts";
-import { declaredVariables, isExportedDeclaration, isInImportOrExport, lineSpan, variableIdentifiers, type VariableT } from "../../lib/naming.ts";
+import { declaredVariables, isExportedDeclaration, isInImportOrExport, lineSpan, variableIdentifiers } from "../../lib/naming.ts";
+import type { VariableT } from "../../lib/naming.types.ts";
+import type { Options } from "./name-length-matches-scope.types.ts";
 
 const ONE_LETTER = /^[A-Za-z]$/;
 const BINDING_DEFS = new Set(["Variable", "Parameter", "FunctionName", "CatchClause"]);
 const DEFAULT_MAX_LINES = 3;
-
-type Options = [{ maxLines?: number }];
 
 function isCheckedOneLetterBinding(variable: VariableT): boolean {
   return ONE_LETTER.test(variable.name) && BINDING_DEFS.has(variable.defs[0].type) && !isAllowed(variable);

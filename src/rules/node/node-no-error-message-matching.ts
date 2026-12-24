@@ -1,7 +1,8 @@
 import type { Rule, SourceCode } from "eslint";
 import { defineNodeRule } from "../../lib/define-rule.ts";
-import { asTs, isFunction, type FunctionNode, type Node, type TSESTree } from "../../lib/ast.ts";
+import { asTs, isFunction, type TSESTree } from "../../lib/ast.ts";
 import { methodName } from "./node-calls.ts";
+import type { FunctionNode, Node } from "../../lib/ast.types.ts";
 
 /** The string methods that test a message's text. */
 const MATCHING_METHODS = new Set(["startsWith", "endsWith", "includes", "indexOf", "match", "search"]);

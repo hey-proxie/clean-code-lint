@@ -1,23 +1,16 @@
 import type { Rule, Scope, SourceCode } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-import { asTs, isFunction, type Node, type Token, type TSESTree } from "../../lib/ast.ts";
+import { asTs, isFunction, type TSESTree } from "../../lib/ast.ts";
 import { removeRange } from "../../lib/safe-fix.ts";
-
-type Declarator = TSESTree.VariableDeclarator & { id: TSESTree.Identifier };
+import type { Node, Token } from "../../lib/ast.types.ts";
+import type { Candidate, Declarator, StatementHolder } from "./loop-variable-in-loop.types.ts";
 
 const STATEMENT_LISTS = new Set(["Program", "BlockStatement", "StaticBlock", "TSModuleBlock", "SwitchCase"]);
 
 function siblingsOf(node: Node): readonly Node[] | null {
   const parent = node.parent;
   if (!parent || !STATEMENT_LISTS.has(parent.type)) return null;
-  return parent.type === "SwitchCase" ? parent.consequent : (parent as { body: Node[] }).body;
-}
-
-interface Candidate {
-  declaration: TSESTree.VariableDeclaration;
-  declarator: Declarator;
-  loop: TSESTree.ForStatement;
-  variable: Scope.Variable;
+  return parent.type === "SwitchCase" ? parent.consequent : (parent as StatementHolder).body;
 }
 
 /**

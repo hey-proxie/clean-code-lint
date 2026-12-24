@@ -1,8 +1,7 @@
 import { defineAiRule } from "../../lib/define-rule.ts";
 import type { Rule, SourceCode } from "eslint";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
-
-type Range = readonly [number, number];
+import type { Options, Range, RangeCheck } from "./ai-no-emoji.types.ts";
 
 /**
  * One emoji as a reader sees it: a character shown as an emoji by default (`\u{2705}`, `\u{1F680}`), or a pictographic
@@ -12,11 +11,6 @@ type Range = readonly [number, number];
  * are not pictographic at all, so none of them is reported.
  */
 const EMOJI = /(?:\p{RI}\p{RI}|[#*0-9]️?⃣|\p{Emoji_Presentation}|\p{Extended_Pictographic}️)(?:\p{EMod}|️|‍(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}️?))*/gu;
-
-interface Options {
-  allow?: string[];
-  checkJsxText?: boolean;
-}
 
 export default defineAiRule<[Options]>({
   name: "ai-no-emoji",
@@ -55,7 +49,7 @@ export default defineAiRule<[Options]>({
  * Hands the range of every comment of `sourceCode`, string literal and template literal part (and JSX text, when
  * `options` turn on `checkJsxText`) to `checkRange`.
  */
-function commentAndStringVisitors(sourceCode: SourceCode, checkRange: (range: Range) => void, options: Options): Rule.RuleListener {
+function commentAndStringVisitors(sourceCode: SourceCode, checkRange: RangeCheck, options: Options): Rule.RuleListener {
   const checkNode = (node: unknown) => checkRange(asTs(node).range);
   return {
     Program: () => sourceCode.getAllComments().forEach((comment) => checkRange(comment.range!)),

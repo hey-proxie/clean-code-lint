@@ -8,23 +8,12 @@
  */
 import type { Rule } from "eslint";
 import type ts from "typescript";
-import type { Node } from "./ast.ts";
-
-export interface TypeServices {
-  program: ts.Program;
-  checker: ts.TypeChecker;
-  /** The TypeScript node for an ESTree node of the file being linted. */
-  tsNode: (node: Node) => ts.Node;
-}
-
-interface ParserServicesShape {
-  program?: ts.Program | null;
-  esTreeNodeToTSNodeMap?: { get: (node: Node) => ts.Node };
-}
+import type { Node } from "./ast.types.ts";
+import type { DeclaredType, MaybeInheriting, MaybeModified, MaybeNamed, MaybeWithBody, MaybeWithParameters, TypeServices, WithParserServices } from "./type-services.types.ts";
 
 /** The program and checker of the file `context` lints, or `null` when the file was parsed without type information (then a rule reports nothing). */
 export function typeServices(context: Rule.RuleContext): TypeServices | null {
-  const services = (context.sourceCode as { parserServices?: ParserServicesShape }).parserServices;
+  const services = (context.sourceCode as WithParserServices).parserServices;
   const program = services?.program;
   const map = services?.esTreeNodeToTSNodeMap;
   if (!program || !map) return null;
@@ -37,7 +26,7 @@ export function unionMembers(type: ts.Type): ts.Type[] {
 }
 
 /** The class or interface `type` is an instance of (`Foo` for `Foo<number>`), as `checker` declares it, or `null`. */
-export function classOrInterfaceOf(checker: ts.TypeChecker, type: ts.Type): { symbol: ts.Symbol; declared: ts.InterfaceType } | null {
+export function classOrInterfaceOf(checker: ts.TypeChecker, type: ts.Type): DeclaredType | null {
   const symbol = type.getSymbol();
   if (!symbol) return null;
   const declared = checker.getDeclaredTypeOfSymbol(symbol);
@@ -63,18 +52,18 @@ export function isProjectDeclaration(program: ts.Program, declaration: ts.Node):
 
 /** Whether `declaration` is a method or accessor with a body: a concrete function, as opposed to an abstract method or an overload signature. */
 export function hasBody(declaration: ts.Node): boolean {
-  return isFunctionLikeDeclaration(declaration) && (declaration as { body?: unknown }).body !== undefined;
+  return isFunctionLikeDeclaration(declaration) && (declaration as MaybeWithBody).body !== undefined;
 }
 
 /** Whether `declaration` is a method or accessor: something with a parameter list (fields and parameter properties have none). */
 export function isFunctionLikeDeclaration(declaration: ts.Node): boolean {
-  return "parameters" in declaration && Array.isArray((declaration as { parameters?: unknown }).parameters);
+  return "parameters" in declaration && Array.isArray((declaration as MaybeWithParameters).parameters);
 }
 
 /** Whether `declaration` is a field or parameter property that is `private`, `protected` or `#private`. */
 export function isNonPublicState(declaration: ts.Node): boolean {
   if (isFunctionLikeDeclaration(declaration)) return false;
-  const name = (declaration as { name?: ts.Node }).name;
+  const name = (declaration as MaybeNamed).name;
   if (name?.getText().startsWith("#")) return true;
   return hasModifier(declaration, "private") || hasModifier(declaration, "protected");
 }
@@ -85,7 +74,7 @@ export function hasModifier(declaration: ts.Node, keyword: string): boolean {
 }
 
 function modifierTexts(declaration: ts.Node): string[] {
-  const modifiers = (declaration as { modifiers?: readonly ts.Node[] }).modifiers ?? [];
+  const modifiers = (declaration as MaybeModified).modifiers ?? [];
   return modifiers.map((modifier) => modifier.getText());
 }
 
@@ -113,7 +102,7 @@ export function directSupertypes(checker: ts.TypeChecker, symbol: ts.Symbol): ts
 
 /** The types the `extends` and `implements` clauses of `declaration` name, resolved by `checker`, in source order. */
 function heritageTypes(checker: ts.TypeChecker, declaration: ts.Declaration): ts.Type[] {
-  const clauses = (declaration as { heritageClauses?: readonly ts.HeritageClause[] }).heritageClauses ?? [];
+  const clauses = (declaration as MaybeInheriting).heritageClauses ?? [];
   return clauses.flatMap((clause) => clause.types.map((heritage) => checker.getTypeAtLocation(heritage)));
 }
 

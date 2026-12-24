@@ -1,45 +1,10 @@
 import type { Rule, Scope, SourceCode } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-import { functionName, isModule, type FunctionNode, type Node, type TSESTree } from "../../lib/ast.ts";
-import {
-  classOf,
-  constDeclaratorOf,
-  directCall,
-  hasOtherDeclarations,
-  hasSpread,
-  hasUseStrict,
-  isDirectEval,
-  isExported,
-  methodOf,
-  nameVariable,
-  overloadSignatures,
-  ownNameVariable,
-  trackFunctionUsage,
-  type FunctionUsage,
-} from "../../lib/functions.ts";
-
-type Parameter = TSESTree.Parameter;
-
-/** A parameter that is a boolean flag: `flag: boolean`, `flag?: boolean`, `flag = false` or `flag: boolean = x`. */
-interface Flag {
-  parameter: Parameter;
-  name: string;
-  /** The type annotation's text, when there is one. */
-  type: string | null;
-  /** The default value's text, when there is one. */
-  initial: string | null;
-  /** `flag: boolean`: annotated, not optional and with no default, so every caller must pass it. */
-  required: boolean;
-}
-
-/** A flag parameter of a function, with what the function does with `this` and `arguments`. */
-interface FlaggedParameter {
-  fn: FunctionNode;
-  flag: Flag;
-  usage: FunctionUsage;
-}
-
-type Method = NonNullable<ReturnType<typeof methodOf>>;
+import { functionName, isModule, type TSESTree } from "../../lib/ast.ts";
+import { classOf, constDeclaratorOf, directCall, hasOtherDeclarations, hasSpread, hasUseStrict, isDirectEval, isExported, methodOf, nameVariable, overloadSignatures, ownNameVariable, trackFunctionUsage } from "../../lib/functions.ts";
+import type { FunctionNode, Node } from "../../lib/ast.types.ts";
+import type { FunctionUsage } from "../../lib/functions.types.ts";
+import type { Flag, FlaggedParameter, Method, Parameter, SignatureEdit } from "./no-flag-argument.types.ts";
 
 /** The flags of `fn` the rule reports, read through `sourceCode`, each carrying the `usage` of `fn`. */
 function flaggedParameters(sourceCode: SourceCode, fn: FunctionNode, usage: FunctionUsage): FlaggedParameter[] {
@@ -203,7 +168,7 @@ function leavesOutRequiredFlag(flag: Flag, calls: TSESTree.CallExpression[], ind
 }
 
 /** The new parameter for the flag `name` in each overload signature of `fn`, typed from `sourceCode`, or `null` when one cannot be rewritten. */
-function signatureEdits(sourceCode: SourceCode, fn: FunctionNode, name: string): Array<{ parameter: Parameter; text: string | null }> | null {
+function signatureEdits(sourceCode: SourceCode, fn: FunctionNode, name: string): Array<SignatureEdit> | null {
   const index = fn.params.length - 1;
   const signatures = overloadSignatures(fn)
     .filter((signature) => index < signature.params.length)

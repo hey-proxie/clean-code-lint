@@ -1,7 +1,9 @@
 import type { Rule, Scope } from "eslint";
 import { defineReactRule } from "../../lib/define-rule.ts";
-import { asTs, type Node, type TSESTree } from "../../lib/ast.ts";
+import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { hookCalled } from "./react-hooks.ts";
+import type { Node } from "../../lib/ast.types.ts";
+import type { StateWrite } from "./react-no-state-mutation.types.ts";
 
 const STATE_HOOKS = new Set(["useState", "useReducer"]);
 const MUTATING_METHODS = new Set(["push", "pop", "shift", "unshift", "splice", "sort", "reverse", "fill", "copyWithin"]);
@@ -24,7 +26,7 @@ function reportMutations(context: Rule.RuleContext, declarator: Rule.Node, state
 }
 
 /** The member of the state `reference` writes through, and how, or `null` when it only reads the state. */
-function writtenMember(reference: Scope.Reference): { member: TSESTree.MemberExpression; mutation: string } | null {
+function writtenMember(reference: Scope.Reference): StateWrite | null {
   const member = outermostMember(asTs(reference.identifier));
   const mutation = member ? mutationOf(member) : null;
   return member && mutation ? { member, mutation } : null;

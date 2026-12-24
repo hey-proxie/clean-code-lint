@@ -1,13 +1,9 @@
 import * as espree from "espree";
 import { defineRule } from "../../lib/define-rule.ts";
-import type { Comment } from "../../lib/ast.ts";
 import { isDirectiveComment, isDocComment } from "../../lib/safe-fix.ts";
 import { commentGroups, commentLines, groupLocation, isWarningComment, removeGroup } from "../../lib/comment-text.ts";
-
-interface SyntaxNode {
-  type: string;
-  [key: string]: unknown;
-}
+import type { Comment } from "../../lib/ast.types.ts";
+import type { Parsed, SyntaxNode, WithTokens } from "./no-commented-out-code.types.ts";
 
 /** Module code first, then JSX, then script code with a top-level `return` (a commented-out function body). */
 const PARSE_ATTEMPTS: espree.Options[] = [
@@ -56,8 +52,6 @@ function hasCall(node: unknown): boolean {
   return Object.entries(node).some(([key, value]) => key !== "tokens" && key !== "loc" && hasCall(value));
 }
 
-type Parsed = { program: SyntaxNode; tokens: espree.EspreeTokens };
-
 function parse(text: string): Parsed | null {
   for (const options of PARSE_ATTEMPTS) {
     const parsed = parseUnder(options, text);
@@ -69,7 +63,7 @@ function parse(text: string): Parsed | null {
 /** `text` parsed under `options`, or null when it is not code under these options. */
 function parseUnder(options: espree.Options, text: string): Parsed | null {
   try {
-    const program = espree.parse(text, { ...options, tokens: true }) as unknown as SyntaxNode & { tokens: espree.EspreeTokens };
+    const program = espree.parse(text, { ...options, tokens: true }) as unknown as SyntaxNode & WithTokens;
     return { program, tokens: program.tokens };
   } catch {
     return null;

@@ -13,7 +13,7 @@ A long flat list does not show a reader where to start, or which files belong to
 
 ## What it reports
 
-A directory with more than 20 code files directly in it. Files in its subdirectories do not count, and neither do tests, fixtures, stories, `.d.ts` files and configuration files.
+A directory with more than 20 code files directly in it. Files in its subdirectories do not count, and neither do tests, fixtures, stories, `.types.ts` files, `.d.ts` files and configuration files.
 
 A directory is reported once, on the first of its code files by name. So lint the whole project to see every report: a run over changed files only shows it when that first file is one of them.
 

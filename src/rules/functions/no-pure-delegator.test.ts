@@ -1,5 +1,6 @@
-import { runRuleTests, type InvalidCase } from "../../testing/run-rule-tests.ts";
+import { runRuleTests } from "../../testing/run-rule-tests.ts";
 import rule from "./no-pure-delegator.ts";
+import type { InvalidCase } from "../../testing/run-rule-tests.types.ts";
 
 /**
  * Makes `testCase`, like every invalid case, an ES module with an `export`, which the fix requires (`isModule`), so that

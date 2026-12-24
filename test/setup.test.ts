@@ -9,8 +9,9 @@
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import type { Linter } from "eslint";
-import { assertNoParseErrors, readmeBlock, runEslint, runEslintWithConfigFile, runOxlint, workDirectory, type Report } from "./support.ts";
+import { assertNoParseErrors, readmeBlock, runEslint, runEslintWithConfigFile, runOxlint, workDirectory } from "./support.ts";
+import type { LoadedPlugin } from "./setup.types.ts";
+import type { Report } from "./support.types.ts";
 
 const BODY = `export function add(a, b, c, d) {\n  return a + b + c + d;\n}\n\nexport function isBig(n) {\n  if (n > 9) {\n    return true;\n  }\n  return false;\n}\n`;
 const TYPED_BODY = BODY.replace("(a, b, c, d)", "(a: number, b: number, c: number, d: number)").replace("(n)", "(n: number)");
@@ -93,7 +94,7 @@ describe("the README setup", () => {
   });
 
   it("ESLint: a CommonJS file is parsed as a script, so sloppy-mode code in it is not a parse error", async () => {
-    const plugin = (await import(packageName)).default as { configs: Record<string, Linter.Config[]> };
+    const plugin = (await import(packageName)).default as LoadedPlugin;
     const work = workDirectory({ "legacy.cjs": "var package = 1;\nmodule.exports = { value: package + 010 };\n" });
     try {
       const eslintReports = await runEslint(work.dir, plugin.configs.recommended, ["**/*.cjs"]);

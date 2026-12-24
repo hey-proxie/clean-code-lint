@@ -2,15 +2,14 @@ import { existsSync, readdirSync } from "node:fs";
 import { basename, dirname, relative } from "node:path";
 import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-
-type Options = [{ max?: number; ignore?: string[] }];
+import type { Options } from "./max-files-per-directory.types.ts";
 
 /** How many code files a directory may hold: about one screen of a file tree. */
 const DEFAULT_MAX = 20;
 
-/** A code file by its extension, leaving out what stands beside one: a test, a fixture, a story, a declaration or a tool's configuration. */
+/** A code file by its extension, leaving out what stands beside one: a test, a fixture, a story, its types, a declaration or a tool's configuration. */
 const CODE_FILE = /\.[cm]?[jt]sx?$/;
-const BESIDE_A_CODE_FILE = /(?:\.(?:test|spec|stories|config|d)|[-.]fixtures?)\.[cm]?[jt]sx?$/;
+const BESIDE_A_CODE_FILE = /(?:\.(?:test|spec|stories|types|config|d)|[-.]fixtures?)\.[cm]?[jt]sx?$/;
 
 /** The names of the code files directly in `directory`, in order: none when it does not exist, as for code linted from standard input. One that cannot be read is an error. */
 function codeFilesIn(directory: string): string[] {

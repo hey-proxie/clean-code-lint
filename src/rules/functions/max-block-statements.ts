@@ -1,13 +1,9 @@
 import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
-
-type Options = [{ max?: number }];
+import type { BlockCheck, Options } from "./max-block-statements.types.ts";
 
 const DEFAULT_MAX = 2;
-
-/** Reports `body` when it is a block of more than `max` statements; `kind` names the statement it belongs to. */
-type BlockCheck = (body: TSESTree.Node | null | undefined, kind: string) => void;
 
 function blockChecker(context: Rule.RuleContext, max: number): BlockCheck {
   return (body, kind) => {

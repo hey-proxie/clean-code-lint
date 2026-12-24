@@ -1,8 +1,10 @@
 import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-import { asTs, type Node, type TSESTree } from "../../lib/ast.ts";
+import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { words } from "../../lib/words.ts";
 import { declaredVariables, keyName } from "../../lib/naming.ts";
+import type { Node } from "../../lib/ast.types.ts";
+import type { ClassNode, MaybeAnnotated, NoiseReport, Property, TypeSuffix } from "./no-noise-words.types.ts";
 
 const CLASS_NOISE = new Map([
   ["manager", "Manager"],
@@ -12,7 +14,7 @@ const CLASS_NOISE = new Map([
 ]);
 
 /** The type a noise suffix repeats: the keyword and its wrapper object's name. */
-const TYPE_SUFFIX: Record<string, { suffix: string; keyword: string; wrapper: string }> = {
+const TYPE_SUFFIX: Record<string, TypeSuffix> = {
   string: { suffix: "String", keyword: "TSStringKeyword", wrapper: "String" },
   object: { suffix: "Object", keyword: "TSObjectKeyword", wrapper: "Object" },
 };
@@ -24,10 +26,6 @@ const CLASS_MESSAGE = {
   problem: "Class `{{name}}` has the noise word `{{word}}` in its name.",
   refactor: "name the class for the one thing it represents, without the word; if nothing is left, the class has no clear responsibility yet.",
 };
-
-type Property = TSESTree.PropertyDefinition | TSESTree.AccessorProperty | TSESTree.TSAbstractPropertyDefinition | TSESTree.TSAbstractAccessorProperty | TSESTree.TSPropertySignature;
-
-type ClassNode = TSESTree.ClassDeclaration | TSESTree.ClassExpression;
 
 type Noise = NonNullable<ReturnType<typeof nameNoise>>;
 
@@ -64,7 +62,7 @@ function noiseOf(name: string | null, annotated: Node): Noise | null {
  * word inside a longer name (`variableWord`, `VARIABLE_DEFS`), names the thing itself, which in code about code is a variable:
  * Clean Code's "Use Solution Domain Names" lets a CS term stand, and like `string: string` there is nothing to drop.
  */
-function nameNoise(name: string, annotated: Node): { messageId: string; data: Record<string, string> } | null {
+function nameNoise(name: string, annotated: Node): NoiseReport | null {
   const parts = words(name);
   if (endsInNoiseVariable(parts)) return { messageId: "variableWord", data: { name } };
   const suffix = parts.length > 1 ? TYPE_SUFFIX[parts[parts.length - 1]] : undefined;
@@ -80,7 +78,7 @@ function endsInNoiseVariable(parts: string[]): boolean {
 }
 
 function annotationOf(node: Node): TSESTree.TypeNode | null {
-  return (node as { typeAnnotation?: TSESTree.TSTypeAnnotation }).typeAnnotation?.typeAnnotation ?? null;
+  return (node as MaybeAnnotated).typeAnnotation?.typeAnnotation ?? null;
 }
 
 function isWrittenOutEntry(property: TSESTree.Property): boolean {

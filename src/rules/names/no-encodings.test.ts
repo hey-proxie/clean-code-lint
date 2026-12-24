@@ -1,5 +1,6 @@
-import { runRuleTests, type InvalidCase } from "../../testing/run-rule-tests.ts";
+import { runRuleTests } from "../../testing/run-rule-tests.ts";
 import rule from "./no-encodings.ts";
+import type { InvalidCase } from "../../testing/run-rule-tests.types.ts";
 
 const numbers = "[0, 1, -1, 2.5, NaN].map((v) => f(v))";
 const strings = "['', 'a', 'example.com', ' '].map((v) => f(v))";

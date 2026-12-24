@@ -1,8 +1,8 @@
 import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-import type { Comment } from "../../lib/ast.ts";
 import { isDirectiveComment, removeComment } from "../../lib/safe-fix.ts";
 import { commentLines, sourceComments } from "../../lib/comment-text.ts";
+import type { Comment } from "../../lib/ast.types.ts";
 
 const WORD = String.raw`\p{Lu}[\p{L}'’-]*\.?`;
 /** Two or more capitalised words, an email or an `@handle`. One word is a tool or a class (`Created by ConnectionPool`), not a person. */

@@ -9,13 +9,7 @@ import plugin from "../src/index.ts";
 import { AI_RULES, JSDOC_RULES, JSDOC_SYNTAX_RULES, JSDOC_TS_RULES, NODE_EXTENDED_RULES, NODE_RULES, PLUGIN_PREFIX, REACT_RULES, SYNTAX_RULES, TEST_FILE_RULES, TYPE_CHECKED_RULES, TYPESCRIPT_RULES } from "../src/configs.ts";
 import { docPath, readme, rules, rulesOf, tableCells } from "./plugin-support.ts";
 import { ROOT } from "./support.ts";
-
-/** A rule the README lists: its name, the doc page it links and its Fix cell. */
-interface ReadmeRow {
-  name: string;
-  link: string;
-  fix: string;
-}
+import type { ReadmeRow } from "./readme.types.ts";
 
 /** The rule names in the README's table under the `heading` section (`### <heading>`), each with its link and its Fix cell. */
 function readmeTable(heading: string): ReadmeRow[] {

@@ -1,15 +1,10 @@
 import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-import { asTs, type Node, type TSESTree } from "../../lib/ast.ts";
-import { className, classOfBody, keyName, type ClassMember, type ClassNode, memberFunction, memberName, thisOwner, unwrapTs, walkIntoFunctions } from "../../lib/classes.ts";
-
-type Body = TSESTree.ClassBody;
-
-/** A write a method of the class makes to one of its static members. */
-interface StaticWrite {
-  field: string;
-  method: string;
-}
+import { asTs, type TSESTree } from "../../lib/ast.ts";
+import { className, classOfBody, keyName, memberFunction, memberName, thisOwner, unwrapTs, walkIntoFunctions } from "../../lib/classes.ts";
+import type { Node } from "../../lib/ast.types.ts";
+import type { ClassMember, ClassNode } from "../../lib/classes.types.ts";
+import type { Body, StaticWrite } from "./no-mutable-static-state.types.ts";
 
 /** Reports, through `context`, each static field in the class `body` at the first method that assigns it. */
 function reportStaticWrites(context: Rule.RuleContext, body: Body): void {

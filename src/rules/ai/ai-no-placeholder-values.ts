@@ -2,6 +2,7 @@ import type { Rule } from "eslint";
 import { defineAiRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { shortQuote } from "../../lib/quote.ts";
+import type { ModuleSourceNode, Options, StringCheck } from "./ai-no-placeholder-values.types.ts";
 
 /** The placeholders AI-generated code leaves for a person to fill in, matched against the whole string, ignoring case. */
 const DEFAULT_PATTERNS = [
@@ -11,10 +12,6 @@ const DEFAULT_PATTERNS = [
   String.raw`^(replace[-_ ]?me|changeme|xxx+|placeholder)$`,
   String.raw`^sk-(xxx+|\.\.\.)$`,
 ];
-
-interface Options {
-  patterns?: string[];
-}
 
 /**
  * Whether the string `node` names something rather than being a value: a property key, a computed member name (`el["placeholder"]`),
@@ -38,8 +35,6 @@ function isKeyed(node: TSESTree.Node): node is TSESTree.Property | TSESTree.Prop
 
 /** The node types whose `source` is a module specifier. */
 const MODULE_SOURCE_TYPES: ReadonlySet<string> = new Set(["ImportDeclaration", "ExportNamedDeclaration", "ExportAllDeclaration", "ImportExpression"]);
-
-type ModuleSourceNode = TSESTree.ImportDeclaration | TSESTree.ExportNamedDeclaration | TSESTree.ExportAllDeclaration | TSESTree.ImportExpression;
 
 function hasModuleSource(node: TSESTree.Node): node is ModuleSourceNode {
   return MODULE_SOURCE_TYPES.has(node.type);
@@ -79,7 +74,7 @@ export default defineAiRule<[Options]>({
 });
 
 /** Hands each string literal, and each template literal with no `${…}` parts, to `check` with its text. */
-function stringVisitors(check: (node: TSESTree.Node, text: string) => void): Rule.RuleListener {
+function stringVisitors(check: StringCheck): Rule.RuleListener {
   return {
     Literal(node) {
       const literal = asTs<TSESTree.Literal>(node);

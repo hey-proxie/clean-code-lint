@@ -4,8 +4,7 @@ import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { defineRule } from "../../lib/define-rule.ts";
 import { words } from "../../lib/words.ts";
 import { pathNames } from "../../lib/path-names.ts";
-
-type Options = [{ ignore?: string[]; severalExports?: boolean }];
+import type { Options, OwnExport } from "./filename-matches-module.types.ts";
 
 /** File names that say what part a file plays and not what it exports: a directory's index, a program's entry point, a test, a test's fixture or harness, a tool's configuration, a declaration file. */
 const NAMED_FOR_ITS_PART = /^(?:index|main|cli|bin|server|setup)\.|(?:fixtures?|harness)\.[a-z]+$|\.(?:test|spec|config|stories|d)\./;
@@ -18,12 +17,6 @@ const FIXTURES = /(?:^|[-_])fixtures?_*$/;
 
 /** How many letters two words must share at their start to be forms of one word: `parse` and `parser`, `summary` and `summarize`. */
 const SHARED_START = 4;
-
-/** An export declared in the module. A type is one only the compiler sees. */
-interface OwnExport {
-  name: string;
-  isType: boolean;
-}
 
 /** What a module of `body` exports that is declared in it, leaving out what it only passes on from other modules. */
 function ownExports(body: TSESTree.ProgramStatement[]): OwnExport[] {

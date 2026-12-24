@@ -1,8 +1,9 @@
 import type { Rule, SourceCode } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-import type { Comment } from "../../lib/ast.ts";
 import { isDirectiveComment } from "../../lib/safe-fix.ts";
 import { commentGroups, commentLines, groupLocation, joinLines, keepInRun, replaceCommentText, withoutLines } from "../../lib/comment-text.ts";
+import type { Comment } from "../../lib/ast.types.ts";
+import type { Line } from "./no-journal-comments.types.ts";
 
 const DEFAULT_DATED_LINES = 3;
 
@@ -17,11 +18,6 @@ const CHANGE_WORD = /\b(?:add(?:ed|s)?|fix(?:ed|es)?|chang(?:ed|es)|remov(?:ed|e
 const AUTHOR = /\((?:[A-Z]{2,4})\)|\bby[ \t]+\p{Lu}\p{L}+/u;
 /** A header that names a change log. A list under any other header (`Holidays observed:`) is not a journal. */
 const JOURNAL_HEADER = /\b(?:change|history|log\b|revision|journal|modification)/i;
-
-interface Line {
-  indent: number;
-  content: string;
-}
 
 /** Reports through `context` the comment `group` when it is a change log of at least `threshold` entries. */
 function reportJournal(context: Rule.RuleContext, group: Comment[], threshold: number): void {
