@@ -15,6 +15,7 @@ The rules catch what makes code hard to read, test and change: names that mislea
 - An opt-in `react` config, with two rules for React state, on `.jsx` and `.tsx` files, and a `react-extended` companion that adds the rules of hooks and the list-key rules.
 - An opt-in `jsdoc` config, with `eslint-plugin-jsdoc`'s rules that check doc comments are well-formed, on JavaScript and TypeScript files.
 - An opt-in `package-json` config, for ESLint only, which checks that every `package.json` is valid and says which Node versions the code runs on.
+- Opt-in `css`, `json` and `html` configs, for ESLint only, with 15, 5 and 42 rules for files that are not JavaScript.
 
 ## Requirements
 
@@ -29,6 +30,9 @@ The rules catch what makes code hard to read, test and change: names that mislea
 - For `react-extended` with ESLint only: `eslint-plugin-react-hooks` 6 or later and `eslint-plugin-react` 7.37 or later. Nothing else needs them, and Oxlint runs the same rules natively.
 - For `jsdoc` with ESLint only: `eslint-plugin-jsdoc` 65 or later. Nothing else needs it, and Oxlint runs two of its four rules natively.
 - For `package-json`, which needs ESLint: `eslint-plugin-package-json` 1.15 or later. That plugin itself needs Node 22.22.2 or later in 22.x, or 24.15 or later.
+- For `css`, which needs ESLint: `@eslint/css` 2.0.1 or later and `eslint-plugin-unicorn` 81 or later.
+- For `json`, which needs ESLint: `@eslint/json` 2.1.2 or later.
+- For `html`, which needs ESLint: `@html-eslint/eslint-plugin` 0.70 or later and `eslint-plugin-unicorn` 81 or later.
 
 ## Setup with ESLint
 
@@ -411,6 +415,31 @@ import cleanCode from "@hey-proxie/clean-code-lint";
 export default [...cleanCode.configs.recommended, ...cleanCode.configs["package-json"]];
 ```
 
+## The `css`, `json` and `html` configs
+
+Three opt-in configs, one for each kind of file. Take the ones you need:
+
+- **`css`** finds what a browser silently skips (`colr: red`), a value the next line resets, `!important`, `transition: all`, and names that are abbreviations.
+- **`json`** finds a key written twice, an empty key, and a number that changes when it is read. It leaves `package.json` to the `package-json` config.
+- **`html`** finds invalid markup, what stops someone who uses a keyboard or a screen reader, and a security policy that has no effect.
+
+[`docs/catalog-files.md`](docs/catalog-files.md) lists the rules by what they protect, and gives the reason for each one left out.
+
+They work in ESLint only, because Oxlint does not lint these files. The plugins are optional peer dependencies. For all three configs:
+
+```sh
+npm install --save-dev @eslint/css @eslint/json @html-eslint/eslint-plugin eslint-plugin-unicorn
+```
+
+<!-- setup: eslint-files -->
+```js
+import cleanCode from "@hey-proxie/clean-code-lint";
+
+const { recommended, css, json, html } = cleanCode.configs;
+
+export default [...recommended, ...css, ...json, ...html];
+```
+
 ## Changing a rule
 
 Every rule is an `error`, and the thresholds are the defaults, with reasons in the [catalog](docs/catalog.md#thresholds-we-chose). To change one, add your own settings after `recommended`. A setting added this way applies to every file. In ESLint that includes test files, where `recommended` turns `max-lines-per-function` off, so to change that rule, give the entry a `files` or `ignores` of its own.
@@ -604,6 +633,22 @@ Every rule is one of `eslint-plugin-unicorn`'s, listed in the [catalog](docs/cat
 | BRW-04 | Say it with the DOM's own words | 12 |
 | BRW-05 | No needless work | 5 |
 
+### In `css`, `json` and `html`
+
+Every rule comes from another plugin, and is listed in the [catalog](docs/catalog-files.md).
+
+| Entry | What it protects | Rules |
+| --- | --- | --- |
+| CSS-01 | The browser understands it | 7 |
+| CSS-02 | Nothing is written for nothing | 4 |
+| CSS-03 | A change stays where it is made | 2 |
+| CSS-04 | Names say what they mean | 2 |
+| JSN-01 | Every reader gets the same value | 5 |
+| HTM-01 | The page is valid | 16 |
+| HTM-02 | Everyone can use it | 17 |
+| HTM-03 | It is as safe as it looks | 4 |
+| HTM-04 | It reads clearly | 5 |
+
 ### In `react`
 
 | Rule | What it checks | Fix |
@@ -670,7 +715,7 @@ Every rule is one of `eslint-plugin-unicorn`'s, listed in the [catalog](docs/cat
 
 ## The catalog
 
-[`docs/catalog.md`](docs/catalog.md) is the record of the rules and where each comes from. It lists each one with its source, and says whether it is checked from syntax, needs type information, is covered by a built-in rule, or cannot be linted, and why. Rules that cannot be linted, such as "one level of abstraction per function", are not in this plugin. The `recommended-extended` config's rules have a catalog of their own, [`docs/catalog-recommended-extended.md`](docs/catalog-recommended-extended.md), and so do the `ai` config's, [`docs/catalog-ai.md`](docs/catalog-ai.md), the `typescript` config's, [`docs/catalog-typescript.md`](docs/catalog-typescript.md), the `node` config's, [`docs/catalog-node.md`](docs/catalog-node.md), the `react` config's, [`docs/catalog-react.md`](docs/catalog-react.md), the `jsdoc` config's, [`docs/catalog-jsdoc.md`](docs/catalog-jsdoc.md), the `browser` config's, [`docs/catalog-browser.md`](docs/catalog-browser.md), and the `package-json` config's, [`docs/catalog-package-json.md`](docs/catalog-package-json.md).
+[`docs/catalog.md`](docs/catalog.md) is the record of the rules and where each comes from. It lists each one with its source, and says whether it is checked from syntax, needs type information, is covered by a built-in rule, or cannot be linted, and why. Rules that cannot be linted, such as "one level of abstraction per function", are not in this plugin. The `recommended-extended` config's rules have a catalog of their own, [`docs/catalog-recommended-extended.md`](docs/catalog-recommended-extended.md), and so do the `ai` config's, [`docs/catalog-ai.md`](docs/catalog-ai.md), the `typescript` config's, [`docs/catalog-typescript.md`](docs/catalog-typescript.md), the `node` config's, [`docs/catalog-node.md`](docs/catalog-node.md), the `react` config's, [`docs/catalog-react.md`](docs/catalog-react.md), the `jsdoc` config's, [`docs/catalog-jsdoc.md`](docs/catalog-jsdoc.md), the `browser` config's, [`docs/catalog-browser.md`](docs/catalog-browser.md), the `css`, `json` and `html` configs', [`docs/catalog-files.md`](docs/catalog-files.md), and the `package-json` config's, [`docs/catalog-package-json.md`](docs/catalog-package-json.md).
 
 The decisions behind the plugin's shape, such as why `ai` and the language configs are separate from `recommended`, are recorded in [`docs/adr/`](docs/adr/).
 

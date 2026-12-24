@@ -35,11 +35,15 @@
  * - `package-json`: opt-in, on `package.json` files only, this plugin's two `package-json-` rules and `eslint-plugin-package-json`'s
  *   rules that `docs/catalog-package-json.md` grounds, listed one by one. `eslint-plugin-package-json` is an optional peer dependency,
  *   loaded only when this config is read. Its parser reads the file.
+ * - `css`, `json` and `html`: opt-in, on files of that kind only, the rules of `@eslint/css`, `@eslint/json`, `@html-eslint/eslint-plugin`
+ *   and `eslint-plugin-unicorn` that `docs/catalog-files.md` grounds, listed one by one. The plugins are optional peer dependencies,
+ *   each loaded only when a config that needs it is read.
  */
-import { createRequire } from "node:module";
-import type { ESLint, Linter, Rule } from "eslint";
+import type { ESLint, Linter } from "eslint";
 import tseslint from "typescript-eslint";
 import plugin from "./plugin.ts";
+import { css, html, json } from "./file-configs.ts";
+import { builtOnce, installMessage, loadPeerPlugin } from "./peer-plugin.ts";
 import {
   AI_RULES, AI_TEST_FILE_OFF, ALL_FILES, BUILT_IN_RULES, JSDOC_RULES, JSDOC_SYNTAX_RULES, JSDOC_TS_RULES, JS_UNUSED_VARS, NODE_EXTENDED_RULES, NODE_RULES, PLUGIN_PREFIX, PROMISE_RULES, REACT_FILES, REACT_HOOKS_RULES,
   REACT_HOOK_FILES, REACT_HOOK_TS_FILES, REACT_TS_FILES, REACT_JSX_RULES, REACT_RULES, SYNTAX_RULES, TEST_FILES, TEST_FILE_OFF, TEST_FILE_RULES, TS_FILES, TS_UNUSED_VARS, TYPE_CHECKED_OPTIONS,
@@ -49,7 +53,7 @@ import {
 import { PACKAGE_JSON_FILES, PACKAGE_JSON_RULES, PACKAGE_JSON_SYNTAX_RULES } from "./package-json-rules.ts";
 import { oldestNodeOf } from "./lib/node-version.ts";
 import { BROWSER_RULES, NODE_UNICORN_RULES, unicornSettings } from "./unicorn-rules.ts";
-import type { ConfigBuilder, ConfigName, ModuleWithDefault, WithConfigs } from "./index.types.ts";
+import type { ConfigName, WithConfigs } from "./index.types.ts";
 
 const recommended: Linter.Config[] = [
   {
@@ -114,15 +118,6 @@ const node: Linter.Config[] = [
 ];
 
 /**
- * A config that `build` makes once, when it is first read, so the optional peer plugins it loads are required only by a
- * project that uses it.
- */
-function builtOnce(build: ConfigBuilder): ConfigBuilder {
-  let built: Linter.Config[] | undefined;
-  return () => (built ??= build());
-}
-
-/**
  * EXT-01 to EXT-11 on every file, from `eslint-plugin-unicorn`, and the rules for newer Node versions that the project ESLint runs
  * in supports.
  */
@@ -183,52 +178,6 @@ function typescriptExtendedPromiseConfig(): Linter.Config {
     plugins: { promise: loadPeerPlugin("eslint-plugin-promise", "typescript-extended", PROMISE_RULES) },
     rules: pluginRules("promise", PROMISE_RULES),
   };
-}
-
-/**
- * The optional peer plugin `packageName`, required when `configName`, the config that needs it, is first read; `ruleNames`
- * are the rules that config turns on.
- */
-function loadPeerPlugin(packageName: string, configName: string, ruleNames: readonly string[]): ESLint.Plugin {
-  try {
-    const loaded = createRequire(import.meta.url)(packageName) as ESLint.Plugin & ModuleWithDefault;
-    return loaded.default ?? loaded;
-  } catch (error) {
-    return missingPeerPlugin(packageName, ruleNames, missingPeerRule(packageName, configName, error));
-  }
-}
-
-/**
- * The stand-in for every rule of a missing peer plugin: it fails when it is created, saying that the `configName` config
- * needs `packageName` installed, with the load error as its `cause`.
- */
-function missingPeerRule(packageName: string, configName: string, cause: unknown): Rule.RuleModule {
-  return {
-    meta: { schema: false },
-    create() {
-      throw new Error(installMessage(packageName, configName), { cause });
-    },
-  };
-}
-
-function installMessage(packageName: string, configName: string): string {
-  return `The ${configName} config needs ${packageName}: npm install --save-dev ${packageName}`;
-}
-
-/** The stand-ins made so far, by package. */
-const standIns = new Map<string, ESLint.Plugin>();
-
-/**
- * Stands in for `packageName`, an optional peer plugin that is not installed, with `missing` as each of its `ruleNames`.
- * Reading the config, or listing every config, still works; linting with the config that needs it fails, at its first
- * file, with a message that says what to install. Configs that need the same package share one stand-in, because ESLint
- * refuses two different plugins under one name.
- */
-function missingPeerPlugin(packageName: string, ruleNames: readonly string[], missing: Rule.RuleModule): ESLint.Plugin {
-  const standIn = standIns.get(packageName) ?? { meta: { name: `${packageName} (not installed)` }, rules: {} };
-  standIns.set(packageName, standIn);
-  Object.assign(standIn.rules ?? {}, Object.fromEntries(ruleNames.map((name) => [name, missing])));
-  return standIn;
 }
 
 /** TS-01, TS-02, TS-03 and TS-13 on TypeScript files, and TS-11 on every file. */
@@ -373,6 +322,18 @@ const configs: Record<ConfigName, Linter.Config[]> = {
   /** A getter, so `eslint-plugin-package-json` is loaded only by a project that reads `package-json`. */
   get "package-json"() {
     return packageJson();
+  },
+  /** A getter, so the plugins `css` needs are loaded only by a project that reads it. */
+  get css() {
+    return css();
+  },
+  /** A getter, so the plugins `json` needs are loaded only by a project that reads it. */
+  get json() {
+    return json();
+  },
+  /** A getter, so the plugins `html` needs are loaded only by a project that reads it. */
+  get html() {
+    return html();
   },
 };
 

@@ -50,6 +50,9 @@
     "semver": "^7.8.6"
   },
   "peerDependencies": {
+    "@eslint/css": ">=2.0.1",
+    "@eslint/json": ">=2.1.2",
+    "@html-eslint/eslint-plugin": ">=0.70.0",
     "eslint": ">=10.0.0",
     "eslint-plugin-jsdoc": ">=65.0.0",
     "eslint-plugin-n": ">=17.0.0",
@@ -62,6 +65,15 @@
     "typescript-eslint": "^8.72.1"
   },
   "peerDependenciesMeta": {
+    "@eslint/css": {
+      "optional": true
+    },
+    "@eslint/json": {
+      "optional": true
+    },
+    "@html-eslint/eslint-plugin": {
+      "optional": true
+    },
     "eslint": {
       "optional": true
     },
@@ -96,7 +108,10 @@
   "devDependencies": {
     "@a11ign/toolchain": "0.15.0",
     "@changesets/cli": "3.0.3",
+    "@eslint/css": "2.0.1",
     "@eslint/js": "^10.0.1",
+    "@eslint/json": "2.1.2",
+    "@html-eslint/eslint-plugin": "0.70.0",
     "@rslib/core": "1.0.6",
     "@rstest/core": "0.12.6",
     "@types/estree": "1.0.8",

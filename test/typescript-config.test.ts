@@ -59,7 +59,7 @@ const ALL_CONFIGS = [
   "react",
   "react-extended",
   "jsdoc",
-  "package-json",
+  "package-json", "css", "json", "html",
 ];
 
 const OXLINT_EXTENDED_ALONE = 'import { typescriptExtended } from "@hey-proxie/clean-code-lint/oxlint";\n\nexport default { extends: [typescriptExtended] };\n';

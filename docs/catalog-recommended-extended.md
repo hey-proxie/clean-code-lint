@@ -491,7 +491,7 @@ The config reads the `package.json` nearest to the folder the linter runs in. Wi
 
 ## For other configs
 
-Each of these rules belongs in the config of its own language or runtime. The ones for Node are in `node-extended` ([`docs/catalog-node.md`](catalog-node.md)), and the ones for the browser are in `browser` ([`docs/catalog-browser.md`](catalog-browser.md)). The others are not turned on by any config yet.
+Each of these rules belongs in the config of its own language or runtime. The ones for Node are in `node-extended` ([`docs/catalog-node.md`](catalog-node.md)), and the ones for the browser are in `browser` ([`docs/catalog-browser.md`](catalog-browser.md)). The ones for CSS, HTML and JSON are placed in [`docs/catalog-files.md`](catalog-files.md): the JSON ones are left out there, with the reason. The ones for Markdown are not turned on by any config.
 
 | Where | Rules |
 | --- | --- |
