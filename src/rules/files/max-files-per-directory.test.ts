@@ -6,6 +6,7 @@ import { after, it } from "node:test";
 import { Linter } from "eslint";
 import { runRuleTests } from "../../testing/run-rule-tests.ts";
 import rule from "./max-files-per-directory.ts";
+import type { Check } from "./max-files-per-directory.types.ts";
 
 const root = mkdtempSync(join(tmpdir(), "max-files-"));
 after(() => rmSync(root, { recursive: true, force: true }));
@@ -27,7 +28,7 @@ runRuleTests("max-files-per-directory", rule, {
   valid: [
     { name: "20 code files", code, filename: firstOf("full", numbered(20)) },
     { name: "every file of a crowded directory but its first, so it is reported once", code, filename: join(root, "crowded", "f01.ts") },
-    { name: "tests, fixtures, stories, declarations, configuration and other files do not count", code, filename: firstOf("beside", [...numbered(20), "f00.test.ts", "f00.spec.js", "f00-fixture.ts", "f00.stories.tsx", "f00.d.ts", "rslib.config.ts", "f00.css", "README.md"]) },
+    { name: "tests, fixtures, stories, types files, declarations, configuration and other files do not count", code, filename: firstOf("beside", [...numbered(20), "f00.test.ts", "f00.spec.js", "f00-fixture.ts", "f00.stories.tsx", "f00.d.ts", "f00.types.ts", "index.types.ts", "rslib.config.ts", "f00.css", "README.md"]) },
     { name: "a higher `max`", code, filename: crowded, options: [{ max: 21 }] },
     { name: "a directory that `ignore` matches", code, filename: crowded, options: [{ ignore: ["crowded$"] }], eslintOnlyBecause: "Oxlint's RuleTester runs a case from its file's own directory, so the path is `.`; the acceptance file checks `ignore` under Oxlint itself" },
     { name: "a file that is not on the disk", code, filename: join(root, "nowhere", "f00.ts") },
@@ -41,7 +42,7 @@ runRuleTests("max-files-per-directory", rule, {
 });
 
 /** Runs `check` while nobody can list `directory`. */
-function whileUnreadable(directory: string, check: () => void): void {
+function whileUnreadable(directory: string, check: Check): void {
   try {
     chmodSync(directory, 0o100);
     check();

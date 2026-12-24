@@ -1,16 +1,13 @@
 import type { SourceCode } from "eslint";
 import { defineAiRule } from "../../lib/define-rule.ts";
-import type { Comment, Node } from "../../lib/ast.ts";
 import { isDirectiveComment, isDocComment } from "../../lib/safe-fix.ts";
 import { sourceComments } from "../../lib/comment-text.ts";
 import { shortQuote } from "../../lib/quote.ts";
+import type { Comment, Node } from "../../lib/ast.types.ts";
+import type { Options } from "./ai-no-inline-comments.types.ts";
 
 /** What marks the first comment of a file as its licence header. */
 const LICENCE = /\b(copyright|licen[cs]ed?|SPDX-License-Identifier)\b|\(c\)|©/i;
-
-interface Options {
-  allow?: string[];
-}
 
 /** The declarations a doc comment documents: what a reader looks up by name, outside any function body. */
 const DOCUMENTED = new Set([

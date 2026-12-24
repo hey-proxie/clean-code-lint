@@ -1,8 +1,10 @@
 import type { Rule, SourceCode } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-import { asTs, type Comment, type TSESTree } from "../../lib/ast.ts";
+import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { isDirectiveComment } from "../../lib/safe-fix.ts";
-import { disablingNode, readTestCall, type TestCall } from "../../lib/test-calls.ts";
+import { disablingNode, readTestCall } from "../../lib/test-calls.ts";
+import type { Comment } from "../../lib/ast.types.ts";
+import type { TestCall } from "../../lib/test-calls.types.ts";
 
 /**
  * Whether a comment directly before `call` gives a reason. The comments that touch the call, each on the line after

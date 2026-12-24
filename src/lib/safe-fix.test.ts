@@ -2,8 +2,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import type { Rule } from "eslint";
 import { runRuleTests } from "../testing/run-rule-tests.ts";
-import type { Comment, Token } from "./ast.ts";
 import { continuesStatement, isDirectiveComment, removeComment, removeRange } from "./safe-fix.ts";
+import type { Comment, Token } from "./ast.types.ts";
 
 /** A rule that deletes every comment that is not a directive with `removeComment`, to test the helper under both linters. */
 const removeEveryComment: Rule.RuleModule = {

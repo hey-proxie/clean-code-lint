@@ -1,8 +1,7 @@
 import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
 import { pathNames } from "../../lib/path-names.ts";
-
-type Options = [{ words?: string[] }];
+import type { Options } from "./no-vague-paths.types.ts";
 
 /** The names that say only that a file holds code: each one fits any file, so none says what is in this one. */
 const VAGUE_WORDS = ["util", "utils", "utility", "utilities", "helper", "helpers", "misc", "miscellaneous", "common", "stuff", "things", "various", "general"];

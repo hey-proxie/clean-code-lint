@@ -14,7 +14,7 @@ An `ai` rule is named `ai-<name>`, lives in `src/rules/ai/`, is built with `defi
 
 ## A rule for `typescript`
 
-A rule earns a place in the opt-in `typescript` config the same way, with a source on TypeScript or JavaScript: its entry in [`docs/catalog-typescript.md`](docs/catalog-typescript.md) quotes *Programming TypeScript*, *Clean Code with TypeScript* or *JavaScript: The Definitive Guide* ([ADR 0004](docs/adr/0004-language-configs-with-extended-companions.md)). Its class is `syntax`: a custom rule that needs only the syntax tree and scope analysis, and runs under both linters.
+A rule earns a place in the opt-in `typescript` config the same way, with a source on TypeScript or JavaScript: its entry in [`docs/catalog-typescript.md`](docs/catalog-typescript.md) quotes *Programming TypeScript*, *Clean Code with TypeScript* or *JavaScript: The Definitive Guide* ([ADR 0004](docs/adr/0004-language-configs-with-extended-companions.md)), or gives the numbers of a defect we have measured, as TS-17 does. Its class is `syntax`: a custom rule that needs only the syntax tree and scope analysis, and runs under both linters.
 
 A `typescript` rule is named `ts-<name>`, lives in `src/rules/typescript/`, is built with `defineTypescriptRule`, and its page is `docs/rules/typescript/<rule>.md`. `defineTypescriptRule` takes the same `why` and `source` as `defineRule`, and a `typescript` rule reports only, with no `fixable`. Its page has the same sections as a `node` rule's. Add the rule to `TYPESCRIPT_RULES` in `src/configs.ts`, which builds the `typescript` config for both linters on `ALL_FILES`, and to the README's "In `typescript`" table. A `built-in` entry, a rule ESLint core has and Oxlint runs natively under the same name, goes in `TYPESCRIPT_BUILT_IN_RULES`.
 
@@ -61,6 +61,8 @@ Run one rule's tests with `pnpm exec rstest run src/rules/<rule>.test.ts`.
 | `src/rules/<rule>.test.ts` | its cases, run with `runRuleTests` (or `runTypedRuleTests` for a type-aware rule) |
 | `docs/rules/<rule>.md` | its doc page |
 | `src/rules/index.ts` | one line that registers it |
+
+Types the rule defines go in a fifth file, `src/rules/<rule>.types.ts`: this repository follows its own `ts-types-in-types-file`.
 
 ### The rule
 

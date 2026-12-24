@@ -4,15 +4,9 @@
  * ESLint and Oxlint.
  */
 import type { Rule, Scope, SourceCode } from "eslint";
-import { asTs, hasUseStrictDirective, isFunction, type FunctionNode, type Node, type TSESTree } from "./ast.ts";
-
-/** What a function's own body does with `arguments` and `this`. Arrow functions share their enclosing function's. */
-export interface FunctionUsage {
-  usesArguments: boolean;
-  usesThis: boolean;
-  /** A `return this` (or an arrow whose body is `this`) belongs to this function. */
-  returnsThis: boolean;
-}
+import { asTs, hasUseStrictDirective, isFunction, type TSESTree } from "./ast.ts";
+import type { FunctionNode, Node } from "./ast.types.ts";
+import type { ExpressionWrapper, FunctionExit, TrackedFunction } from "./functions.types.ts";
 
 const FUNCTION_TYPES = ["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression"] as const;
 
@@ -20,15 +14,9 @@ const FUNCTION_TYPES = ["FunctionDeclaration", "FunctionExpression", "ArrowFunct
  * Listeners that record, for every function, whether its body uses `arguments` or `this` and whether it returns `this`.
  * `onExit` is called when a function is left, when its usage is complete.
  */
-export function trackFunctionUsage(onExit: (fn: FunctionNode, usage: FunctionUsage) => void): Rule.RuleListener {
+export function trackFunctionUsage(onExit: FunctionExit): Rule.RuleListener {
   const stack: TrackedFunction[] = [];
   return { ...usageListeners(stack), ...functionListeners(stack, onExit) };
-}
-
-/** A function being walked, with what its body has used so far. */
-interface TrackedFunction {
-  fn: FunctionNode;
-  usage: FunctionUsage;
 }
 
 /** Listeners that record a use of `this`, `arguments` or `return this` on the function in `stack` it belongs to. */
@@ -60,7 +48,7 @@ function isArgumentsReference(identifier: TSESTree.Identifier): boolean {
 }
 
 /** Listeners that push every function onto `stack` when it is entered, and pop it and call `onExit` when it is left. */
-function functionListeners(stack: TrackedFunction[], onExit: (fn: FunctionNode, usage: FunctionUsage) => void): Rule.RuleListener {
+function functionListeners(stack: TrackedFunction[], onExit: FunctionExit): Rule.RuleListener {
   const listeners: Rule.RuleListener = {};
   const exit = () => {
     const entry = stack.pop();
@@ -98,7 +86,7 @@ function givesInnerValue(expression: Node): boolean {
 
 /** The expression whose value `expression`, a wrapper or a sequence, gives: the wrapped one, or a sequence's last. */
 function innerValue(expression: Node): Node | undefined {
-  return expression.type === "SequenceExpression" ? expression.expressions.at(-1) : (expression as { expression: Node }).expression;
+  return expression.type === "SequenceExpression" ? expression.expressions.at(-1) : (expression as ExpressionWrapper).expression;
 }
 
 /** Whether `call` is a direct `eval(…)`, which can read the local scope and `arguments`, and call anything in scope by name. */

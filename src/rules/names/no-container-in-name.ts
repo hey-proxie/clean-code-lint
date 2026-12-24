@@ -1,10 +1,11 @@
 import type ts from "typescript";
 import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-import { asTs, type Node, type TSESTree } from "../../lib/ast.ts";
-import { classOrInterfaceOf, directSupertypes, isTopType, nonNullableTypeAt, unionMembers, type TypeServices, typeServices } from "../../lib/types.ts";
-
-type Container = "List" | "Array" | "Map" | "Set";
+import { asTs, type TSESTree } from "../../lib/ast.ts";
+import { classOrInterfaceOf, directSupertypes, isTopType, nonNullableTypeAt, unionMembers, typeServices } from "../../lib/type-services.ts";
+import type { TypeServices } from "../../lib/type-services.types.ts";
+import type { Node } from "../../lib/ast.types.ts";
+import type { Container, NameCheck } from "./no-container-in-name.types.ts";
 
 /** `accountList`, `idMap`, `SEEN_SET`: the container word as the last camel-case or snake-case word of the name. */
 const CONTAINER_SUFFIX = /(?:[a-z0-9](List|Array|Map|Set)|_(LIST|ARRAY|MAP|SET))$/;
@@ -14,8 +15,6 @@ const LIBRARY_CONTAINERS: Record<"Map" | "Set", string[]> = {
   Map: ["Map", "ReadonlyMap", "WeakMap"],
   Set: ["Set", "ReadonlySet", "WeakSet"],
 };
-
-type NameCheck = (identifier: Node) => void;
 
 /** Visits every name a declaration binds, for `check` to judge: variables, parameters, `catch` parameters and class fields. */
 function bindingVisitors(check: NameCheck): Rule.RuleListener {

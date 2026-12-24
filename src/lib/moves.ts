@@ -5,24 +5,12 @@
  * `continuesStatement`.
  */
 import type { Rule, SourceCode } from "eslint";
-import type { Comment, Node, Token } from "./ast.ts";
 import { continuesStatement, isDirectiveComment, removeRange, semicolonGuard, wholeLinesRange } from "./safe-fix.ts";
-
-type Range = [number, number];
+import type { Comment, Node, Range, Token } from "./ast.types.ts";
+import type { Block, SurplusBlankLine } from "./moves.types.ts";
 
 /** Directive comments that apply to the code right after them, so they belong to it and move with it. */
 const NEXT_LINE_DIRECTIVE = /-next-line\b|^\s*@ts-(expect-error|ignore)\b|prettier-ignore|\bignore\s+next\b|biome-ignore|deno-lint-ignore|deno-fmt-ignore|dprint-ignore/;
-
-/** The code a fix moves: some nodes, with the comments attached to them, on lines of their own. */
-export interface Block {
-  /** From the first attached comment to the end of the last node, or of a comment after it on the same line. */
-  range: Range;
-  /** The whole lines `range` covers, with the line break after them. */
-  lines: Range;
-  /** The first and last tokens of the nodes themselves, without the comments. */
-  firstToken: Token;
-  lastToken: Token;
-}
 
 /** The block from `first` to `last` (the same node for one) in `sourceCode`, or `null` when it shares a line with other code. */
 export function blockOf(sourceCode: SourceCode, first: Node, last: Node = first): Block | null {
@@ -80,12 +68,6 @@ export function removeBlock(fixer: Rule.RuleFixer, sourceCode: SourceCode, block
   if (!surplus) return [removal];
   const blankLineRemoval = fixer.removeRange(surplus.range);
   return surplus.isAbove ? [blankLineRemoval, removal] : [removal, blankLineRemoval];
-}
-
-/** A blank line next to removed lines that has to go with them, and whether it is above them or below. */
-interface SurplusBlankLine {
-  range: Range;
-  isAbove: boolean;
 }
 
 /**

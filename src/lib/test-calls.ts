@@ -4,11 +4,11 @@
  * modifiers (`.skip`, `.only`, `.todo`, `.concurrent`, `.each(table)` and the like) and `node:test`'s options object
  * (`it("name", { skip: true }, fn)`).
  */
-import { asTs, isFunction, type FunctionNode, type TSESTree } from "./ast.ts";
+import { asTs, isFunction, type TSESTree } from "./ast.ts";
+import type { FunctionNode } from "./ast.types.ts";
+import type { CalleeParts, NamedProperty, TestBase, TestCall } from "./test-calls.types.ts";
 
-export type TestKind = "it" | "test" | "describe";
-
-const BASES = new Map<string, { kind: TestKind; disabledByPrefix: boolean }>([
+const BASES = new Map<string, TestBase>([
   ["it", { kind: "it", disabledByPrefix: false }],
   ["test", { kind: "test", disabledByPrefix: false }],
   ["describe", { kind: "describe", disabledByPrefix: false }],
@@ -22,20 +22,6 @@ const MODIFIERS = new Set(["skip", "only", "todo", "concurrent", "sequential", "
 
 /** Modifiers that are themselves called with an argument before the test is (`it.each(table)(…)`, `it.skipIf(c)(…)`). */
 const CALLED_MODIFIERS = new Set(["each", "skipIf", "runIf", "if"]);
-
-/** What a call to a test function is. */
-export interface TestCall {
-  call: TSESTree.CallExpression;
-  kind: TestKind;
-  /** The base name as written: `it`, `xit`, `describe` … */
-  base: TSESTree.Identifier;
-  /** The modifiers in order, such as `["skip"]` for `it.skip(…)` or `["concurrent", "only"]`. */
-  modifiers: TSESTree.Identifier[];
-  /** The options object, `node:test`'s second argument (`it("name", { skip: true }, fn)`), when it is written inline. */
-  options: TSESTree.ObjectExpression | null;
-  /** The test or group's own function, when it is written inline as the last argument. */
-  callback: FunctionNode | null;
-}
 
 /** The test call `node` is, or `null` when it is any other call. `it.each(table)` alone is not a test call; the call it returns is. */
 export function readTestCall(node: unknown): TestCall | null {
@@ -58,12 +44,6 @@ function readCallee(callee: TSESTree.Node): CalleeParts | null {
   return null;
 }
 
-/** A test callee's base name and its modifiers, in order. */
-interface CalleeParts {
-  base: TSESTree.Identifier;
-  modifiers: TSESTree.Identifier[];
-}
-
 /** Reads a called `callee` such as `it.each(table)`: only a call to a modifier that returns the test function, such as `each`. */
 function readCalledCallee(callee: TSESTree.CallExpression): CalleeParts | null {
   const inner = readCallee(callee.callee);
@@ -72,7 +52,7 @@ function readCalledCallee(callee: TSESTree.CallExpression): CalleeParts | null {
 }
 
 /** Whether `node` reads a known modifier by name: `.skip`, `.only`, `.each` … */
-function isModifierAccess(node: TSESTree.Node): node is TSESTree.MemberExpression & { property: TSESTree.Identifier } {
+function isModifierAccess(node: TSESTree.Node): node is TSESTree.MemberExpression & NamedProperty {
   if (node.type !== "MemberExpression" || node.computed) return false;
   return node.property.type === "Identifier" && MODIFIERS.has(node.property.name);
 }

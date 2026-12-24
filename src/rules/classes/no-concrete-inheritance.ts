@@ -2,16 +2,9 @@ import type ts from "typescript";
 import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
-import { hasBody, hasModifier, isProjectClass, isProjectDeclaration, type TypeServices, typeServices } from "../../lib/types.ts";
-
-type ClassNode = TSESTree.ClassDeclaration | TSESTree.ClassExpression;
-
-/** A method of a subclass that overrides a concrete method of its project base class. */
-interface ConcreteOverride {
-  member: TSESTree.MethodDefinition;
-  method: string;
-  overridden: string;
-}
+import { hasBody, hasModifier, isProjectClass, isProjectDeclaration, typeServices } from "../../lib/type-services.ts";
+import type { MaybeNamed, TypeServices } from "../../lib/type-services.types.ts";
+import type { BaseClass, ClassNode, ConcreteOverride } from "./no-concrete-inheritance.types.ts";
 
 function checkClass(context: Rule.RuleContext, services: TypeServices, cls: ClassNode): void {
   const base = cls.superClass ? baseClass(services, cls) : null;
@@ -24,7 +17,7 @@ function checkClass(context: Rule.RuleContext, services: TypeServices, cls: Clas
 }
 
 /** The class `node` extends, read through `services`, when it is a class (not a mixin's intersection or an `any`). */
-function baseClass(services: TypeServices, node: ClassNode): { type: ts.Type; symbol: ts.Symbol } | null {
+function baseClass(services: TypeServices, node: ClassNode): BaseClass | null {
   const { checker } = services;
   const type = checker.getTypeAtLocation(services.tsNode(node));
   const classSymbol = type.getSymbol();
@@ -66,7 +59,7 @@ function overriddenConcrete(services: TypeServices, base: ts.Type, name: string)
   const property = base.getProperty(name);
   const concrete = (property?.getDeclarations() ?? []).find((declaration) => hasBody(declaration) && isProjectDeclaration(services.program, declaration));
   if (!concrete) return null;
-  const owner = (concrete.parent as { name?: ts.Node } | undefined)?.name?.getText() ?? "(anonymous)";
+  const owner = (concrete.parent as MaybeNamed | undefined)?.name?.getText() ?? "(anonymous)";
   return `${owner}.${name}`;
 }
 

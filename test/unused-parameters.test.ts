@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint, workDirectory } from "./support.ts";
 import { recommended as oxlintRecommended } from "../src/oxlint.ts";
 import cleanCode from "../src/index.ts";
+import type { LintRun } from "./support.types.ts";
 
 const UNUSED = /^(@typescript-eslint\/)?no-unused-vars$/;
 
@@ -32,7 +33,7 @@ const CASES: Record<string, string> = {
 const EXPECTED = ["plain", "used", "variable", "destructured", "caught"].flatMap((name) => [`${name}.js`, `${name}.ts`]).sort();
 
 /** The files of `CASES` that `lint` reports an unused-variable rule in, sorted. */
-async function reportedFiles(lint: (dir: string) => Promise<Record<string, string[]>> | Record<string, string[]>): Promise<string[]> {
+async function reportedFiles(lint: LintRun<Record<string, string[]>>): Promise<string[]> {
   const work = workDirectory(CASES);
   try {
     return Object.entries(await lint(work.dir)).filter(([, rules]) => rules.length > 0).map(([file]) => file).sort();

@@ -8,7 +8,8 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ESLint } from "eslint";
-import { ROOT, assertNoParseErrors, onFixtures, readmeBlock, runEslintWithConfigFile, runOxlint, type Report } from "./support.ts";
+import { ROOT, assertNoParseErrors, onFixtures, readmeBlock, runEslintWithConfigFile, runOxlint } from "./support.ts";
+import type { LintRun, Report } from "./support.types.ts";
 
 const FIXTURES = join(ROOT, "test", "fixtures", "ai");
 const AI_PREFIX = "clean-code/ai-";
@@ -38,7 +39,7 @@ function aiReports(reports: Report[]): Record<string, string[]> {
 const TEST_FILE = 'export function exportInvoices() { throw new Error("Not implemented"); }\n\nexport const apiKey = "YOUR_API_KEY";\n';
 
 /** Runs `lint` on a fresh copy of the fixtures, with `src/invoices.test.ts` added and `eslint.config.js` set to `eslintConfig` when one is given. */
-async function onAiFixtures<T>(lint: (dir: string) => Promise<T> | T, eslintConfig?: string): Promise<T> {
+async function onAiFixtures<T>(lint: LintRun<T>, eslintConfig?: string): Promise<T> {
   return onFixtures(FIXTURES, lint, { eslintConfig, prepare: addTestFile });
 }
 

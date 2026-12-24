@@ -3,22 +3,15 @@
  * equivalent ones. Rules read nodes through these types and never through a parser-specific API.
  */
 import type { TSESTree } from "@typescript-eslint/types";
-import type { Rule, SourceCode, AST } from "eslint";
+import type { SourceCode } from "eslint";
+import type { FunctionNode, Node } from "./ast.types.ts";
 
-export type Node = TSESTree.Node;
 export type { TSESTree };
 
 /** ESLint's listener types use ESTree's nodes, which have no TS members; rules read each such `node` as typescript-eslint's. */
 export function asTs<T extends Node = Node>(node: unknown): T {
   return node as T;
 }
-
-export type Token = AST.Token;
-export type Comment = NonNullable<ReturnType<SourceCode["getAllComments"]>>[number];
-export type Fixer = Rule.RuleFixer;
-export type Fix = Rule.Fix;
-
-export type FunctionNode = TSESTree.FunctionDeclaration | TSESTree.FunctionExpression | TSESTree.ArrowFunctionExpression;
 
 export function isFunction(node: Node | null | undefined): node is FunctionNode {
   return node?.type === "FunctionDeclaration" || node?.type === "FunctionExpression" || node?.type === "ArrowFunctionExpression";

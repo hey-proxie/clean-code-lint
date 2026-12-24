@@ -1,16 +1,9 @@
 import type { Rule, SourceCode } from "eslint";
 import { defineJsdocRule } from "../../lib/define-rule.ts";
-import { asTs, type Comment, type Node, type TSESTree } from "../../lib/ast.ts";
+import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { isDocComment } from "../../lib/safe-fix.ts";
-
-/** A function or a signature whose parameters its doc comment names. */
-type Signature =
-  | TSESTree.FunctionDeclaration
-  | TSESTree.FunctionExpression
-  | TSESTree.ArrowFunctionExpression
-  | TSESTree.TSDeclareFunction
-  | TSESTree.TSEmptyBodyFunctionExpression
-  | TSESTree.TSMethodSignature;
+import type { Comment, Node } from "../../lib/ast.types.ts";
+import type { Binding, DocNames, Parameter, Signature } from "./jsdoc-names-every-parameter.types.ts";
 
 const SIGNATURES = ["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression", "TSDeclareFunction", "TSEmptyBodyFunctionExpression", "TSMethodSignature"];
 
@@ -18,24 +11,6 @@ const SIGNATURES = ["FunctionDeclaration", "FunctionExpression", "ArrowFunctionE
 const MEMBERS = new Set(["MethodDefinition", "TSAbstractMethodDefinition", "Property", "PropertyDefinition", "TSAbstractPropertyDefinition"]);
 
 const EXPORTS = new Set(["ExportNamedDeclaration", "ExportDefaultDeclaration"]);
-
-/** A name a parameter binds, and the identifier that binds it. */
-interface Binding {
-  name: string;
-  node: Node;
-}
-
-/** One parameter: the names it binds, and whether it is destructured, so an `@param` of any name can document it whole. */
-interface Parameter {
-  bindings: Binding[];
-  destructured: boolean;
-}
-
-/** What a doc comment names: the text of its Markdown code spans, and the parameter names of its `@param` tags that have a description. */
-interface DocNames {
-  spans: Set<string>;
-  tags: string[];
-}
 
 /**
  * The bindings of `signature`'s parameters that the doc comment directly before it, read from `sourceCode`, names neither in a

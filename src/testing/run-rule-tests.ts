@@ -14,45 +14,13 @@ import vm from "node:vm";
 import { RuleTester as EslintRuleTester, type Rule } from "eslint";
 import { RuleTester as OxlintRuleTester } from "oxlint/plugins-dev";
 import tsParser from "@typescript-eslint/parser";
-
-type Errors = number | Array<string | RegExp | Record<string, unknown>>;
-
-interface CaseBase {
-  code: string;
-  name?: string;
-  /** Defaults to `file.ts`. Use `file.tsx`, `file.js` or `file.jsx` for other languages, and a `*.test.ts` name for test-file rules. */
-  filename?: string;
-  options?: unknown[];
-  sourceType?: "module" | "script" | "commonjs";
-  /** Run under ESLint only. The reason is required, so a gap between the linters is never silent. */
-  eslintOnlyBecause?: string;
-}
-
-export type ValidCase = CaseBase | string;
-
-export interface InvalidCase extends CaseBase {
-  errors: Errors;
-  /** The fixed code, or `null` when the rule reports without a fix. */
-  output: string | null;
-  /** For a partial fix: the reports the rule still makes on `output`. When left out, `output` must report nothing. */
-  outputErrors?: Errors;
-  /**
-   * An expression evaluated after the code and after the output, each in a fresh context; both must give the same
-   * JSON value (or throw the same message). The code may not import anything. `export` keywords are dropped first.
-   */
-  behaviour?: string | string[];
-}
-
-export interface RuleCases {
-  valid: ValidCase[];
-  invalid: InvalidCase[];
-}
+import type { CaseBase, CaseLists, CaseMaker, InvalidCase, RuleCases, ValidCase, WithItOnly, WithOutput } from "./run-rule-tests.types.ts";
 
 const DEFAULT_FILENAME = "file.ts";
 
 EslintRuleTester.describe = describe;
 EslintRuleTester.it = it;
-(EslintRuleTester as unknown as { itOnly: unknown }).itOnly = it.only;
+(EslintRuleTester as unknown as WithItOnly).itOnly = it.only;
 OxlintRuleTester.describe = describe;
 OxlintRuleTester.it = it as never;
 
@@ -70,7 +38,7 @@ export function runRuleTests(ruleName: string, rule: Rule.RuleModule, cases: Rul
   behaviourTests(ruleName, cases.invalid);
 }
 
-function both(cases: { valid: CaseBase[]; invalid: InvalidCase[] }) {
+function both(cases: CaseLists) {
   const keep = (c: CaseBase) => !c.eslintOnlyBecause;
   return {
     eslint: { valid: cases.valid.map(eslintCase), invalid: cases.invalid.map((c) => invalidFor(eslintCase, c)) },
@@ -108,7 +76,7 @@ function oxlintCase(testCase: CaseBase): Record<string, unknown> {
   };
 }
 
-function invalidFor(make: (c: CaseBase) => Record<string, unknown>, testCase: InvalidCase) {
+function invalidFor(make: CaseMaker, testCase: InvalidCase) {
   return { ...make(testCase), errors: testCase.errors, output: testCase.output };
 }
 
@@ -148,7 +116,7 @@ function evaluate(code: string, expression: string): string {
 }
 
 /** The cases each fix in `invalid` adds: its output reports nothing (or only `outputErrors`, with no further fix). */
-function fixedOutputCases(invalid: InvalidCase[]): { valid: CaseBase[]; invalid: InvalidCase[] } {
+function fixedOutputCases(invalid: InvalidCase[]): CaseLists {
   const valid: CaseBase[] = [];
   const stillInvalid: InvalidCase[] = [];
   for (const testCase of invalid.filter(hasFix)) {
@@ -159,7 +127,7 @@ function fixedOutputCases(invalid: InvalidCase[]): { valid: CaseBase[]; invalid:
   return { valid, invalid: stillInvalid };
 }
 
-function hasFix(testCase: InvalidCase): testCase is InvalidCase & { output: string } {
+function hasFix(testCase: InvalidCase): testCase is InvalidCase & WithOutput {
   return testCase.output !== null;
 }
 

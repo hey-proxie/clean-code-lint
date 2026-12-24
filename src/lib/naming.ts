@@ -3,12 +3,12 @@
  * share (typescript-eslint's scope manager, under ESLint and under Oxlint), finding where a binding is visible, and
  * deciding when a rename is safe.
  */
-import type { Rule, Scope, SourceCode } from "eslint";
-import { asTs, isFunction, type FunctionNode, type Node, type TSESTree } from "./ast.ts";
+import type { Rule, SourceCode } from "eslint";
+import { asTs, isFunction, type TSESTree } from "./ast.ts";
 import { unwrapTs } from "./classes.ts";
-
-export type ScopeT = Scope.Scope;
-export type VariableT = Scope.Variable;
+import type { FunctionNode, Node } from "./ast.types.ts";
+import type { KeyForm } from "./classes.types.ts";
+import type { Declarable, Rename, ScopeT, VariableT } from "./naming.types.ts";
 
 /**
  * The bindings the file of `sourceCode` declares: every variable with a declaration. The global scope's implicit and
@@ -131,7 +131,7 @@ export function isShorthand(identifier: Node): boolean {
 export function isAmbient(node: Node, filename: string): boolean {
   if (/\.d\.[cm]?ts$/.test(filename)) return true;
   for (let current: Node | undefined = node; current; current = current.parent) {
-    if ((current as { declare?: boolean }).declare === true) return true;
+    if ((current as Declarable).declare === true) return true;
     if (current.type === "TSModuleDeclaration" && current.kind === "global") return true;
   }
   return false;
@@ -192,7 +192,7 @@ export function usesEval(scope: ScopeT): boolean {
 }
 
 /** Replaces the name `from` with `to` at each of `identifiers`, once per position, through `fixer`. */
-export function renameAll(fixer: Rule.RuleFixer, identifiers: Node[], { from, to }: { from: string; to: string }): Rule.Fix[] {
+export function renameAll(fixer: Rule.RuleFixer, identifiers: Node[], { from, to }: Rename): Rule.Fix[] {
   return firstAtEachPosition(identifiers).map((identifier) => fixer.replaceTextRange(nameRange(identifier, from), to));
 }
 
@@ -223,7 +223,7 @@ export function predicateCandidateName(node: FunctionNode): string | null {
 }
 
 /** The name `key` spells, when it is not `computed`: an identifier, a `#private` name or a string. */
-export function keyName(key: Node, { computed }: { computed: boolean }): string | null {
+export function keyName(key: Node, { computed }: KeyForm): string | null {
   if (computed) return null;
   if (key.type === "PrivateIdentifier" || key.type === "Identifier") return key.name;
   return key.type === "Literal" && typeof key.value === "string" ? key.value : null;

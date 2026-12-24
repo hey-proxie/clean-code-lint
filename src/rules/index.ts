@@ -1,5 +1,4 @@
 /** Every rule of the plugin, by name. `src/configs.ts` says which config each one is in. */
-import type { CleanCodeRule } from "../lib/define-rule.ts";
 import aiNoCeremonialCatch from "./ai/ai-no-ceremonial-catch.ts";
 import aiNoEmoji from "./ai/ai-no-emoji.ts";
 import aiNoInlineComments from "./ai/ai-no-inline-comments.ts";
@@ -55,6 +54,8 @@ import testAsserts from "./tests/test-asserts.ts";
 import tsNoAmdDependency from "./typescript/ts-no-amd-dependency.ts";
 import tsNoDefiniteAssignmentAssertion from "./typescript/ts-no-definite-assignment-assertion.ts";
 import tsNoModuleAugmentation from "./typescript/ts-no-module-augmentation.ts";
+import tsTypesInTypesFile from "./typescript/ts-types-in-types-file.ts";
+import type { CleanCodeRule } from "../lib/define-rule.types.ts";
 
 export const rules: Record<string, CleanCodeRule> = {
   "ai-no-ceremonial-catch": aiNoCeremonialCatch,
@@ -112,4 +113,5 @@ export const rules: Record<string, CleanCodeRule> = {
   "ts-no-amd-dependency": tsNoAmdDependency,
   "ts-no-definite-assignment-assertion": tsNoDefiniteAssignmentAssertion,
   "ts-no-module-augmentation": tsNoModuleAugmentation,
+  "ts-types-in-types-file": tsTypesInTypesFile,
 };

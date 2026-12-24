@@ -15,14 +15,9 @@ import { BUILT_IN_RULES, JSDOC_RULES, JSDOC_SYNTAX_RULES, JSDOC_TS_RULES, NODE_E
 import {
   aiCatalog, catalog, isAiRule, isJsdocRule, isLanguageRule, isNodeRule, isReactRule, isTypescriptRule, jsdocCatalog, nodeCatalog, reactCatalog, rules, rulesOf, tableCells, typescriptCatalog,
 } from "./plugin-support.ts";
+import type { AiRow, ConfiguredRow, FixRow, LanguageRow, RuleEntry, TableRow } from "./catalog.types.ts";
 
 const bookRuleNames = Object.keys(rules).filter((name) => !isAiRule(name) && !isLanguageRule(name));
-
-interface TableRow {
-  names: string[];
-  config: string;
-  fix: string;
-}
 
 /** The rows of the catalog's "The rule set at a glance" table. */
 function ruleTable(): TableRow[] {
@@ -36,7 +31,7 @@ function ruleTable(): TableRow[] {
 const BUILT_IN_NAMES = new Set([...Object.keys(BUILT_IN_RULES), "no-unused-vars", "@typescript-eslint/no-unused-vars", "@typescript-eslint/prefer-for-of"]);
 
 /** The rule names in `docs/catalog-ai.md`'s "The rule set at a glance" table, with each row's Entry and Fix cells. */
-function aiTable(): Array<{ name: string; entry: string; fix: string }> {
+function aiTable(): AiRow[] {
   const section = aiCatalog.slice(aiCatalog.indexOf("## The rule set at a glance"), aiCatalog.indexOf("## Entries"));
   return section.split("\n").filter((line) => /^\| `/.test(line)).map((line) => {
     const [name, entry, , fix] = tableCells(line);
@@ -45,7 +40,7 @@ function aiTable(): Array<{ name: string; entry: string; fix: string }> {
 }
 
 /** The rows of the "The rule set at a glance" table in `languageCatalog` that name a rule. */
-function languageTable(languageCatalog: string): Array<{ name: string; entry: string; config: string; ruleClass: string; fix: string }> {
+function languageTable(languageCatalog: string): LanguageRow[] {
   const section = languageCatalog.slice(languageCatalog.indexOf("## The rule set at a glance"), languageCatalog.indexOf("## Entries"));
   return section.split("\n").filter((line) => /^\| `/.test(line)).map((line) => {
     const [name, entry, config, ruleClass, fix] = tableCells(line);
@@ -215,7 +210,7 @@ function assertFixAsTheCellSays(name: string, fix: string): void {
 }
 
 /** The ai catalog has an `entry` for the row's rule `name`, naming its AI pattern, its harm and its Language basis. */
-function assertAiEntry({ name, entry }: { name: string; entry: string }): void {
+function assertAiEntry({ name, entry }: RuleEntry): void {
   const start = aiCatalog.indexOf(`\n#### ${entry} · `);
   assert.notEqual(start, -1, `docs/catalog-ai.md has no entry ${entry} for ${name}`);
   const body = aiCatalog.slice(start + 1).split(/\n#{2,4} /)[0];
@@ -226,14 +221,14 @@ function assertAiEntry({ name, entry }: { name: string; entry: string }): void {
 }
 
 /** The rule of `row` is in `config`, with no fix, and needs no type information. */
-function assertSyntaxRuleWithoutFix(row: { name: string; config: string; fix: string }, config: string): void {
+function assertSyntaxRuleWithoutFix(row: ConfiguredRow, config: string): void {
   assert.equal(row.config, config, row.name);
   assertNoFix(row);
   assert.equal(rules[row.name].meta.docs.requiresTypeChecking, false, `${row.name} should need no type information`);
 }
 
 /** `row` says "no fix", and its rule has none. */
-function assertNoFix(row: { name: string; fix: string }): void {
+function assertNoFix(row: FixRow): void {
   assert.equal(row.fix, "no fix", row.name);
   assert.equal(rules[row.name].meta.fixable, undefined, `${row.name} should have no fix`);
 }

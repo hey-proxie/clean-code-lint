@@ -9,6 +9,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { ESLint, type Linter } from "eslint";
+import type { FixtureSetup, LintRun, OxlintDiagnostic, OxlintOutput, Report, WorkDirectory } from "./support.types.ts";
 
 export const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const WORK = join(ROOT, "test", "work");
@@ -16,20 +17,7 @@ const OXLINT = join(ROOT, "node_modules", ".bin", "oxlint");
 
 const SOURCE_PATTERNS = ["**/*.{js,jsx,ts,tsx}"];
 
-export interface Report {
-  file: string;
-  rules: string[];
-  /** The rules in `rules` reported as warnings rather than errors. */
-  warnings: string[];
-}
-
 export const OXLINT_CONFIG = `import { recommended } from "@hey-proxie/clean-code-lint/oxlint";\n\nexport default { extends: [recommended] };\n`;
-
-interface OxlintDiagnostic {
-  filename: string;
-  code: string;
-  severity: string;
-}
 
 /**
  * Runs Oxlint with `config` (by default this package's `recommended`) and any `extraArgs` on every source file in `dir`, and
@@ -51,7 +39,7 @@ function oxlintSourceFiles(dir: string): string[] {
   return Object.keys(readTree(dir)).filter((name) => /\.[cm]?[jt]sx?$/.test(name) && name !== "oxlint.config.ts");
 }
 
-function parseOxlintOutput(result: SpawnSyncReturns<string>): { diagnostics: OxlintDiagnostic[] } {
+function parseOxlintOutput(result: SpawnSyncReturns<string>): OxlintOutput {
   try {
     return JSON.parse(result.stdout);
   } catch {
@@ -129,16 +117,8 @@ export function readmeBlock(name: string): string {
   return match[1];
 }
 
-/** How `onFixtures` changes its copy of the fixtures before linting it. */
-export interface FixtureSetup {
-  /** The `eslint.config.js` to write into the copy. */
-  eslintConfig?: string;
-  /** Changes the copy further, after `eslintConfig` is written. */
-  prepare?: (dir: string) => void;
-}
-
 /** Runs `lint` on a fresh copy of `fixtureDir`, changed as `setup` says, and removes the copy afterwards. */
-export async function onFixtures<T>(fixtureDir: string, lint: (dir: string) => Promise<T> | T, setup: FixtureSetup = {}): Promise<T> {
+export async function onFixtures<T>(fixtureDir: string, lint: LintRun<T>, setup: FixtureSetup = {}): Promise<T> {
   const work = copyFixtures(fixtureDir);
   try {
     prepareFixtures(work.dir, setup);
@@ -154,14 +134,14 @@ function prepareFixtures(dir: string, { eslintConfig, prepare }: FixtureSetup): 
 }
 
 /** A copy of `fixtureDir` under `test/work/`, removed by `dispose`. */
-export function copyFixtures(fixtureDir: string): { dir: string; dispose: () => void } {
+export function copyFixtures(fixtureDir: string): WorkDirectory {
   const work = workDirectory({});
   cpSync(fixtureDir, work.dir, { recursive: true });
   return work;
 }
 
 /** A fresh directory under `test/work/` holding `files`, removed by `dispose`. */
-export function workDirectory(files: Record<string, string>): { dir: string; dispose: () => void } {
+export function workDirectory(files: Record<string, string>): WorkDirectory {
   mkdirSync(WORK, { recursive: true });
   const dir = mkdtempSync(join(WORK, "case-"));
   for (const [name, text] of Object.entries(files)) {

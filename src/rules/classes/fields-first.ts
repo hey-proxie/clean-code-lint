@@ -1,18 +1,12 @@
 import type { Rule, SourceCode } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-import { asTs, type Token, type TSESTree } from "../../lib/ast.ts";
+import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { continuesStatement } from "../../lib/safe-fix.ts";
-import { blockOf, crossesDirective, guardedBefore, mergeAdjacent, removeBlock, type Block } from "../../lib/moves.ts";
-
-type Member = TSESTree.ClassElement;
-type Field = TSESTree.PropertyDefinition | TSESTree.TSAbstractPropertyDefinition;
-
-/** The fields declared after a class's first constructor, method, accessor or `static {}` block, and that member. */
-interface MisplacedFields {
-  body: TSESTree.ClassBody;
-  first: Member;
-  moved: Field[];
-}
+import { blockOf, crossesDirective, guardedBefore, mergeAdjacent, removeBlock } from "../../lib/moves.ts";
+import type { Token } from "../../lib/ast.types.ts";
+import type { Decoratable } from "../../lib/classes.types.ts";
+import type { Block } from "../../lib/moves.types.ts";
+import type { Field, Member, MisplacedFields } from "./fields-first.types.ts";
 
 /** The misplaced fields of the class `body`, or `null` when all its fields come before its first non-field member. */
 function misplacedFields(body: TSESTree.ClassBody): MisplacedFields | null {
@@ -87,7 +81,7 @@ function canMove(sourceCode: SourceCode, body: TSESTree.ClassBody, moved: Field[
   const name = className(body);
   return body.body.every((member) => {
     if (member.type === "StaticBlock" || member.type === "AccessorProperty") return false;
-    if (((member as { decorators?: unknown[] }).decorators ?? []).length > 0) return false;
+    if (((member as Decoratable).decorators ?? []).length > 0) return false;
     return !isField(member) || !refersToClass(sourceCode, member, name);
   });
 }

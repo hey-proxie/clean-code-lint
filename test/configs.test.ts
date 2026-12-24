@@ -19,14 +19,15 @@ import * as oxlintModule from "../src/oxlint.ts";
 import { AI_RULES, JSDOC_RULES, JSDOC_SYNTAX_RULES, JSDOC_TS_RULES, NODE_RULES, PLUGIN_PREFIX, REACT_RULES, SYNTAX_RULES, TEST_FILE_RULES, TYPE_CHECKED_RULES, TYPESCRIPT_RULES } from "../src/configs.ts";
 import { AI_RULE_PREFIX, JSDOC_RULE_PREFIX, NODE_RULE_PREFIX, PACKAGE_NAME, REACT_RULE_PREFIX, TYPESCRIPT_RULE_PREFIX } from "../src/lib/define-rule.ts";
 import { isAiRule, isNodeRule, isReactRule, isTypescriptRule, rules, rulesOf } from "./plugin-support.ts";
+import type { OxlintConfig, RuleSetting } from "./configs.types.ts";
 
 /** Every rule the Oxlint `config` turns on, at its top level and in its `overrides`. */
-function oxlintRulesOf(config: { rules?: Record<string, unknown>; overrides?: Array<{ rules: Record<string, unknown> }> }): Record<string, unknown> {
+function oxlintRulesOf(config: OxlintConfig): Record<string, unknown> {
   return Object.assign({}, config.rules ?? {}, ...(config.overrides ?? []).map((override) => override.rules));
 }
 
 /** Each rule setting of each ESLint config, with the config's name. */
-function ruleSettings(): Array<{ name: string; rule: string; setting: unknown }> {
+function ruleSettings(): RuleSetting[] {
   const configs = Object.entries(plugin.configs as Record<string, Linter.Config[]>);
   return configs.flatMap(([name, config]) => Object.entries(rulesOf(config)).map(([rule, setting]) => ({ name, rule, setting })));
 }

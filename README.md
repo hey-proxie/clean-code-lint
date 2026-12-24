@@ -8,7 +8,7 @@ The rules catch what makes code hard to read, test and change: names that mislea
 - One codebase for ESLint and Oxlint: every rule's tests run under both.
 - TypeScript, JavaScript, JSX and TSX.
 - An opt-in `ai` config, with five more rules for the habits of AI-generated code. `recommended` does not turn it on.
-- An opt-in `typescript` config, with three rules for the TypeScript type system and strict equality, and `typescript-extended` and `typescript-extended-type-checked` companions that add typescript-eslint's and `eslint-plugin-promise`'s rules for type assertions, `any`, directives and promises.
+- An opt-in `typescript` config, with four rules for the TypeScript type system, one of which keeps types in types files, and strict equality, and `typescript-extended` and `typescript-extended-type-checked` companions that add typescript-eslint's and `eslint-plugin-promise`'s rules for type assertions, `any`, directives and promises.
 - An opt-in `node` config, with four rules for Node's event loop and error model, and a `node-extended` companion that adds `eslint-plugin-n`'s callback-error check.
 - An opt-in `react` config, with two rules for React state, on `.jsx` and `.tsx` files, and a `react-extended` companion that adds the rules of hooks and the list-key rules.
 - An opt-in `jsdoc` config, with `eslint-plugin-jsdoc`'s rules that check doc comments are well-formed, on JavaScript and TypeScript files.
@@ -109,7 +109,7 @@ export default { extends: [recommended, ai] };
 
 ## The `typescript` config
 
-`typescript` is an opt-in config for the TypeScript type system and for JavaScript's conversions. Its three rules report a definite assignment assertion (`name!: string`), a `/// <amd-dependency />` directive, and a `declare module "…"` that augments another module, and it turns on ESLint's `eqeqeq` with `"always"`, so `value == null` is reported too. [`docs/catalog-typescript.md`](docs/catalog-typescript.md) says where each one comes from. Every rule is an `error`, and none of the three has a fix. `typescript` applies to the same JavaScript and TypeScript files as `recommended`, and needs nothing that `recommended` does not.
+`typescript` is an opt-in config for the TypeScript type system and for JavaScript's conversions. Its four rules report a definite assignment assertion (`name!: string`), a `/// <amd-dependency />` directive, a `declare module "…"` that augments another module, and a type defined outside a types file (`invoice.types.ts`, `index.types.ts` or a shared `types/`), and it turns on ESLint's `eqeqeq` with `"always"`, so `value == null` is reported too. [`docs/catalog-typescript.md`](docs/catalog-typescript.md) says where each one comes from. Every rule is an `error`, and none of the four has a fix. `typescript` applies to the same JavaScript and TypeScript files as `recommended`, and needs nothing that `recommended` does not.
 
 Add it after `recommended`. In ESLint:
 
@@ -436,6 +436,7 @@ Every rule's page says why the rule matters, and where it comes from; an `ai` ru
 | [`ts-no-amd-dependency`](docs/rules/typescript/ts-no-amd-dependency.md) | Load a module with `import`, not with a `/// <amd-dependency />` directive. | no |
 | [`ts-no-definite-assignment-assertion`](docs/rules/typescript/ts-no-definite-assignment-assertion.md) | Assign a variable or a class field where it is declared, instead of asserting with `!` that it will be. | no |
 | [`ts-no-module-augmentation`](docs/rules/typescript/ts-no-module-augmentation.md) | Wrap a module and export the wrapper, instead of augmenting the module with `declare module "…"`. | no |
+| [`ts-types-in-types-file`](docs/rules/typescript/ts-types-in-types-file.md) | Define a type in a types file (`invoice.types.ts`, `index.types.ts` or a shared `types/`), and import it where it is used. | no |
 
 `typescript` also turns on ESLint's `eqeqeq`, as `["error", "always"]`, from TS-06; Oxlint runs it natively under the same name.
 

@@ -11,15 +11,7 @@ import { join } from "node:path";
 import { PACKAGE_NAME } from "../src/lib/define-rule.ts";
 import { LANGUAGES, catalog, docPath, isAiRule, isLanguageRule, readme, rules } from "./plugin-support.ts";
 import { ROOT } from "./support.ts";
-
-type Rule = (typeof rules)[string];
-
-/** A rule of one of the opt-in language configs, with its language. */
-interface LanguageRule {
-  language: (typeof LANGUAGES)[number];
-  name: string;
-  rule: Rule;
-}
+import type { LanguageRule, Rule } from "./rule-docs.types.ts";
 
 function languageRules(): LanguageRule[] {
   return LANGUAGES.flatMap((language) => Object.entries(rules).filter(([ruleName]) => language.isRule(ruleName)).map(([name, rule]) => ({ language, name, rule })));

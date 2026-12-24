@@ -1,8 +1,8 @@
 import { defineRule } from "../../lib/define-rule.ts";
 import type { Rule } from "eslint";
-import { asTs, isFunction, type FunctionNode, type Node, type TSESTree } from "../../lib/ast.ts";
-
-type Statement = TSESTree.Statement;
+import { asTs, isFunction, type TSESTree } from "../../lib/ast.ts";
+import type { FunctionNode, Node } from "../../lib/ast.types.ts";
+import type { Statement } from "./error-handling-is-one-thing.types.ts";
 
 /**
  * Reports through `context` each statement of the function `body` before its first `try` that is not a declaration, and each

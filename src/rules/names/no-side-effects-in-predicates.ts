@@ -1,7 +1,10 @@
 import type { Rule, SourceCode } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-import { asTs, isFunction, type FunctionNode, type Node, type TSESTree } from "../../lib/ast.ts";
-import { lookUp, predicateCandidateName, unwrapTypeScript, type VariableT } from "../../lib/naming.ts";
+import { asTs, isFunction, type TSESTree } from "../../lib/ast.ts";
+import { lookUp, predicateCandidateName, unwrapTypeScript } from "../../lib/naming.ts";
+import type { FunctionNode, Node } from "../../lib/ast.types.ts";
+import type { VariableT } from "../../lib/naming.types.ts";
+import type { WriteTarget } from "./no-side-effects-in-predicates.types.ts";
 
 const PREDICATE = /^(is|has|can|should)[A-Z]/;
 
@@ -103,7 +106,7 @@ function predicateName(node: Node): string | null {
  * The predicate around `identifier`, bound to `variable`, that a write to it (or, with `property`, to its property) has a
  * side effect on.
  */
-function predicateAffectedBy(identifier: TSESTree.Identifier, variable: VariableT | null, { property }: { property: boolean }): FunctionNode | null {
+function predicateAffectedBy(identifier: TSESTree.Identifier, variable: VariableT | null, { property }: WriteTarget): FunctionNode | null {
   for (let current: Node | undefined = identifier.parent; current; current = current.parent) {
     if (predicateName(current) && reachesOutside(variable, current as FunctionNode, { property })) return current as FunctionNode;
   }
@@ -111,7 +114,7 @@ function predicateAffectedBy(identifier: TSESTree.Identifier, variable: Variable
 }
 
 /** Whether writing to `variable` (or, for `property`, to one of its properties) from inside `predicate` reaches outside it. */
-function reachesOutside(variable: VariableT | null, predicate: FunctionNode, { property }: { property: boolean }): boolean {
+function reachesOutside(variable: VariableT | null, predicate: FunctionNode, { property }: WriteTarget): boolean {
   if (!variable) return true;
   if (!within(asTs(variable.defs[0].name), predicate)) return true;
   return property && variable.defs.some((def) => def.type === "Parameter" && asTs(def.node) === predicate);

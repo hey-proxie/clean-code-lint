@@ -1,28 +1,17 @@
 import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-import type { Comment } from "../../lib/ast.ts";
 import { isDirectiveComment, isDocComment } from "../../lib/safe-fix.ts";
-import { commentLines, joinLines, replaceCommentText, sourceComments, withoutLines, type CommentLine } from "../../lib/comment-text.ts";
+import { commentLines, joinLines, replaceCommentText, sourceComments, withoutLines } from "../../lib/comment-text.ts";
+import type { Comment } from "../../lib/ast.types.ts";
+import type { CommentLine } from "../../lib/comment-text.types.ts";
+import type { Banner, BannerOptions, CommentBody, CommentForm, LinePlace, Run, RunDescription } from "./no-position-markers.types.ts";
 
 const DEFAULT_LENGTH = 5;
 const RUN_CHARACTERS = new Set(["/", "*", "-", "=", "#"]);
 
-interface Run {
-  start: number;
-  end: number;
-}
-
 /** Box-drawing characters (U+2500 to U+257F): the line is part of a diagram. */
 const BOX_DRAWING = /[\u2500-\u257f]/;
 const DIAGRAM_EDGE = new Set(["+", "|"]);
-
-/** A comment with a banner: its lines, and the banner runs found on each line. */
-interface Banner {
-  comment: Comment;
-  lines: CommentLine[];
-  runs: Run[][];
-  movedStar: boolean;
-}
 
 function reportBanner(context: Rule.RuleContext, comment: Comment, length: number): void {
   if (isDirectiveComment(comment)) return;
@@ -49,7 +38,7 @@ function findBanner(comment: Comment, length: number): Banner | null {
  * banner, and neither is a run inside a Markdown code span (`` `/****** Section ******\/` ``): that quotes code, as a doc
  * comment about banners does.
  */
-function bannerRunsOnLine(lines: CommentLine[], index: number, { doc, length }: { doc: boolean; length: number }): Run[] {
+function bannerRunsOnLine(lines: CommentLine[], index: number, { doc, length }: BannerOptions): Run[] {
   if (!doc) return runsIn(lines[index].content, length);
   if (isMarkdownRule(lines, index, { doc })) return [];
   const text = lines[index].content;
@@ -66,7 +55,7 @@ function codeSpans(text: string): Run[] {
 }
 
 /** The length and the character of the first banner run in `runs`, read from `lines`, for the message. */
-function describeFirstRun({ lines, runs }: Banner): { count: string; character: string } {
+function describeFirstRun({ lines, runs }: Banner): RunDescription {
   const index = runs.findIndex((found) => found.length > 0);
   const first = runs[index][0];
   return { count: String(first.end - first.start), character: lines[index].content[first.start] };
@@ -146,7 +135,7 @@ function isDiagramLine(text: string): boolean {
  * Whether line `index` of `lines`, in a doc comment (`doc`), is only a run under a line of text (a Markdown heading
  * underline), or a Markdown table rule.
  */
-function isMarkdownRule(lines: CommentLine[], index: number, { doc }: { doc: boolean }): boolean {
+function isMarkdownRule(lines: CommentLine[], index: number, { doc }: CommentForm): boolean {
   const text = lines[index].content.trim();
   const above = index > 0 ? lines[index - 1].content.trim() : "";
   if (!doc || above === "" || /^(.)\1*$/u.test(above)) return false;
@@ -157,19 +146,12 @@ function isMarkdownRule(lines: CommentLine[], index: number, { doc }: { doc: boo
  * The lines of `comment`. In a block comment opening with `/**` that is not a doc comment (`/*******`), the first `*` is
  * moved into the decoration, so JSDoc's opening never counts towards a run.
  */
-function linesOf(comment: Comment): { lines: CommentLine[]; movedStar: boolean } {
+function linesOf(comment: Comment): CommentBody {
   const lines = commentLines(comment);
   const first = lines[0];
   const movedStar = comment.type === "Block" && !isDocComment(comment) && first.content.startsWith("*");
   if (movedStar) lines[0] = { prefix: `${first.prefix}*`, content: first.content.slice(1) };
   return { lines, movedStar };
-}
-
-interface LinePlace {
-  first: boolean;
-  last: boolean;
-  block: boolean;
-  movedStar: boolean;
 }
 
 /**

@@ -1,8 +1,10 @@
 import type { Rule } from "eslint";
 import type ts from "typescript";
 import { defineRule } from "../../lib/define-rule.ts";
-import { asTs, type Node, type TSESTree } from "../../lib/ast.ts";
-import { classOrInterfaceOf, inheritsFrom, isProjectDeclaration, isTopType, type TypeServices, typeServices } from "../../lib/types.ts";
+import { asTs, type TSESTree } from "../../lib/ast.ts";
+import { classOrInterfaceOf, inheritsFrom, isProjectDeclaration, isTopType, typeServices } from "../../lib/type-services.ts";
+import type { TypeServices } from "../../lib/type-services.types.ts";
+import type { Node } from "../../lib/ast.types.ts";
 
 export default defineRule({
   name: "no-subtype-check",

@@ -1,21 +1,11 @@
 import type { Rule } from "eslint";
 import type ts from "typescript";
 import { defineRule } from "../../lib/define-rule.ts";
-import { asTs, type Node, type TSESTree } from "../../lib/ast.ts";
-import { classOrInterfaceOf, isFunctionLikeDeclaration, isNonPublicState, isProjectClass, isProjectDeclaration, isTopType, nonNullableTypeAt, unionMembers, type TypeServices, typeServices } from "../../lib/types.ts";
-
-/** `a.b()` in `a.b().c()`: a call of a method, made on the result of another method call. */
-interface InnerCall {
-  call: TSESTree.CallExpression;
-  member: TSESTree.MemberExpression;
-}
-
-/** A method call on a stranger: `outer` is called on the `result` that `inner` returns. */
-interface StrangerCall {
-  outer: TSESTree.MemberExpression;
-  inner: InnerCall;
-  result: ts.Type;
-}
+import { asTs, type TSESTree } from "../../lib/ast.ts";
+import { classOrInterfaceOf, isFunctionLikeDeclaration, isNonPublicState, isProjectClass, isProjectDeclaration, isTopType, nonNullableTypeAt, unionMembers, typeServices } from "../../lib/type-services.ts";
+import type { TypeServices } from "../../lib/type-services.types.ts";
+import type { Node } from "../../lib/ast.types.ts";
+import type { InnerCall, StrangerCall, TextSource } from "./law-of-demeter.types.ts";
 
 /**
  * `call` as a method call on a stranger, judged by the types `services` gives, or `null` when its receiver is a friend, a
@@ -112,7 +102,7 @@ function reportStranger(context: Rule.RuleContext, checker: ts.TypeChecker, stra
   });
 }
 
-function memberName(member: TSESTree.MemberExpression, context: { sourceCode: { getText: (node: never) => string } }): string {
+function memberName(member: TSESTree.MemberExpression, context: TextSource): string {
   return member.property.type === "Identifier" && !member.computed ? member.property.name : context.sourceCode.getText(member.property as never);
 }
 

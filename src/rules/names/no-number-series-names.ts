@@ -2,8 +2,9 @@ import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
 import { asTs } from "../../lib/ast.ts";
 import { words } from "../../lib/words.ts";
-import { allScopes, type VariableT } from "../../lib/naming.ts";
+import { allScopes } from "../../lib/naming.ts";
 import { isNumberedTerm } from "../../lib/numbered-terms.ts";
+import type { VariableT } from "../../lib/naming.types.ts";
 
 const NUMBERED = /^(.*?[A-Za-z$])_?(\d+)$/;
 

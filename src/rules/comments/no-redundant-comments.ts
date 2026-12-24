@@ -1,8 +1,12 @@
 import type { Rule, SourceCode } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-import { asTs, type Comment, type TSESTree } from "../../lib/ast.ts";
+import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { isDirectiveComment, isDocComment, removeComment } from "../../lib/safe-fix.ts";
-import { commentLines, joinLines, nameWords, proseWords, replaceCommentText, withoutLines, type CommentLine } from "../../lib/comment-text.ts";
+import { commentLines, joinLines, nameWords, proseWords, replaceCommentText, withoutLines } from "../../lib/comment-text.ts";
+import type { Comment } from "../../lib/ast.types.ts";
+import type { KeyForm } from "../../lib/classes.types.ts";
+import type { CommentLine } from "../../lib/comment-text.types.ts";
+import type { DocParts, Documented, MaybeComputed, MaybeIdentified, Named } from "./no-redundant-comments.types.ts";
 
 /** Words a comment may add without saying anything the name does not: stop words and accessor verbs (CMT-03). */
 const IGNORED_WORDS = new Set(["the", "a", "an", "this", "of", "for", "to", "returns", "gets", "sets"]);
@@ -12,17 +16,8 @@ const PARAM_TAG = /^@param[ \t]+([\w$]+)[ \t]*(?:-[ \t]*)?(.*)$/;
 
 const contentWords = (text: string) => proseWords(text).filter((word) => !IGNORED_WORDS.has(word));
 
-type Named = { type: string; name?: string; value?: unknown };
-
 /** Declarations named by their `id`. */
 const NAMED_BY_ID = new Set(["FunctionDeclaration", "TSDeclareFunction", "ClassDeclaration", "TSInterfaceDeclaration", "TSTypeAliasDeclaration", "TSEnumDeclaration", "TSEnumMember"]);
-
-/** A doc comment being checked, its parts, and the words of the declaration it documents (`null` when it has no name to compare). */
-interface Documented {
-  comment: Comment;
-  parts: DocParts;
-  words: string[] | null;
-}
 
 /**
  * Reports the doc comment of `node` in `context` once, keeping `seen` of those done: as a whole when it only restates the
@@ -87,18 +82,18 @@ function isConstructor(node: TSESTree.Node): node is TSESTree.MethodDefinition |
 /** The name the declaration `node` declares, or `null` when it has none this rule can compare (a computed key, a destructuring). */
 function declarationName(node: TSESTree.Node): string | null {
   if (NAMED_BY_ID.has(node.type)) {
-    const id = (node as { id?: Named | null }).id;
+    const id = (node as MaybeIdentified).id;
     return id ? keyName(id, { computed: false }) : null;
   }
   if (node.type === "VariableDeclaration") {
     const [only, ...rest] = node.declarations;
     return rest.length === 0 && only.id.type === "Identifier" ? only.id.name : null;
   }
-  if ("key" in node && node.key) return keyName(node.key as Named, { computed: Boolean((node as { computed?: boolean }).computed) });
+  if ("key" in node && node.key) return keyName(node.key as Named, { computed: Boolean((node as MaybeComputed).computed) });
   return null;
 }
 
-function keyName(key: Named, { computed }: { computed: boolean }): string | null {
+function keyName(key: Named, { computed }: KeyForm): string | null {
   if (computed) return null;
   if (key.type === "Identifier" || key.type === "PrivateIdentifier") return key.name ?? null;
   return key.type === "Literal" && typeof key.value === "string" ? key.value : null;
@@ -116,15 +111,6 @@ function docCommentOf(sourceCode: SourceCode, node: TSESTree.Node): Comment | nu
 function anchorOf(node: TSESTree.Node): TSESTree.Node {
   const parent = node.parent;
   return parent?.type === "ExportNamedDeclaration" || parent?.type === "ExportDefaultDeclaration" ? parent : node;
-}
-
-interface DocParts {
-  lines: CommentLine[];
-  /** The text before the first tag. */
-  description: string;
-  hasTags: boolean;
-  /** The lines of each `@param` tag whose description is empty or its name split into words, and the names. */
-  redundantParams: { name: string; lines: number[] }[];
 }
 
 /** The text of `comment` left after dropping `drop` from its `lines`, with the blank lines it would leave before its end dropped too. */

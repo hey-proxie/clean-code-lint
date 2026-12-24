@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { PACKAGE_NAME } from "../src/lib/define-rule.ts";
 import { docPath, readme, rules } from "./plugin-support.ts";
 import { ROOT } from "./support.ts";
+import type { PackResult } from "./package.types.ts";
 
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 
@@ -65,7 +66,7 @@ describe("the published package", () => {
   it("ships the build, every rule's doc page, the README and the LICENSE, and no source or tests", () => {
     const packed = spawnSync("npm", ["pack", "--dry-run", "--ignore-scripts", "--json"], { cwd: ROOT, encoding: "utf8" });
     assert.equal(packed.status, 0, packed.stderr);
-    const files = new Set((JSON.parse(packed.stdout) as Array<{ files: Array<{ path: string }> }>)[0].files.map((file) => file.path));
+    const files = new Set((JSON.parse(packed.stdout) as Array<PackResult>)[0].files.map((file) => file.path));
     const expected = ["README.md", "LICENSE", "package.json", "dist/index.mjs", "dist/plugin.mjs", "dist/oxlint.mjs", "dist/index.d.ts"];
     for (const path of [...expected, ...Object.keys(rules).map(docPath)]) assert.ok(files.has(path), `${path} is not in the package`);
     for (const path of files) assert.match(path, /^(dist\/|docs\/rules\/|README\.md$|LICENSE$|package\.json$)/);

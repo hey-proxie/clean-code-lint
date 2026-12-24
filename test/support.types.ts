@@ -1,0 +1,34 @@
+export interface Report {
+  file: string;
+  rules: string[];
+  /** The rules in `rules` reported as warnings rather than errors. */
+  warnings: string[];
+}
+
+export interface OxlintDiagnostic {
+  filename: string;
+  code: string;
+  severity: string;
+}
+
+/** What Oxlint writes with `--format json`. */
+export interface OxlintOutput {
+  diagnostics: OxlintDiagnostic[];
+}
+
+/** How `onFixtures` changes its copy of the fixtures before linting it. */
+export interface FixtureSetup {
+  /** The `eslint.config.js` to write into the copy. */
+  eslintConfig?: string;
+  /** Changes the copy further, after `eslintConfig` is written. */
+  prepare?: (dir: string) => void;
+}
+
+/** Lints the fixtures copied to `dir`. */
+export type LintRun<T> = (dir: string) => Promise<T> | T;
+
+/** A temporary directory, and how to remove it. */
+export interface WorkDirectory {
+  dir: string;
+  dispose: () => void;
+}

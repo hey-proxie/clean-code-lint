@@ -1,10 +1,10 @@
-export type Status = "open" | "paid" | "shipped";
+import type { Order, Status } from "./orders.types";
 
-export async function saveOrder(order: { id: string }): Promise<void> {
+export async function saveOrder(order: Order): Promise<void> {
   await Promise.resolve(order);
 }
 
-export function submit(order: { id: string }): void {
+export function submit(order: Order): void {
   saveOrder(order);
 }
 

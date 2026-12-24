@@ -8,7 +8,9 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { ESLint } from "eslint";
-import { ROOT, assertErrorsWithoutFixOrSuggestion, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint, type Report } from "./support.ts";
+import { ROOT, assertErrorsWithoutFixOrSuggestion, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint } from "./support.ts";
+import type { Report } from "./support.types.ts";
+import type { WithoutOptionalPlugins } from "./typescript-config.types.ts";
 
 const FIXTURES = join(ROOT, "test", "fixtures", "typescript");
 
@@ -34,6 +36,7 @@ function typescriptExpected(): Record<string, string[]> {
     "src/account.ts": ["clean-code/ts-no-definite-assignment-assertion"],
     "src/compare.js": ["eqeqeq"],
     "src/express.ts": ["clean-code/ts-no-module-augmentation"],
+    "src/invoice.ts": ["clean-code/ts-types-in-types-file"],
     "src/legacy.ts": ["clean-code/ts-no-amd-dependency"],
   };
 }
@@ -57,12 +60,6 @@ const ALL_CONFIGS = [
 ];
 
 const OXLINT_EXTENDED_ALONE = 'import { typescriptExtended } from "@hey-proxie/clean-code-lint/oxlint";\n\nexport default { extends: [typescriptExtended] };\n';
-
-interface WithoutOptionalPlugins {
-  lengths: Record<string, number>;
-  typescriptLint: string;
-  extendedLint: string;
-}
 
 /**
  * Imports the built package with every optional peer plugin made unresolvable, as in a project that installed only the plugin,
@@ -100,7 +97,7 @@ console.log(JSON.stringify({ lengths, typescriptLint, extendedLint }));
 }
 
 describe("the typescript config", () => {
-  it("ESLint: the README's typescript setup reports the definite assignment, the amd-dependency, the augmentation and == null", async () => {
+  it("ESLint: the README's typescript setup reports the definite assignment, the amd-dependency, the augmentation, the inline type and == null", async () => {
     const reports = await onFixtures(FIXTURES, runEslintWithConfigFile, { eslintConfig: readmeBlock("eslint-typescript") });
     assertNoParseErrors(reports);
     assert.deepEqual(typescriptReports(reports), typescriptExpected());
@@ -121,6 +118,7 @@ describe("the typescript config", () => {
         ["clean-code/ts-no-amd-dependency", 1],
         ["clean-code/ts-no-definite-assignment-assertion", 2],
         ["clean-code/ts-no-module-augmentation", 3],
+        ["clean-code/ts-types-in-types-file", 1],
       ]);
       assertErrorsWithoutFixOrSuggestion(messages);
     }, { eslintConfig: readmeBlock("eslint-typescript") });

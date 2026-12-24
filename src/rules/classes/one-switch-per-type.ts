@@ -2,6 +2,7 @@ import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { className, classOfBody, thisMemberName, thisOwner, unwrapTs } from "../../lib/classes.ts";
+import type { FirstSwitches } from "./one-switch-per-type.types.ts";
 
 /** A member that holds a type code: `type`, `kind`, `typeCode`, or a name ending in `Type` or `Kind`. */
 const TYPE_CODE = /^#?(?:type|kind|typeCode|\w*(?:Type|Kind))$/;
@@ -27,9 +28,6 @@ export default defineRule({
     };
   },
 });
-
-/** For each class body, the first `switch` on each of its type codes, keyed by the code's name (with `static ` before a static one). */
-type FirstSwitches = Map<TSESTree.ClassBody, Map<string, TSESTree.SwitchStatement>>;
 
 /**
  * Records `statement` in `firstSwitches` when it is the first `switch` on a class's type code, and reports it through

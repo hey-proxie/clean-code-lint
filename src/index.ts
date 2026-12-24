@@ -38,6 +38,7 @@ import {
   TYPE_CHECKED_RULES, TYPESCRIPT_BUILT_IN_RULES, TYPESCRIPT_ESLINT_RULES, TYPESCRIPT_EXTENDED_RULES, TYPESCRIPT_RULES, TYPESCRIPT_TYPE_CHECKED_RULES, pluginRules,
   pluginSettings, prefixed, prefixedOptions,
 } from "./configs.ts";
+import type { ConfigBuilder, ConfigName, ModuleWithDefault, WithConfigs } from "./index.types.ts";
 
 const recommended: Linter.Config[] = [
   {
@@ -105,7 +106,7 @@ const node: Linter.Config[] = [
  * A config that `build` makes once, when it is first read, so the optional peer plugins it loads are required only by a
  * project that uses it.
  */
-function builtOnce(build: () => Linter.Config[]): () => Linter.Config[] {
+function builtOnce(build: ConfigBuilder): ConfigBuilder {
   let built: Linter.Config[] | undefined;
   return () => (built ??= build());
 }
@@ -149,7 +150,7 @@ function typescriptExtendedPromiseConfig(): Linter.Config {
  */
 function loadPeerPlugin(packageName: string, configName: string, ruleNames: readonly string[]): ESLint.Plugin {
   try {
-    const loaded = createRequire(import.meta.url)(packageName) as ESLint.Plugin & { default?: ESLint.Plugin };
+    const loaded = createRequire(import.meta.url)(packageName) as ESLint.Plugin & ModuleWithDefault;
     return loaded.default ?? loaded;
   } catch (error) {
     return missingPeerPlugin(packageName, ruleNames, missingPeerRule(packageName, configName, error));
@@ -255,19 +256,6 @@ function jsdocTypeScriptConfig(): Linter.Config {
 /** DOC-01 to DOC-03 and DOC-05 on every file, and DOC-04 on TypeScript files only. */
 const jsdoc = builtOnce((): Linter.Config[] => [jsdocAllFilesConfig(), jsdocTypeScriptConfig()]);
 
-type ConfigName =
-  | "recommended"
-  | "recommended-type-checked"
-  | "ai"
-  | "typescript"
-  | "typescript-extended"
-  | "typescript-extended-type-checked"
-  | "node"
-  | "node-extended"
-  | "react"
-  | "react-extended"
-  | "jsdoc";
-
 const configs: Record<ConfigName, Linter.Config[]> = {
   recommended,
   "recommended-type-checked": recommendedTypeChecked,
@@ -297,7 +285,7 @@ const configs: Record<ConfigName, Linter.Config[]> = {
   },
 };
 
-const eslintPlugin: ESLint.Plugin & { configs: Record<ConfigName, Linter.Config[]> } = {
+const eslintPlugin: ESLint.Plugin & WithConfigs = {
   ...(plugin as unknown as ESLint.Plugin),
   configs,
 };

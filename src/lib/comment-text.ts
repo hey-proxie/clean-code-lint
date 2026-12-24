@@ -4,17 +4,15 @@
  * triple-slash directive, or make it a directive comment (or stop it being one).
  */
 import type { Rule, SourceCode } from "eslint";
-import type { Comment } from "./ast.ts";
 import { hasLineBreak, isDirectiveComment, isDocComment, removeComment, wholeLinesRange } from "./safe-fix.ts";
-
-export type Range = [number, number];
-type Location = NonNullable<Comment["loc"]>;
+import type { Comment } from "./ast.types.ts";
+import type { CommentEdit, CommentFilter, CommentLine, CommentTest, Location } from "./comment-text.types.ts";
 
 /**
  * The comments of `sourceCode` in groups: a run of line comments, each alone on its line, on consecutive lines, is one
  * group; every other comment is a group of its own. A comment for which `standsAlone` is true never joins a run.
  */
-export function commentGroups(sourceCode: SourceCode, standsAlone: (comment: Comment) => boolean = () => false): Comment[][] {
+export function commentGroups(sourceCode: SourceCode, standsAlone: CommentTest = () => false): Comment[][] {
   const comments = sourceComments(sourceCode);
   const joinable = new Set(comments.filter((comment) => comment.type === "Line" && !standsAlone(comment) && isAloneOnItsLines(sourceCode, comment)));
   const groups: Comment[][] = [];
@@ -42,12 +40,6 @@ export function sourceComments(sourceCode: SourceCode): Comment[] {
   return sourceCode.getAllComments().filter((comment) => comment.type === "Line" || comment.type === "Block");
 }
 
-/** What an edit of a comment works with: the fixer that makes the fix, and the file the comment is in. */
-export interface CommentEdit {
-  fixer: Rule.RuleFixer;
-  sourceCode: SourceCode;
-}
-
 /** Where the comments of `group` start and end, for the report. */
 export function groupLocation(group: Comment[]): Location {
   return { start: group[0].loc!.start, end: group.at(-1)!.loc!.end };
@@ -57,7 +49,7 @@ export function groupLocation(group: Comment[]): Location {
  * Keeps only the comments of `run`, a run of line comments, for which `keep` is true, deleting the lines of the others
  * from `sourceCode` with `fixer`, or deletes the whole run when the kept comments hold no text.
  */
-export function keepInRun({ fixer, sourceCode }: CommentEdit, run: Comment[], keep: (comment: Comment, index: number) => boolean): Rule.Fix {
+export function keepInRun({ fixer, sourceCode }: CommentEdit, run: Comment[], keep: CommentFilter): Rule.Fix {
   const kept = run.filter(keep);
   if (kept.every((comment) => comment.value.trim() === "")) return removeGroup(fixer, sourceCode, run);
   const range = wholeLinesRange(sourceCode.text, run[0].range![0], run.at(-1)!.range![1])!;
@@ -74,12 +66,6 @@ export function keepInRun({ fixer, sourceCode }: CommentEdit, run: Comment[], ke
 export function removeGroup(fixer: Rule.RuleFixer, sourceCode: SourceCode, group: Comment[]): Rule.Fix {
   if (group.length === 1) return removeComment(fixer, sourceCode, group[0]);
   return fixer.removeRange(wholeLinesRange(sourceCode.text, group[0].range![0], group.at(-1)!.range![1])!);
-}
-
-/** One line of a comment's text: its decoration (indentation, a leading `*`, the space after) and its content. */
-export interface CommentLine {
-  prefix: string;
-  content: string;
 }
 
 /** The `lines` that `commentLines` split, joined back with the line break of `comment`. */

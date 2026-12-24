@@ -3,10 +3,9 @@
  * members, walking a function's body, and finding the class a `this` refers to. They read only the syntax tree, so they
  * work the same under ESLint and Oxlint.
  */
-import { isFunction, type FunctionNode, type Node, type TSESTree } from "./ast.ts";
-
-export type ClassNode = TSESTree.ClassDeclaration | TSESTree.ClassExpression;
-export type ClassMember = TSESTree.ClassElement;
+import { isFunction, type TSESTree } from "./ast.ts";
+import type { FunctionNode, Node } from "./ast.types.ts";
+import type { ClassMember, ClassNode, KeyForm, MaybeNode, NodeVisitor, ThisOwner, TsWrapper } from "./classes.types.ts";
 
 const SKIPPED_KEYS = new Set(["parent", "loc", "range", "start", "end", "type", "typeAnnotation", "returnType", "typeParameters", "decorators"]);
 
@@ -23,7 +22,7 @@ export function isThis(expression: TSESTree.Node | null | undefined): boolean {
 }
 
 /** The name of a member `key`: `x`, `"x"`, or `#x` for a private name; a `computed` key has one only as a string literal. */
-export function keyName(key: TSESTree.Node, { computed }: { computed: boolean }): string | null {
+export function keyName(key: TSESTree.Node, { computed }: KeyForm): string | null {
   if (key.type === "PrivateIdentifier") return `#${key.name}`;
   if (computed) return key.type === "Literal" && typeof key.value === "string" ? key.value : null;
   if (key.type === "Identifier") return key.name;
@@ -101,7 +100,7 @@ export function returnStatements(fn: FunctionNode): TSESTree.ReturnStatement[] {
  * Calls `visit` on every node under `root` that runs when `root` runs: nested functions and classes are visited but not
  * entered. `walkIntoFunctions` enters them too.
  */
-export function walk(root: Node, visit: (node: Node) => void): void {
+export function walk(root: Node, visit: NodeVisitor): void {
   for (const child of childNodes(root)) {
     visit(child);
     if (!opensScope(child)) walk(child, visit);
@@ -109,7 +108,7 @@ export function walk(root: Node, visit: (node: Node) => void): void {
 }
 
 /** Calls `visit` on every node under `root`, entering nested functions and classes. */
-export function walkIntoFunctions(root: Node, visit: (node: Node) => void): void {
+export function walkIntoFunctions(root: Node, visit: NodeVisitor): void {
   for (const child of childNodes(root)) {
     visit(child);
     walkIntoFunctions(child, visit);
@@ -133,14 +132,7 @@ export function childNodes(node: Node): Node[] {
 }
 
 function isNode(value: unknown): value is Node {
-  return typeof value === "object" && value !== null && typeof (value as { type?: unknown }).type === "string";
-}
-
-/** The class member whose code a node runs in, and that member's class body, as `this` sees it. */
-export interface ThisOwner {
-  body: TSESTree.ClassBody;
-  member: ClassMember;
-  isStatic: boolean;
+  return typeof value === "object" && value !== null && typeof (value as MaybeNode).type === "string";
 }
 
 /**
@@ -216,8 +208,6 @@ export function unwrapTs(expression: TSESTree.Node): TSESTree.Node {
   while (isTsWrapper(current)) current = current.expression;
   return current;
 }
-
-type TsWrapper = TSESTree.TSNonNullExpression | TSESTree.TSAsExpression | TSESTree.TSTypeAssertion | TSESTree.TSSatisfiesExpression;
 
 const TS_WRAPPER_TYPES: ReadonlySet<string> = new Set(["TSNonNullExpression", "TSAsExpression", "TSTypeAssertion", "TSSatisfiesExpression"]);
 

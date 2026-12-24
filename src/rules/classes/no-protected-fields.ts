@@ -1,8 +1,7 @@
 import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
-
-type FieldLike = TSESTree.PropertyDefinition | TSESTree.TSAbstractPropertyDefinition | TSESTree.AccessorProperty | TSESTree.TSAbstractAccessorProperty;
+import type { FieldLike } from "./no-protected-fields.types.ts";
 
 function reportProtectedField(context: Rule.RuleContext, node: unknown): void {
   const field = asTs<FieldLike | TSESTree.TSParameterProperty>(node);

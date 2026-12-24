@@ -7,24 +7,14 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { RuleTester, type Rule } from "eslint";
 import tsParser from "@typescript-eslint/parser";
+import type { TypedCase, TypedRuleCases } from "./run-typed-rule-tests.types.ts";
 
 RuleTester.describe = describe;
 RuleTester.it = it;
 
 const FIXTURE_DIR = fileURLToPath(new URL("./typed-fixture/", import.meta.url));
 
-export interface TypedCase {
-  code: string;
-  name?: string;
-  options?: unknown[];
-}
-
-export interface TypedInvalidCase extends TypedCase {
-  errors: number | Array<Record<string, unknown> | string>;
-  output?: string | null;
-}
-
-export function runTypedRuleTests(ruleName: string, rule: Rule.RuleModule, cases: { valid: Array<TypedCase | string>; invalid: TypedInvalidCase[] }): void {
+export function runTypedRuleTests(ruleName: string, rule: Rule.RuleModule, cases: TypedRuleCases): void {
   const tester = typedRuleTester();
   describe(`${ruleName} under ESLint with type information`, () => {
     tester.run(ruleName, rule, {

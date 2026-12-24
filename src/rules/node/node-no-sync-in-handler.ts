@@ -1,8 +1,9 @@
 import type { Rule, SourceCode } from "eslint";
 import { defineNodeRule } from "../../lib/define-rule.ts";
-import { asTs, type FunctionNode, type TSESTree } from "../../lib/ast.ts";
+import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { shortQuote } from "../../lib/quote.ts";
 import { enclosingFunctions, isMethodCall, methodName, passedFunction } from "./node-calls.ts";
+import type { FunctionNode } from "../../lib/ast.types.ts";
 
 /** The `EventEmitter` methods whose function arguments are event handlers. */
 const LISTENER_METHODS = new Set(["on", "once", "addListener", "prependListener", "prependOnceListener"]);

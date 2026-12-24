@@ -9,7 +9,9 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync } from "node:fs";
 import { join } from "node:path";
 import { ESLint } from "eslint";
-import { ROOT, assertErrorsWithoutFixOrSuggestion, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint, type Report } from "./support.ts";
+import { ROOT, assertErrorsWithoutFixOrSuggestion, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint } from "./support.ts";
+import type { WithoutReactPlugins } from "./react-config.types.ts";
+import type { Report } from "./support.types.ts";
 
 const FIXTURES = join(ROOT, "test", "fixtures", "react");
 
@@ -54,12 +56,6 @@ function reactWarnings(reports: Report[]): string[] {
 const renamed = (from: string, to: string) => (dir: string) => copyFileSync(join(dir, from), join(dir, to));
 
 const OXLINT_EXTENDED_ALONE = 'import { reactExtended } from "@hey-proxie/clean-code-lint/oxlint";\n\nexport default { extends: [reactExtended] };\n';
-
-interface WithoutReactPlugins {
-  lengths: Record<string, number>;
-  recommendedLint: string;
-  extendedLint: string;
-}
 
 /**
  * Imports the built package with both React plugins made unresolvable, as in a project that never installed them, lists every

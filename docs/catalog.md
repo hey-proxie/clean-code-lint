@@ -544,7 +544,7 @@ The README will not say which projects this replaces. The pull request body reco
 
 - **Chapter:** 6 Formatting § Conceptual Affinity, applied to files: things that belong together are kept together, and apart from the rest. The limit is this package's own, not the book's.
 - **Class:** syntax. It also reads the names of the files beside the linted one.
-- **Rule:** `max-files-per-directory`. It reports a directory with more than 20 code files directly in it, once, on the first of them. Tests, fixtures, stories, declarations and configuration files do not count.
+- **Rule:** `max-files-per-directory`. It reports a directory with more than 20 code files directly in it, once, on the first of them. Tests, fixtures, stories, types files (`.types.ts`), declarations and configuration files do not count.
 - **Threshold:** 20 files, **owner sign-off**: about one screen of a file tree.
 - **Existing rules (checked 2026-12-23):** none found. `eslint-plugin-project-structure` limits how deep folders nest and how long paths are, and `eslint-plugin-check-file` checks how folders are named; neither counts files. ESLint, Oxlint, `eslint-plugin-unicorn` and `eslint-plugin-sonarjs` have no such rule either.
 - **Fix:** none. Moving a file breaks the imports in other files, and which files belong together is a decision about the design.

@@ -1,19 +1,10 @@
 import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-import { asTs, type FunctionNode, type TSESTree } from "../../lib/ast.ts";
-import {
-  className,
-  classOfBody,
-  isPrivateField,
-  memberFunction,
-  memberName,
-  parameterProperties,
-  parameterPropertyName,
-  thisMemberName,
-  type ClassMember,
-} from "../../lib/classes.ts";
-
-type Body = TSESTree.ClassBody;
+import { asTs, type TSESTree } from "../../lib/ast.ts";
+import { className, classOfBody, isPrivateField, memberFunction, memberName, parameterProperties, parameterPropertyName, thisMemberName } from "../../lib/classes.ts";
+import type { FunctionNode } from "../../lib/ast.types.ts";
+import type { ClassMember } from "../../lib/classes.types.ts";
+import type { Body } from "./no-trivial-accessors.types.ts";
 
 export default defineRule({
   name: "no-trivial-accessors",

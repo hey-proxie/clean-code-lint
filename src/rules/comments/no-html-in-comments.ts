@@ -1,8 +1,9 @@
 import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-import type { Comment } from "../../lib/ast.ts";
 import { isDirectiveComment } from "../../lib/safe-fix.ts";
 import { lineBreakOf, replaceCommentText, sourceComments } from "../../lib/comment-text.ts";
+import type { Comment } from "../../lib/ast.types.ts";
+import type { TagPairing } from "./no-html-in-comments.types.ts";
 
 /** The formatting tags CMT-09 names, in lower case only: `<T>` and `<B>` are type parameters, not HTML. */
 const TAG = /<\/?(?:p|br|pre|code|b|i|em|strong|tt|ul|ol|li)(?:\s[^<>]*)?\/?>/g;
@@ -13,12 +14,6 @@ const DECODED: Record<string, string> = { "&lt;": "<", "&gt;": ">", "&amp;": "&"
 
 /** A capitalised element (`<List>`, `<Foo.Bar `): the line is a JSX example, so its tags and entities are JSX. */
 const JSX_ELEMENT = /<\p{Lu}[\w.]*[\s/>]/u;
-
-/** The tags found to be formatting so far, and the opening tags still waiting for their closing tag, by tag name. */
-interface TagPairing {
-  formatting: Set<RegExpExecArray>;
-  open: Map<string, RegExpExecArray[]>;
-}
 
 /** Every tag-shaped text in `value`, formatting or not, to tell whether decoding an entity made a new one. */
 const tagCount = (value: string) => [...value.matchAll(TAG)].length;

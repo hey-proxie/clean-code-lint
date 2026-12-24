@@ -1,22 +1,9 @@
 import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
-
-type Options = [{ maxOperands?: number }];
-type Expression = TSESTree.Expression;
+import type { AndOr, ConditionCheck, Expression, Options, Shape } from "./no-complex-condition.types.ts";
 
 const DEFAULT_MAX_OPERANDS = 3;
-
-interface Shape {
-  operators: Set<"&&" | "||">;
-  operands: number;
-}
-
-/** An `&&` or `||` expression; `??` joins values, not conditions. */
-type AndOr = TSESTree.LogicalExpression & { operator: "&&" | "||" };
-
-/** Reports `test` when it mixes `&&` and `||` or joins more than `max` operands; `kind` names the statement it belongs to. */
-type ConditionCheck = (test: Expression | null | undefined, kind: string) => void;
 
 function conditionChecker(context: Rule.RuleContext, max: number): ConditionCheck {
   return (test, kind) => {

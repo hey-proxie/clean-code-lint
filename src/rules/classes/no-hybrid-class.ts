@@ -13,8 +13,7 @@ import {
   thisMemberName,
   walk,
 } from "../../lib/classes.ts";
-
-type Body = TSESTree.ClassBody;
+import type { Body } from "./no-hybrid-class.types.ts";
 
 /**
  * The instance field declarations in class `body` that anyone can write: not `private`, `#`, `protected`, `readonly` or
