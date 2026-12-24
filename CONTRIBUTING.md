@@ -20,6 +20,10 @@ A `typescript` rule is named `ts-<name>`, lives in `src/rules/typescript/`, is b
 
 A `third-party` entry of the catalog is configuration: a typescript-eslint rule goes in `TYPESCRIPT_EXTENDED_RULES` (by its name without `@typescript-eslint/`, with its setting), or in `TYPESCRIPT_TYPE_CHECKED_RULES` when it needs type information, and an `eslint-plugin-promise` rule in `PROMISE_RULES`. Those lists build ESLint's `typescript-extended` and `typescript-extended-type-checked`, and Oxlint's `typescriptExtended`, whose native `typescript` and `promise` plugins have them as `typescript/<name>` and `promise/<name>`. A rule that needs type information has no Oxlint export (ADR 0002). `eslint-plugin-promise` is an optional peer dependency, loaded only when an extended config is read, so the plain `typescript` config never needs it.
 
+## A rule for `recommended-extended`
+
+`recommended-extended` is configuration of `eslint-plugin-unicorn` ([ADR 0006](docs/adr/0006-unicorn-rules-by-principle-and-language.md)). A rule goes in `UNICORN_RULES` in `src/unicorn-rules.ts`, under the entry of [`docs/catalog-recommended-extended.md`](docs/catalog-recommended-extended.md) whose principle it protects, and in that entry's table. That list builds the config for both linters. A rule that contradicts one of ours, or belongs to one language or runtime, goes in the catalog's other tables, with the reason. When an upgrade of the plugin adds a rule, a test fails until the catalog places it.
+
 ## A rule for `node`
 
 A rule earns a place in the opt-in `node` config the same way, with a source on Node: its entry in [`docs/catalog-node.md`](docs/catalog-node.md) quotes *Distributed Systems with Node.js* or *JavaScript: The Definitive Guide* ([ADR 0004](docs/adr/0004-language-configs-with-extended-companions.md)). Its class is `syntax`: a custom rule that needs only the syntax tree and scope analysis, and runs under both linters.

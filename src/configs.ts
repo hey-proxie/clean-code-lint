@@ -1,6 +1,6 @@
 /**
- * What `recommended`, `recommended-type-checked`, `ai`, `typescript`, `typescript-extended`, `typescript-extended-type-checked`,
- * `node`, `node-extended`, `react`, `react-extended` and `jsdoc` turn on, written once as data so the ESLint config and the Oxlint config
+ * What every config but `recommended-extended` (`src/unicorn-rules.ts`) turns on: `recommended`, `recommended-type-checked`, `ai`, `typescript`, `typescript-extended`, `typescript-extended-type-checked`,
+ * `node`, `node-extended`, `react`, `react-extended` and `jsdoc`, written once as data so the ESLint config and the Oxlint config
  * are built from the same list. Every rule is `"error"` (the catalog's decision). Thresholds a source states are its values; the
  * others are the values the catalog's owner sign-off approved. A custom rule's threshold is its own default.
  */
