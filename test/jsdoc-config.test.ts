@@ -89,7 +89,7 @@ describe("the jsdoc config", () => {
   it("ESLint: without eslint-plugin-jsdoc, every config can be listed and recommended lints, and linting with jsdoc says to install it", () => {
     const result = withoutEslintPluginJsdoc();
     assert.deepEqual(Object.keys(result.lengths), [
-      "recommended", "recommended-type-checked", "recommended-extended", "ai", "typescript", "typescript-extended", "typescript-extended-type-checked", "node", "node-extended", "react", "react-extended", "jsdoc", "package-json",
+      "recommended", "recommended-type-checked", "recommended-extended", "ai", "typescript", "typescript-extended", "typescript-extended-type-checked", "node", "node-extended", "browser", "react", "react-extended", "jsdoc", "package-json",
     ]);
     assert.ok(Object.values(result.lengths).every((length) => length > 0), JSON.stringify(result.lengths));
     assert.equal(result.recommendedLint, "ok");

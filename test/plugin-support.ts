@@ -2,13 +2,18 @@
  * What the tests of the plugin against its catalogs, configs and docs share: the docs they read, the registered rules, which
  * config a rule's prefix names, and how to read a markdown table and a config's rules.
  */
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Linter } from "eslint";
 import plugin from "../src/index.ts";
 import { AI_RULE_PREFIX, JSDOC_RULE_PREFIX, NODE_RULE_PREFIX, PACKAGE_JSON_RULE_PREFIX, REACT_RULE_PREFIX, TYPESCRIPT_RULE_PREFIX } from "../src/lib/define-rule.ts";
 import { ROOT } from "./support.ts";
+import type { OxlintRule } from "./recommended-extended.types.ts";
 import type { RegisteredRule } from "./plugin-support.types.ts";
+
+const OXLINT = join(ROOT, "node_modules", "oxlint", "bin", "oxlint");
 
 export const catalog = readFileSync(join(ROOT, "docs", "catalog.md"), "utf8");
 export const aiCatalog = readFileSync(join(ROOT, "docs", "catalog-ai.md"), "utf8");
@@ -17,6 +22,7 @@ export const nodeCatalog = readFileSync(join(ROOT, "docs", "catalog-node.md"), "
 export const reactCatalog = readFileSync(join(ROOT, "docs", "catalog-react.md"), "utf8");
 export const jsdocCatalog = readFileSync(join(ROOT, "docs", "catalog-jsdoc.md"), "utf8");
 export const packageJsonCatalog = readFileSync(join(ROOT, "docs", "catalog-package-json.md"), "utf8");
+export const browserCatalog = readFileSync(join(ROOT, "docs", "catalog-browser.md"), "utf8");
 export const recommendedExtendedCatalog = readFileSync(join(ROOT, "docs", "catalog-recommended-extended.md"), "utf8");
 export const readme = readFileSync(join(ROOT, "README.md"), "utf8");
 export const rules = plugin.rules as unknown as Record<string, RegisteredRule>;
@@ -54,4 +60,12 @@ export function tableCells(line: string): string[] {
 
 export function rulesOf(config: Linter.Config[]): Record<string, unknown> {
   return Object.assign({}, ...config.map((entry) => entry.rules ?? {}));
+}
+
+/** The rules Oxlint turns on when nothing configures it, from its native `unicorn` plugin. */
+export function nativeUnicornDefaults(): string[] {
+  const listed = spawnSync(process.execPath, [OXLINT, "--rules", "--format", "json"], { encoding: "utf8", maxBuffer: 10 ** 8 });
+  assert.equal(listed.status, 0, listed.stderr);
+  const all: OxlintRule[] = JSON.parse(listed.stdout);
+  return all.filter((rule) => rule.scope === "unicorn" && rule.default).map((rule) => rule.value);
 }

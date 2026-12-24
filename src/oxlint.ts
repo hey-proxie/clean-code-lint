@@ -6,7 +6,7 @@
  * `typescript-extended`, used with `extends: [recommended, typescript, typescriptExtended]`. `typescriptExtended` uses Oxlint's
  * native `typescript` and `promise` plugins and loads no JS plugin. `typescript-extended-type-checked` has no Oxlint export, for
  * the same reason as `recommended-type-checked`. `node` and `nodeExtended` are the opt-in configs `node` and `node-extended`,
- * used with `extends: [recommended, node, nodeExtended]`. `nodeExtended` uses Oxlint's native `node` plugin and loads no JS plugin.
+ * used with `extends: [recommended, node, nodeExtended]`. `nodeExtended` uses Oxlint's native `node` plugin, and `eslint-plugin-unicorn`.
  * `react` and `reactExtended` are the opt-in configs `react` and `react-extended`, used with
  * `extends: [recommended, react, reactExtended]`, on the same files as in ESLint. `reactExtended` uses Oxlint's native `react`
  * plugin, which has the rules of both `eslint-plugin-react-hooks` and `eslint-plugin-react`, and loads no JS plugin.
@@ -24,7 +24,7 @@ import {
 } from "./configs.ts";
 import { PACKAGE_NAME } from "./lib/define-rule.ts";
 import { oldestNodeOf } from "./lib/node-version.ts";
-import { OXLINT_NATIVE_DEFAULTS, unicornSettings } from "./unicorn-rules.ts";
+import { BROWSER_RULES, NODE_UNICORN_RULES, OXLINT_NATIVE_DEFAULTS, OXLINT_NATIVE_BROWSER_DEFAULTS, unicornSettings } from "./unicorn-rules.ts";
 
 /**
  * HRM-01 under Oxlint: its `no-unused-vars` covers JavaScript and TypeScript. Its fixes are suggestions, which
@@ -44,14 +44,28 @@ export const recommended = {
   overrides: [{ files: TEST_FILES, rules: { ...TEST_FILE_OFF, ...prefixed(TEST_FILE_RULES) } }],
 };
 
+/** `eslint-plugin-unicorn` itself, under a name that Oxlint does not reserve. */
+const UNICORN_JS = { name: "unicorn-js", specifier: "eslint-plugin-unicorn" };
+
 /**
  * EXT-01 to EXT-11 under Oxlint. Oxlint reserves the name `unicorn` for its native copy of the plugin, which has only some of the
  * rules, so the plugin itself is loaded as `unicorn-js` (ADR 0006), and the native copies that are on by default are turned off.
  * The rules for newer Node versions follow the project Oxlint runs in, as in ESLint.
  */
 export const recommendedExtended = {
-  jsPlugins: [{ name: "unicorn-js", specifier: "eslint-plugin-unicorn" }],
-  rules: { ...pluginSettings("unicorn-js", unicornSettings(oldestNodeOf(process.cwd()))), ...Object.fromEntries(OXLINT_NATIVE_DEFAULTS.map((name) => [`unicorn/${name}`, "off"])) },
+  jsPlugins: [UNICORN_JS],
+  rules: { ...pluginSettings("unicorn-js", unicornSettings(oldestNodeOf(process.cwd()))), ...nativeCopiesOff(OXLINT_NATIVE_DEFAULTS) },
+};
+
+/** The setting that turns off Oxlint's native copy of each of the rules `names`. */
+function nativeCopiesOff(names: readonly string[]): Record<string, string> {
+  return Object.fromEntries(names.map((name) => [`unicorn/${name}`, "off"]));
+}
+
+/** BRW-01 to BRW-05, through `jsPlugins` like `recommendedExtended`. */
+export const browser = {
+  jsPlugins: [UNICORN_JS],
+  rules: { ...pluginRules("unicorn-js", Object.values(BROWSER_RULES).flat()), ...nativeCopiesOff(OXLINT_NATIVE_BROWSER_DEFAULTS) },
 };
 
 export const ai = {
@@ -80,10 +94,14 @@ export const node = {
   rules: prefixed(NODE_RULES),
 };
 
-/** NODE-08 under Oxlint's native `node` plugin: `n/handle-callback-err`, as `node/handle-callback-err`, with the same pattern. */
+/**
+ * NODE-08 under Oxlint's native `node` plugin: `n/handle-callback-err`, as `node/handle-callback-err`, with the same pattern. NODE-11 to
+ * NODE-13 through `jsPlugins`, like `recommendedExtended`.
+ */
 export const nodeExtended = {
   plugins: ["node"],
-  rules: { "node/handle-callback-err": ["error", CALLBACK_ERROR_PATTERN] },
+  jsPlugins: [UNICORN_JS],
+  rules: { "node/handle-callback-err": ["error", CALLBACK_ERROR_PATTERN], ...pluginRules("unicorn-js", NODE_UNICORN_RULES) },
 };
 
 export const react = {
@@ -106,4 +124,4 @@ export const jsdoc = {
   rules: { ...pluginRules("jsdoc", OXLINT_JSDOC_RULES), ...prefixed(JSDOC_SYNTAX_RULES) },
 };
 
-export default { recommended, "recommended-extended": recommendedExtended, ai, typescript, "typescript-extended": typescriptExtended, node, "node-extended": nodeExtended, react, "react-extended": reactExtended, jsdoc };
+export default { recommended, "recommended-extended": recommendedExtended, ai, typescript, "typescript-extended": typescriptExtended, node, "node-extended": nodeExtended, browser, react, "react-extended": reactExtended, jsdoc };

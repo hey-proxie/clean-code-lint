@@ -19,9 +19,11 @@
  *   with `projectService` turned on as in `recommended-type-checked`. Stack it after `typescript`, instead of `typescript-extended`.
  * - `node`: opt-in, the four `node-` rules for Node's event loop and error model (ADR 0004). Stack it after
  *   `recommended`. It needs nothing that `recommended` does not.
- * - `node-extended`: opt-in, `eslint-plugin-n`'s rules that `docs/catalog-node.md` grounds, listed one by one. Stack it after
- *   `node`. `eslint-plugin-n` is an optional peer dependency, loaded only when this config is read, so a project that does not
- *   use `node-extended` does not need it installed; without it, linting with `node-extended` fails with a message to install it.
+ * - `node-extended`: opt-in, the rules of `eslint-plugin-n` and `eslint-plugin-unicorn` that `docs/catalog-node.md` grounds, listed
+ *   one by one. Stack it after `node`. Both plugins are optional peer dependencies, loaded only when this config is read, so a project
+ *   that does not use `node-extended` does not need them; without them, linting with it fails with a message to install them.
+ * - `browser`: opt-in, `eslint-plugin-unicorn`'s rules for code that uses the DOM, which `docs/catalog-browser.md` grounds, listed one
+ *   by one. Stack it after `recommended`. `eslint-plugin-unicorn` is loaded only when this config is read.
  * - `react`: opt-in, the two `react-` rules for React components and hooks (ADR 0004), on `.jsx` and `.tsx` files only.
  *   Stack it after `recommended`. It needs nothing that `recommended` does not, and it keeps `recommended`'s 12-line functions.
  * - `react-extended`: opt-in, `eslint-plugin-react-hooks`' and `eslint-plugin-react`'s rules that `docs/catalog-react.md` grounds,
@@ -46,7 +48,7 @@ import {
 } from "./configs.ts";
 import { PACKAGE_JSON_FILES, PACKAGE_JSON_RULES, PACKAGE_JSON_SYNTAX_RULES } from "./package-json-rules.ts";
 import { oldestNodeOf } from "./lib/node-version.ts";
-import { unicornSettings } from "./unicorn-rules.ts";
+import { BROWSER_RULES, NODE_UNICORN_RULES, unicornSettings } from "./unicorn-rules.ts";
 import type { ConfigBuilder, ConfigName, ModuleWithDefault, WithConfigs } from "./index.types.ts";
 
 const recommended: Linter.Config[] = [
@@ -146,7 +148,21 @@ const nodeExtended = builtOnce((): Linter.Config[] => [
     plugins: { n: loadPeerPlugin("eslint-plugin-n", "node-extended", N_RULE_NAMES) },
     rules: NODE_EXTENDED_RULES as unknown as Linter.RulesRecord,
   },
+  unicornConfig("node-extended", "node-extended/unicorn", NODE_UNICORN_RULES),
 ]);
+
+/** BRW-01 to BRW-05 on every file. */
+const browser = builtOnce((): Linter.Config[] => [unicornConfig("browser", "browser", Object.values(BROWSER_RULES).flat())]);
+
+/** The entry `entryName` of the config `configName`, which turns on the rules `names` of `eslint-plugin-unicorn` on every file. */
+function unicornConfig(configName: string, entryName: string, names: readonly string[]): Linter.Config {
+  return {
+    name: `${PLUGIN_PREFIX}/${entryName}`,
+    files: ALL_FILES,
+    plugins: { unicorn: loadPeerPlugin("eslint-plugin-unicorn", configName, names) },
+    rules: pluginRules("unicorn", names),
+  };
+}
 
 /** TS-01, TS-02, TS-03 and TS-13 on TypeScript files. */
 function typescriptExtendedTypeScriptConfig(): Linter.Config {
@@ -199,13 +215,20 @@ function installMessage(packageName: string, configName: string): string {
   return `The ${configName} config needs ${packageName}: npm install --save-dev ${packageName}`;
 }
 
+/** The stand-ins made so far, by package. */
+const standIns = new Map<string, ESLint.Plugin>();
+
 /**
  * Stands in for `packageName`, an optional peer plugin that is not installed, with `missing` as each of its `ruleNames`.
  * Reading the config, or listing every config, still works; linting with the config that needs it fails, at its first
- * file, with a message that says what to install.
+ * file, with a message that says what to install. Configs that need the same package share one stand-in, because ESLint
+ * refuses two different plugins under one name.
  */
 function missingPeerPlugin(packageName: string, ruleNames: readonly string[], missing: Rule.RuleModule): ESLint.Plugin {
-  return { meta: { name: `${packageName} (not installed)` }, rules: Object.fromEntries(ruleNames.map((name) => [name, missing])) };
+  const standIn = standIns.get(packageName) ?? { meta: { name: `${packageName} (not installed)` }, rules: {} };
+  standIns.set(packageName, standIn);
+  Object.assign(standIn.rules ?? {}, Object.fromEntries(ruleNames.map((name) => [name, missing])));
+  return standIn;
 }
 
 /** TS-01, TS-02, TS-03 and TS-13 on TypeScript files, and TS-11 on every file. */
@@ -330,9 +353,13 @@ const configs: Record<ConfigName, Linter.Config[]> = {
     return typescriptExtendedTypeChecked();
   },
   node,
-  /** A getter, so `eslint-plugin-n` is loaded only by a project that reads `node-extended`. */
+  /** A getter, so `eslint-plugin-n` and `eslint-plugin-unicorn` are loaded only by a project that reads `node-extended`. */
   get "node-extended"() {
     return nodeExtended();
+  },
+  /** A getter, so `eslint-plugin-unicorn` is loaded only by a project that reads `browser`. */
+  get browser() {
+    return browser();
   },
   react,
   /** A getter, so `eslint-plugin-react-hooks` and `eslint-plugin-react` are loaded only by a project that reads `react-extended`. */

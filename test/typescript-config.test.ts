@@ -55,6 +55,7 @@ const ALL_CONFIGS = [
   "typescript-extended-type-checked",
   "node",
   "node-extended",
+  "browser",
   "react",
   "react-extended",
   "jsdoc",

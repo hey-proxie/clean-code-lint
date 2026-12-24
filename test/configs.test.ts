@@ -154,7 +154,7 @@ describe("the configs", () => {
   });
 
   it("Oxlint has no typescript-extended-type-checked export, as it has no recommended-type-checked one", () => {
-    assert.deepEqual(Object.keys(oxlintConfigs), ["recommended", "recommended-extended", "ai", "typescript", "typescript-extended", "node", "node-extended", "react", "react-extended", "jsdoc"]);
+    assert.deepEqual(Object.keys(oxlintConfigs), ["recommended", "recommended-extended", "ai", "typescript", "typescript-extended", "node", "node-extended", "browser", "react", "react-extended", "jsdoc"]);
     assert.deepEqual(Object.keys(oxlintModule).filter((name) => /type.?checked/i.test(name)), []);
   });
 
@@ -178,16 +178,26 @@ describe("the configs", () => {
     assert.deepEqual(plugins, [PLUGIN_PREFIX]);
   });
 
-  it("node-extended turns on n/handle-callback-err with ^(err|error)$, and leaves out n/no-process-exit and n/no-sync", () => {
+  it("node-extended turns on n/handle-callback-err with ^(err|error)$, and leaves out n/no-process-exit and n/no-sync, and three unicorn rules", () => {
     const configured = rulesOf(plugin.configs["node-extended"]);
-    assert.deepEqual(configured, { "n/handle-callback-err": ["error", "^(err|error)$"] });
-    assert.deepEqual(plugin.configs["node-extended"].flatMap((entry) => Object.keys(entry.plugins ?? {})), ["n"]);
+    assert.deepEqual(configured, {
+      "n/handle-callback-err": ["error", "^(err|error)$"],
+      "unicorn/no-new-buffer": "error", "unicorn/prefer-import-meta-properties": "error", "unicorn/prefer-node-protocol": "error",
+    });
+    assert.deepEqual(plugin.configs["node-extended"].flatMap((entry) => Object.keys(entry.plugins ?? {})), ["n", "unicorn"]);
     assert.deepEqual(plugin.configs["node-extended"][0].files, plugin.configs.node[0].files);
     assert.equal(plugin.configs["node-extended"], plugin.configs["node-extended"], "node-extended is built once, like the other configs");
   });
 
-  it("the Oxlint node-extended config runs the rule natively, with the same pattern, and loads no JS plugin", () => {
-    assert.deepEqual(oxlintNodeExtended, { plugins: ["node"], rules: { "node/handle-callback-err": ["error", "^(err|error)$"] } });
+  it("the Oxlint node-extended config runs the callback rule natively, with the same pattern, and the others through jsPlugins", () => {
+    assert.deepEqual(oxlintNodeExtended, {
+      plugins: ["node"],
+      jsPlugins: [{ name: "unicorn-js", specifier: "eslint-plugin-unicorn" }],
+      rules: {
+        "node/handle-callback-err": ["error", "^(err|error)$"],
+        "unicorn-js/no-new-buffer": "error", "unicorn-js/prefer-import-meta-properties": "error", "unicorn-js/prefer-node-protocol": "error",
+      },
+    });
   });
 
   it("react turns on exactly the react- rules, on .jsx and .tsx files only, and they are in no other config of either linter", () => {

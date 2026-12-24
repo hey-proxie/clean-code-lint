@@ -50,6 +50,9 @@ Approving this pull request approves the items below.
 | `node-no-error-message-matching` | NODE-06 | node | syntax | no fix |
 | — | NODE-07 | — | not lintable | — |
 | `n/handle-callback-err` | NODE-08 | node-extended | third-party | none |
+| `unicorn/no-new-buffer` | NODE-11 | node-extended | third-party | the plugin's |
+| `unicorn/prefer-import-meta-properties` | NODE-12 | node-extended | third-party | the plugin's |
+| `unicorn/prefer-node-protocol` | NODE-13 | node-extended | third-party | the plugin's |
 | `ai-no-placeholder-values` | NODE-09 | ai | covered (AI-05) | — |
 | — | NODE-10 | — | not lintable | — |
 
@@ -174,15 +177,38 @@ Topics not reachable in the search budget, whose coverage in the library is unkn
 
 **Recorded in bookCTX:** not yet. This run's machine refuses `search_oreilly` and `request_book` (its connectors allow only the read tools), so the request is left for the person's session. The pull request gives the exact call, with this reason: "The library's Node sources (Distributed Systems with Node.js, JavaScript: The Definitive Guide ch. 16) ground the event loop, uncaught exceptions and rejections, error codes and environment configuration, but a search for graceful shutdown on SIGTERM returned nothing from a Node book; also unsearched: mixed sync/async callbacks, stream back-pressure and pipeline(), module singletons and dependency injection, CJS/ESM interop. catalog-node.md lists these as gaps."
 
+### Node's own names
+
+#### NODE-11 · Create a buffer with a call that says how
+
+- **Source:** Node.js documentation, deprecation DEP0005.
+- **Why:** `new Buffer(value)` makes a copy or an uninitialised buffer, depending on the type of `value`. `Buffer.from()` and `Buffer.alloc()` say which.
+- **Class:** third-party. `eslint-plugin-unicorn` `unicorn/no-new-buffer`. Under Oxlint the plugin is loaded through `jsPlugins`, as `unicorn-js/no-new-buffer` ([ADR 0006](adr/0006-unicorn-rules-by-principle-and-language.md)).
+
+#### NODE-12 · Ask the module where it is
+
+- **Source:** Node.js documentation, ECMAScript modules, `import.meta.dirname`.
+- **Why:** `import.meta.dirname` says in two words what `dirname(fileURLToPath(import.meta.url))` works out. Every Node version this package supports has it.
+- **Class:** third-party. `eslint-plugin-unicorn` `unicorn/prefer-import-meta-properties`. Under Oxlint the plugin is loaded through `jsPlugins`, as `unicorn-js/prefer-import-meta-properties` ([ADR 0006](adr/0006-unicorn-rules-by-principle-and-language.md)).
+
+#### NODE-13 · Name a built-in module with `node:`
+
+- **Source:** Node.js documentation, Modules, `node:` imports.
+- **Why:** `node:path` cannot be mistaken for a package from npm.
+- **Class:** third-party. `eslint-plugin-unicorn` `unicorn/prefer-node-protocol`. Under Oxlint the plugin is loaded through `jsPlugins`, as `unicorn-js/prefer-node-protocol` ([ADR 0006](adr/0006-unicorn-rules-by-principle-and-language.md)).
+
 ## Extended configs
 
-`node-extended` turns on the `third-party` entry. It applies to `ALL_FILES` like `node`, and stacks on it: `[...recommended, ...node, ...nodeExtended]`. It needs no type information, so there is no `node-extended-type-checked`.
+`node-extended` turns on the `third-party` entries. It applies to `ALL_FILES` like `node`, and stacks on it: `[...recommended, ...node, ...nodeExtended]`. It needs no type information, so there is no `node-extended-type-checked`.
 
 ### `node-extended`
 
 | Rule | Setting | Files | Entry |
 | --- | --- | --- | --- |
 | `n/handle-callback-err` | `["error", "^(err\|error)$"]` | `ALL_FILES` | NODE-08 |
+| `unicorn/no-new-buffer` | `"error"` | `ALL_FILES` | NODE-11 |
+| `unicorn/prefer-import-meta-properties` | `"error"` | `ALL_FILES` | NODE-12 |
+| `unicorn/prefer-node-protocol` | `"error"` | `ALL_FILES` | NODE-13 |
 
 Left out on purpose: `n/no-process-exit` (Conflicts, item 1) and `n/no-sync` (Conflicts, item 2). `eslint-plugin-n`'s presets are not used, so no rule is turned on that no entry here grounds.
 
@@ -191,13 +217,17 @@ Left out on purpose: `n/no-process-exit` (Conflicts, item 1) and `n/no-sync` (Co
 The pattern is `package.json`'s `peerDependenciesMeta`, where `eslint`, `oxlint` and `typescript-eslint` are already `optional: true`.
 
 - `eslint-plugin-n`: new, `optional: true`. Its version range is set by the build ticket.
+- `eslint-plugin-unicorn`: already optional, for `recommended-extended`.
 
 ### Oxlint mapping
 
-The Oxlint export of `node-extended` uses Oxlint's native `node` plugin (`plugins: ["node"]`) and loads no JS plugin.
+The Oxlint export of `node-extended` uses Oxlint's native `node` plugin (`plugins: ["node"]`), and loads `eslint-plugin-unicorn` through `jsPlugins`.
 
 | ESLint rule | Oxlint | Note |
 | --- | --- | --- |
 | `n/handle-callback-err` | `node/handle-callback-err` | native, checked with the pattern `"^(err\|error)$"` |
+| `unicorn/no-new-buffer` | `unicorn-js/no-new-buffer` | through `jsPlugins` |
+| `unicorn/prefer-import-meta-properties` | `unicorn-js/prefer-import-meta-properties` | through `jsPlugins` |
+| `unicorn/prefer-node-protocol` | `unicorn-js/prefer-node-protocol` | through `jsPlugins` |
 
 "Checked" means: run with Oxlint 1.92.0, the version this repository pins, on 2026-11-06, against a file with the case in it. `eslint-plugin-n` is not installed in this repository, so its behaviour on the same case is checked by the build ticket.

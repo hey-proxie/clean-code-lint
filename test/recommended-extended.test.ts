@@ -13,14 +13,12 @@ import { Linter } from "eslint";
 import unicorn from "eslint-plugin-unicorn";
 import plugin from "../src/index.ts";
 import { recommendedExtended } from "../src/oxlint.ts";
-import { NEWER_NODE_RULES, OXLINT_NATIVE_DEFAULTS, UNICORN_RULES, UNICORN_SETTINGS, unicornSettings } from "../src/unicorn-rules.ts";
-import { readme, recommendedExtendedCatalog, rulesOf, tableCells } from "./plugin-support.ts";
+import { BROWSER_RULES, NEWER_NODE_RULES, NODE_UNICORN_RULES, OXLINT_NATIVE_DEFAULTS, UNICORN_RULES, UNICORN_SETTINGS, unicornSettings } from "../src/unicorn-rules.ts";
+import { nativeUnicornDefaults, readme, recommendedExtendedCatalog, rulesOf, tableCells } from "./plugin-support.ts";
 import { ROOT, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint, workDirectory } from "./support.ts";
-import type { OxlintRule } from "./recommended-extended.types.ts";
 import type { Report } from "./support.types.ts";
 
 const FIXTURES = join(ROOT, "test", "fixtures", "recommended-extended");
-const OXLINT = join(ROOT, "node_modules", "oxlint", "bin", "oxlint");
 
 /** The rule each fixture file breaks, by its name without a prefix. `clean.ts` breaks none. */
 const EXPECTED: Record<string, string[]> = {
@@ -94,7 +92,7 @@ describe("the recommended-extended config", () => {
   });
 
   it("Oxlint: turns off exactly the native copies that are on by default, so nothing is reported twice", () => {
-    const expected = nativeDefaults().filter((name) => name in UNICORN_SETTINGS).sort();
+    const expected = nativeUnicornDefaults().filter((name) => name in UNICORN_SETTINGS).sort();
     assert.ok(expected.length > 0, "Oxlint listed no native default");
     assert.deepEqual([...OXLINT_NATIVE_DEFAULTS].sort(), expected);
     const off = Object.entries(recommendedExtended.rules).filter(([, setting]) => setting === "off").map(([name]) => name);
@@ -109,14 +107,6 @@ describe("the recommended-extended config", () => {
     assert.deepEqual(Object.keys(rulesOf(plugin.configs["recommended-type-checked"])).filter((name) => name in eslint), []);
   });
 });
-
-/** The rules Oxlint turns on when nothing configures it, from its native `unicorn` plugin. */
-function nativeDefaults(): string[] {
-  const listed = spawnSync(process.execPath, [OXLINT, "--rules", "--format", "json"], { encoding: "utf8", maxBuffer: 10 ** 8 });
-  assert.equal(listed.status, 0, listed.stderr);
-  const all: OxlintRule[] = JSON.parse(listed.stdout);
-  return all.filter((rule) => rule.scope === "unicorn" && rule.default).map((rule) => rule.value);
-}
 
 const NODE_24_RULES = [...NEWER_NODE_RULES["24.0.0"]];
 const NODE_26_RULES = [...NODE_24_RULES, ...NEWER_NODE_RULES["26.0.0"]];
@@ -189,6 +179,12 @@ describe("the recommended-extended catalog", () => {
   it("places every rule of the installed plugin exactly once", () => {
     const current = Object.entries(unicorn.rules ?? {}).filter(([, rule]) => !rule.meta?.deprecated).map(([name]) => name);
     assert.deepEqual([...firstCells(entries), ...newer, ...leftOut, ...elsewhere].sort(), current.sort());
+  });
+
+  it("puts under Node and the browser exactly the rules node-extended and browser turn on", () => {
+    const row = (where: string) => unicornNames(recommendedExtendedCatalog.split("\n").find((line) => line.startsWith(`| ${where} |`)) ?? "");
+    assert.deepEqual(row("Node"), [...NODE_UNICORN_RULES]);
+    assert.deepEqual(row("Browser"), Object.values(BROWSER_RULES).flat().sort());
   });
 
   it("counts the rules of each entry as they are, as the README does", () => {

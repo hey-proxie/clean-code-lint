@@ -15,7 +15,7 @@ import type { Report } from "./support.types.ts";
 const FIXTURES = join(ROOT, "test", "fixtures", "node");
 
 /** The rules this ticket is about: the `node-` rules, the callback-error rule under either linter, and the two `node-extended` leaves out. */
-const NODE_RELATED = /^(clean-code\/node-|n\/|node\/)|no-process-exit|no-sync/;
+const NODE_RELATED = /^(clean-code\/node-|n\/|node\/|unicorn(-js)?\/)|no-process-exit|no-sync/;
 
 /** What `recommended` and `node` report in each fixture file, once per report, under either linter. */
 const NODE_EXPECTED: Record<string, string[]> = {
@@ -25,9 +25,13 @@ const NODE_EXPECTED: Record<string, string[]> = {
   "src/tick.ts": ["clean-code/node-no-recursive-next-tick"],
 };
 
-/** `node-extended` adds the two callbacks that never check their error, reported by `callbackRule`; the one that does is not reported. */
-function extendedExpected(callbackRule: string): Record<string, string[]> {
-  return { "src/callback.ts": [callbackRule, callbackRule], ...NODE_EXPECTED };
+/**
+ * `node-extended` adds the two callbacks that never check their error, reported by `callbackRule`; the one that does is not reported. Its
+ * other rules, under `prefix`, report the built-in module without `node:`, the directory worked out from the URL, and `new Buffer()`.
+ */
+function extendedExpected(callbackRule: string, prefix: string): Record<string, string[]> {
+  const ownNames = ["no-new-buffer", "prefer-import-meta-properties", "prefer-node-protocol"].map((name) => `${prefix}/${name}`);
+  return { "src/callback.ts": [callbackRule, callbackRule], ...NODE_EXPECTED, "src/own-names.ts": ownNames };
 }
 
 function nodeReports(reports: Report[]): Record<string, string[]> {
@@ -100,13 +104,13 @@ describe("the node config", () => {
     const oxlintReports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], readmeBlock("oxlint")));
     assert.deepEqual(nodeReports(eslintReports), {});
     assert.deepEqual(nodeReports(oxlintReports), {});
-    assert.equal(eslintReports.filter((report) => report.file.startsWith("src/")).length, 5, "ESLint did not lint every fixture, so this check could not fail");
+    assert.equal(eslintReports.filter((report) => report.file.startsWith("src/")).length, 6, "ESLint did not lint every fixture, so this check could not fail");
   });
 
   it("ESLint: without eslint-plugin-n, every config can be listed and recommended lints, and linting with node-extended says to install it", () => {
     const result = withoutEslintPluginN();
     assert.deepEqual(Object.keys(result.lengths), [
-      "recommended", "recommended-type-checked", "recommended-extended", "ai", "typescript", "typescript-extended", "typescript-extended-type-checked", "node", "node-extended", "react", "react-extended", "jsdoc", "package-json",
+      "recommended", "recommended-type-checked", "recommended-extended", "ai", "typescript", "typescript-extended", "typescript-extended-type-checked", "node", "node-extended", "browser", "react", "react-extended", "jsdoc", "package-json",
     ]);
     assert.ok(Object.values(result.lengths).every((length) => length > 0), JSON.stringify(result.lengths));
     assert.equal(result.recommendedLint, "ok");
@@ -118,19 +122,19 @@ describe("the node-extended config", () => {
   it("ESLint: n/handle-callback-err reports the callbacks that never check err or error, and no-process-exit and n/no-sync stay off", async () => {
     const reports = await onFixtures(FIXTURES, runEslintWithConfigFile, { eslintConfig: readmeBlock("eslint-node-extended") });
     assertNoParseErrors(reports);
-    assert.deepEqual(nodeReports(reports), extendedExpected("n/handle-callback-err"));
+    assert.deepEqual(nodeReports(reports), extendedExpected("n/handle-callback-err", "unicorn"));
   });
 
   it("Oxlint: node/handle-callback-err reports the same callbacks natively, and no-process-exit and no-sync stay off", async () => {
     const reports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], readmeBlock("oxlint-node-extended")));
     assertNoParseErrors(reports);
-    assert.deepEqual(nodeReports(reports), extendedExpected("node/handle-callback-err"));
+    assert.deepEqual(nodeReports(reports), extendedExpected("node/handle-callback-err", "unicorn-js"));
   });
 
-  it("Oxlint: nodeExtended alone loads no JS plugin, and its ^(err|error)$ pattern is what reports the callback named error", async () => {
+  it("Oxlint: nodeExtended alone runs no rule of this plugin, and its ^(err|error)$ pattern is what reports the callback named error", async () => {
     const alone = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], OXLINT_EXTENDED_ALONE));
     const byDefault = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], OXLINT_DEFAULT_PATTERN));
-    assert.deepEqual(nodeReports(alone), { "src/callback.ts": ["node/handle-callback-err", "node/handle-callback-err"] });
+    assert.deepEqual(nodeReports(alone)["src/callback.ts"], ["node/handle-callback-err", "node/handle-callback-err"]);
     assert.deepEqual(nodeReports(byDefault), { "src/callback.ts": ["node/handle-callback-err"] });
     assert.deepEqual(alone.flatMap((report) => report.rules).filter((rule) => rule.startsWith("clean-code/")), []);
   });
