@@ -48,6 +48,7 @@ function typescriptReports(reports: Report[]): Record<string, string[]> {
 const ALL_CONFIGS = [
   "recommended",
   "recommended-type-checked",
+  "recommended-extended",
   "ai",
   "typescript",
   "typescript-extended",
@@ -69,7 +70,7 @@ const OXLINT_EXTENDED_ALONE = 'import { typescriptExtended } from "@hey-proxie/c
 function withoutOptionalPlugins(): WithoutOptionalPlugins {
   const script = `
 import { registerHooks } from "node:module";
-const OPTIONAL = new Set(["eslint-plugin-promise", "eslint-plugin-n", "eslint-plugin-react", "eslint-plugin-react-hooks", "eslint-plugin-jsdoc"]);
+const OPTIONAL = new Set(["eslint-plugin-promise", "eslint-plugin-n", "eslint-plugin-react", "eslint-plugin-react-hooks", "eslint-plugin-jsdoc", "eslint-plugin-unicorn"]);
 registerHooks({
   resolve(specifier, context, next) {
     if (OPTIONAL.has(specifier)) throw Object.assign(new Error("Cannot find module '" + specifier + "'"), { code: "MODULE_NOT_FOUND" });

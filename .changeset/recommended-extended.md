@@ -1,0 +1,5 @@
+---
+"@hey-proxie/clean-code-lint": minor
+---
+
+An opt-in `recommended-extended` config, with 262 rules of `eslint-plugin-unicorn`, each chosen for the clean code principle it protects (`docs/catalog-recommended-extended.md`): full names instead of abbreviations, early returns instead of nesting, `for…of` instead of index loops, copies instead of changes to a caller's array, and built-ins that name the operation. The catalog places every rule of the plugin: the 70 left out have a reason, such as `no-null` and `no-process-exit`, which contradict our own rules, and 54 for Node, the browser, CSS, HTML, JSON and Markdown wait for the config of their own language. ESLint gets `configs["recommended-extended"]`, with the rules as `unicorn/<name>`; Oxlint the `recommendedExtended` export of `@hey-proxie/clean-code-lint/oxlint`, with the same rules as `unicorn-js/<name>`, because Oxlint reserves `unicorn`, and with its native copies of them off. `eslint-plugin-unicorn` 81 is a new optional peer dependency, needed only by `recommended-extended`. Every other config is unchanged.

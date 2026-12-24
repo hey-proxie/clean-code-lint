@@ -11,6 +11,7 @@ export interface ModuleWithDefault {
 export type ConfigName =
   | "recommended"
   | "recommended-type-checked"
+  | "recommended-extended"
   | "ai"
   | "typescript"
   | "typescript-extended"

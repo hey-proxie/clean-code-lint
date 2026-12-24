@@ -7,6 +7,7 @@ The rules catch what makes code hard to read, test and change: names that mislea
 - 37 rules of its own, and the built-in rules that check size and shape (function length, parameters, nesting, complexity, file length), with the defaults explained in the [catalog](docs/catalog.md).
 - One codebase for ESLint and Oxlint: every rule's tests run under both.
 - TypeScript, JavaScript, JSX and TSX.
+- An opt-in `recommended-extended` config, which adds 262 rules of `eslint-plugin-unicorn`: no abbreviations, early returns, no hand-written index loops, no hidden mutation, and more.
 - An opt-in `ai` config, with five more rules for the habits of AI-generated code. `recommended` does not turn it on.
 - An opt-in `typescript` config, with four rules for the TypeScript type system, one of which keeps types in types files, and strict equality, and `typescript-extended` and `typescript-extended-type-checked` companions that add typescript-eslint's and `eslint-plugin-promise`'s rules for type assertions, `any`, directives and promises.
 - An opt-in `node` config, with four rules for Node's event loop and error model, and a `node-extended` companion that adds `eslint-plugin-n`'s callback-error check.
@@ -18,7 +19,8 @@ The rules catch what makes code hard to read, test and change: names that mislea
 - Node.js 22.18 or later.
 - ESLint 10 or later, with flat config, **or** Oxlint 1.92 or later.
 - With ESLint: typescript-eslint 8.72.1 or later in 8.x, for `recommended` too, since it parses the TypeScript files. `recommended-type-checked` also needs a `tsconfig.json`.
-- With Oxlint: nothing else. Oxlint doesn't need ESLint or typescript-eslint.
+- With Oxlint: nothing else, except for `recommended-extended`. Oxlint doesn't need ESLint or typescript-eslint.
+- For `recommended-extended`, with either linter: `eslint-plugin-unicorn` 81 or later. It needs ESLint 10.4 or later, which npm installs with it.
 - For `typescript-extended` and `typescript-extended-type-checked` with ESLint only: `eslint-plugin-promise` 7.2 or later. Nothing else needs it, and Oxlint runs the same rule natively. `typescript-extended-type-checked` also needs a `tsconfig.json`.
 - For `node-extended` with ESLint only: `eslint-plugin-n` 17 or later. Nothing else needs it, and Oxlint runs the same rule natively.
 - For `react-extended` with ESLint only: `eslint-plugin-react-hooks` 6 or later and `eslint-plugin-react` 7.37 or later. Nothing else needs them, and Oxlint runs the same rules natively.
@@ -82,6 +84,36 @@ export default { extends: [recommended] };
 ```
 
 and run `oxlint -c oxlint.config.ts`. The Oxlint config has the same rules as ESLint's `recommended`, under Oxlint's names, and loads this plugin's rules through `jsPlugins`. The five type-aware rules are not in it, nor are `jsdoc`'s `check-param-names` and `no-types`, which Oxlint does not have.
+
+## The `recommended-extended` config
+
+`recommended-extended` is an opt-in config of 262 rules from `eslint-plugin-unicorn`, each chosen for the clean code principle it protects. They ask for full names instead of abbreviations, guard clauses instead of nesting, `for…of` instead of index loops, and copies instead of changes to a caller's array. [`docs/catalog-recommended-extended.md`](docs/catalog-recommended-extended.md) lists every rule with its principle, and gives the reason for each rule of the plugin that is left out.
+
+With either linter, install `eslint-plugin-unicorn`, an optional peer dependency that only `recommended-extended` needs:
+
+```sh
+npm install --save-dev eslint-plugin-unicorn
+```
+
+and add `recommended-extended` after `recommended`. In ESLint:
+
+<!-- setup: eslint-recommended-extended -->
+```js
+import cleanCode from "@hey-proxie/clean-code-lint";
+
+export default [...cleanCode.configs.recommended, ...cleanCode.configs["recommended-extended"]];
+```
+
+In Oxlint, where the rules are named `unicorn-js/<name>`, because Oxlint reserves `unicorn`:
+
+<!-- setup: oxlint-recommended-extended -->
+```ts
+import { recommended, recommendedExtended } from "@hey-proxie/clean-code-lint/oxlint";
+
+export default { extends: [recommended, recommendedExtended] };
+```
+
+Many of these rules have fixes of their own, which `--fix` applies. This package has not reviewed those fixes, so read the diff.
 
 ## The `ai` config
 
@@ -419,6 +451,24 @@ Every rule's page says why the rule matters, and where it comes from; an `ai` ru
 
 `no-command-query-mix` is in `recommended`; `recommended-type-checked` also turns on its `checkMethodCalls` option.
 
+### In `recommended-extended`
+
+All from `eslint-plugin-unicorn`. The [catalog](docs/catalog-recommended-extended.md) lists every rule.
+
+| Entry | Principle | Rules | For example |
+| --- | --- | --- | --- |
+| EXT-01 | Names say what they mean | 8 | `name-replacements`, `consistent-boolean-name` |
+| EXT-02 | Return early and keep the main path flat | 14 | `prefer-early-return`, `prefer-continue` |
+| EXT-03 | Conditions are positive and simple | 23 | `no-negated-condition`, `no-nested-ternary` |
+| EXT-04 | Declare intent when working with collections | 52 | `no-for-loop`, `prefer-array-find` |
+| EXT-05 | No hidden side effects | 14 | `no-array-sort`, `no-top-level-assignment-in-function` |
+| EXT-06 | Functions ask for little and do one thing | 9 | `max-nested-calls`, `no-object-as-default-parameter` |
+| EXT-07 | Errors keep their meaning | 7 | `prefer-type-error`, `error-message` |
+| EXT-08 | Asynchronous code reads top to bottom | 16 | `prefer-await`, `no-await-in-promise-methods` |
+| EXT-09 | No dead or needless code | 33 | `no-useless-coercion`, `no-unused-builtin-method-return` |
+| EXT-10 | Use the language's own words | 50 | `prefer-structured-clone`, `prefer-string-slice` |
+| EXT-11 | Code does what it appears to do | 36 | `require-array-sort-compare`, `no-unsafe-string-replacement` |
+
 ### In `ai`
 
 | Rule | What it checks | Fix |
@@ -531,7 +581,7 @@ Everything in `typescript-extended`, and, under ESLint only:
 
 ## The catalog
 
-[`docs/catalog.md`](docs/catalog.md) is the record of the rules and where each comes from. It lists each one with its source, and says whether it is checked from syntax, needs type information, is covered by a built-in rule, or cannot be linted, and why. Rules that cannot be linted, such as "one level of abstraction per function", are not in this plugin. The `ai` config's rules have a catalog of their own, [`docs/catalog-ai.md`](docs/catalog-ai.md), and so do the `typescript` config's, [`docs/catalog-typescript.md`](docs/catalog-typescript.md), the `node` config's, [`docs/catalog-node.md`](docs/catalog-node.md), the `react` config's, [`docs/catalog-react.md`](docs/catalog-react.md), and the `jsdoc` config's, [`docs/catalog-jsdoc.md`](docs/catalog-jsdoc.md).
+[`docs/catalog.md`](docs/catalog.md) is the record of the rules and where each comes from. It lists each one with its source, and says whether it is checked from syntax, needs type information, is covered by a built-in rule, or cannot be linted, and why. Rules that cannot be linted, such as "one level of abstraction per function", are not in this plugin. The `recommended-extended` config's rules have a catalog of their own, [`docs/catalog-recommended-extended.md`](docs/catalog-recommended-extended.md), and so do the `ai` config's, [`docs/catalog-ai.md`](docs/catalog-ai.md), the `typescript` config's, [`docs/catalog-typescript.md`](docs/catalog-typescript.md), the `node` config's, [`docs/catalog-node.md`](docs/catalog-node.md), the `react` config's, [`docs/catalog-react.md`](docs/catalog-react.md), and the `jsdoc` config's, [`docs/catalog-jsdoc.md`](docs/catalog-jsdoc.md).
 
 The decisions behind the plugin's shape, such as why `ai` and the language configs are separate from `recommended`, are recorded in [`docs/adr/`](docs/adr/).
 

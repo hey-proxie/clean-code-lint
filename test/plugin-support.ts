@@ -16,6 +16,7 @@ export const typescriptCatalog = readFileSync(join(ROOT, "docs", "catalog-typesc
 export const nodeCatalog = readFileSync(join(ROOT, "docs", "catalog-node.md"), "utf8");
 export const reactCatalog = readFileSync(join(ROOT, "docs", "catalog-react.md"), "utf8");
 export const jsdocCatalog = readFileSync(join(ROOT, "docs", "catalog-jsdoc.md"), "utf8");
+export const recommendedExtendedCatalog = readFileSync(join(ROOT, "docs", "catalog-recommended-extended.md"), "utf8");
 export const readme = readFileSync(join(ROOT, "README.md"), "utf8");
 export const rules = plugin.rules as unknown as Record<string, RegisteredRule>;
 export const isAiRule = (name: string) => name.startsWith(AI_RULE_PREFIX);
