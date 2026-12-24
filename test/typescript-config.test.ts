@@ -58,6 +58,7 @@ const ALL_CONFIGS = [
   "react",
   "react-extended",
   "jsdoc",
+  "package-json",
 ];
 
 const OXLINT_EXTENDED_ALONE = 'import { typescriptExtended } from "@hey-proxie/clean-code-lint/oxlint";\n\nexport default { extends: [typescriptExtended] };\n';
@@ -70,7 +71,7 @@ const OXLINT_EXTENDED_ALONE = 'import { typescriptExtended } from "@hey-proxie/c
 function withoutOptionalPlugins(): WithoutOptionalPlugins {
   const script = `
 import { registerHooks } from "node:module";
-const OPTIONAL = new Set(["eslint-plugin-promise", "eslint-plugin-n", "eslint-plugin-react", "eslint-plugin-react-hooks", "eslint-plugin-jsdoc", "eslint-plugin-unicorn"]);
+const OPTIONAL = new Set(["eslint-plugin-promise", "eslint-plugin-n", "eslint-plugin-react", "eslint-plugin-react-hooks", "eslint-plugin-jsdoc", "eslint-plugin-unicorn", "eslint-plugin-package-json"]);
 registerHooks({
   resolve(specifier, context, next) {
     if (OPTIONAL.has(specifier)) throw Object.assign(new Error("Cannot find module '" + specifier + "'"), { code: "MODULE_NOT_FOUND" });

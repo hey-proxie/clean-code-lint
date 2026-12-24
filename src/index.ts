@@ -30,6 +30,9 @@
  *   well-formed, listed one by one, on JavaScript and TypeScript files, with `no-types` on TypeScript files only, and this plugin's
  *   `jsdoc-names-every-parameter`, which checks that a doc comment names every parameter. Stack it after
  *   `recommended`. `eslint-plugin-jsdoc` is an optional peer dependency, loaded only when this config is read.
+ * - `package-json`: opt-in, on `package.json` files only, this plugin's two `package-json-` rules and `eslint-plugin-package-json`'s
+ *   rules that `docs/catalog-package-json.md` grounds, listed one by one. `eslint-plugin-package-json` is an optional peer dependency,
+ *   loaded only when this config is read. Its parser reads the file.
  */
 import { createRequire } from "node:module";
 import type { ESLint, Linter, Rule } from "eslint";
@@ -41,6 +44,7 @@ import {
   TYPE_CHECKED_RULES, TYPESCRIPT_BUILT_IN_RULES, TYPESCRIPT_ESLINT_RULES, TYPESCRIPT_EXTENDED_RULES, TYPESCRIPT_RULES, TYPESCRIPT_TYPE_CHECKED_RULES, pluginRules,
   pluginSettings, prefixed, prefixedOptions,
 } from "./configs.ts";
+import { PACKAGE_JSON_FILES, PACKAGE_JSON_RULES, PACKAGE_JSON_SYNTAX_RULES } from "./package-json-rules.ts";
 import { oldestNodeOf } from "./lib/node-version.ts";
 import { unicornSettings } from "./unicorn-rules.ts";
 import type { ConfigBuilder, ConfigName, ModuleWithDefault, WithConfigs } from "./index.types.ts";
@@ -186,9 +190,13 @@ function missingPeerRule(packageName: string, configName: string, cause: unknown
   return {
     meta: { schema: false },
     create() {
-      throw new Error(`The ${configName} config needs ${packageName}: npm install --save-dev ${packageName}`, { cause });
+      throw new Error(installMessage(packageName, configName), { cause });
     },
   };
+}
+
+function installMessage(packageName: string, configName: string): string {
+  return `The ${configName} config needs ${packageName}: npm install --save-dev ${packageName}`;
 }
 
 /**
@@ -277,6 +285,33 @@ function jsdocTypeScriptConfig(): Linter.Config {
 /** DOC-01 to DOC-03 and DOC-05 on every file, and DOC-04 on TypeScript files only. */
 const jsdoc = builtOnce((): Linter.Config[] => [jsdocAllFilesConfig(), jsdocTypeScriptConfig()]);
 
+/**
+ * The parser `peer`, `eslint-plugin-package-json`, brings for JSON files. Without that plugin nothing here can read JSON, so the
+ * stand-in fails on the first file with the message that says what to install.
+ */
+function packageJsonParser(peer: ESLint.Plugin): Linter.Parser {
+  const preset = peer.configs?.recommended;
+  const parser = preset && "languageOptions" in preset ? preset.languageOptions?.parser : undefined;
+  return (parser as Linter.Parser | undefined) ?? { parseForESLint: () => { throw new Error(installMessage("eslint-plugin-package-json", "package-json")); } };
+}
+
+/** The rules of PKG-03 to PKG-06, by their names in `eslint-plugin-package-json`. */
+const PACKAGE_JSON_PEER_RULES = Object.values(PACKAGE_JSON_RULES).flat();
+
+/** PKG-01 to PKG-06 on every `package.json`. */
+const packageJson = builtOnce((): Linter.Config[] => {
+  const peer = loadPeerPlugin("eslint-plugin-package-json", "package-json", PACKAGE_JSON_PEER_RULES);
+  return [
+    {
+      name: `${PLUGIN_PREFIX}/package-json`,
+      files: PACKAGE_JSON_FILES,
+      plugins: { "package-json": peer, [PLUGIN_PREFIX]: plugin as unknown as ESLint.Plugin },
+      languageOptions: { parser: packageJsonParser(peer) },
+      rules: { ...pluginRules("package-json", PACKAGE_JSON_PEER_RULES), ...prefixed(PACKAGE_JSON_SYNTAX_RULES) },
+    },
+  ];
+});
+
 const configs: Record<ConfigName, Linter.Config[]> = {
   recommended,
   "recommended-type-checked": recommendedTypeChecked,
@@ -307,6 +342,10 @@ const configs: Record<ConfigName, Linter.Config[]> = {
   /** A getter, so `eslint-plugin-jsdoc` is loaded only by a project that reads `jsdoc`. */
   get jsdoc() {
     return jsdoc();
+  },
+  /** A getter, so `eslint-plugin-package-json` is loaded only by a project that reads `package-json`. */
+  get "package-json"() {
+    return packageJson();
   },
 };
 

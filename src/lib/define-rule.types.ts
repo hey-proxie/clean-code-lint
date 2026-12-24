@@ -56,7 +56,7 @@ export interface AiRuleSpec<Options extends unknown[] = unknown[]> extends Omit<
   pattern: AiPattern;
 }
 
-/** A `typescript`, `node`, `react` or `jsdoc` rule: report-only, like an `ai` rule. */
+/** A `typescript`, `node`, `react`, `jsdoc` or `package-json` rule: report-only, like an `ai` rule. */
 export type LanguageRuleSpec<Options extends unknown[] = unknown[]> = Omit<RuleSpec<Options>, "fixable" | "requiresTypeChecking">;
 
 export interface DocsBase {

@@ -7,6 +7,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import plugin from "../src/index.ts";
 import { AI_RULES, JSDOC_RULES, JSDOC_SYNTAX_RULES, JSDOC_TS_RULES, NODE_EXTENDED_RULES, NODE_RULES, PLUGIN_PREFIX, REACT_RULES, SYNTAX_RULES, TEST_FILE_RULES, TYPE_CHECKED_RULES, TYPESCRIPT_RULES } from "../src/configs.ts";
+import { PACKAGE_JSON_SYNTAX_RULES } from "../src/package-json-rules.ts";
 import { docPath, readme, rules, rulesOf, tableCells } from "./plugin-support.ts";
 import { ROOT } from "./support.ts";
 import type { ReadmeRow } from "./readme.types.ts";
@@ -32,6 +33,7 @@ describe("the README", () => {
     ["In `typescript`", TYPESCRIPT_RULES],
     ["In `node`", NODE_RULES],
     ["In `react`", REACT_RULES],
+    ["In `package-json`", PACKAGE_JSON_SYNTAX_RULES],
   ] as const;
 
   for (const [heading, configured] of SECTIONS) {
