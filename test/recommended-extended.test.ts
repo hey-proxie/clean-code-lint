@@ -13,9 +13,9 @@ import { Linter } from "eslint";
 import unicorn from "eslint-plugin-unicorn";
 import plugin from "../src/index.ts";
 import { recommendedExtended } from "../src/oxlint.ts";
-import { OXLINT_NATIVE_DEFAULTS, UNICORN_RULES, UNICORN_SETTINGS } from "../src/unicorn-rules.ts";
+import { NEWER_NODE_RULES, OXLINT_NATIVE_DEFAULTS, UNICORN_RULES, UNICORN_SETTINGS, unicornSettings } from "../src/unicorn-rules.ts";
 import { readme, recommendedExtendedCatalog, rulesOf, tableCells } from "./plugin-support.ts";
-import { ROOT, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint } from "./support.ts";
+import { ROOT, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint, workDirectory } from "./support.ts";
 import type { OxlintRule } from "./recommended-extended.types.ts";
 import type { Report } from "./support.types.ts";
 
@@ -118,8 +118,63 @@ function nativeDefaults(): string[] {
   return all.filter((rule) => rule.scope === "unicorn" && rule.default).map((rule) => rule.value);
 }
 
+const NODE_24_RULES = [...NEWER_NODE_RULES["24.0.0"]];
+const NODE_26_RULES = [...NODE_24_RULES, ...NEWER_NODE_RULES["26.0.0"]];
+
+/** The rules for newer Node versions that `settings` turns on. */
+function newerRulesIn(settings: Record<string, unknown>): string[] {
+  return Object.keys(settings).filter((name) => !(name in UNICORN_SETTINGS));
+}
+
+/** Prints the names of the rules in the `recommended-extended` config of each linter. */
+const PRINT_RULES = `
+import cleanCode from "@hey-proxie/clean-code-lint";
+import { recommendedExtended } from "@hey-proxie/clean-code-lint/oxlint";
+const eslint = Object.assign({}, ...cleanCode.configs["recommended-extended"].map((entry) => entry.rules));
+console.log(JSON.stringify([eslint, recommendedExtended.rules].map((rules) => Object.keys(rules))));
+`;
+
+/** The rules for newer Node versions that each linter's config turns on, when it is loaded in a project with `manifest`. */
+function newerRulesFor(manifest: string): string[][] {
+  const work = workDirectory({ "print-rules.mjs": PRINT_RULES, "project/package.json": manifest });
+  try {
+    return configuredIn(join(work.dir, "project")).map((names) => names.map((name) => name.split("/")[1]).filter((name) => NODE_26_RULES.some((newer) => newer === name)));
+  } finally {
+    work.dispose();
+  }
+}
+
+/** The names `print-rules.mjs` prints when it runs in `dir`. The script is one level up, where this package can be imported by name. */
+function configuredIn(dir: string): string[][] {
+  const run = spawnSync(process.execPath, ["../print-rules.mjs"], { cwd: dir, encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  return JSON.parse(run.stdout);
+}
+
+describe("the rules for newer Node versions", () => {
+  it("are on from the first version that has the feature", () => {
+    assert.deepEqual(newerRulesIn(unicornSettings(null)), []);
+    assert.deepEqual(newerRulesIn(unicornSettings("22.18.0")), []);
+    assert.deepEqual(newerRulesIn(unicornSettings("24.0.0")), NODE_24_RULES);
+    assert.deepEqual(newerRulesIn(unicornSettings("26.1.0")), NODE_26_RULES);
+  });
+
+  it("follow engines.node of the project the linter runs in, in both linters", () => {
+    assert.deepEqual(newerRulesFor('{ "engines": { "node": ">=24" } }'), [NODE_24_RULES, NODE_24_RULES]);
+    assert.deepEqual(newerRulesFor('{ "engines": { "node": "^22.18 || >=24" } }'), [[], []]);
+    assert.deepEqual(newerRulesFor("{}"), [[], []]);
+  });
+
+  it("the catalog lists each one with its version", () => {
+    const rows = catalogPart("## For newer Node versions", "## Left out").split("\n").filter((line) => line.startsWith("| `unicorn/")).map(tableCells);
+    const expected = Object.entries(NEWER_NODE_RULES).flatMap(([since, names]) => names.map((name) => [name, since]));
+    assert.deepEqual(rows.map(([rule, , since]) => [unicornNames(rule)[0], since]), expected);
+  });
+});
+
 describe("the recommended-extended catalog", () => {
   const entries = catalogPart("## Entries", "## Settings");
+  const newer = firstCells(catalogPart("## For newer Node versions", "## Left out"));
   const leftOut = firstCells(catalogPart("## Left out", "## For other configs"));
   const elsewhere = unicornNames(recommendedExtendedCatalog.slice(recommendedExtendedCatalog.indexOf("\n## For other configs")));
 
@@ -133,7 +188,7 @@ describe("the recommended-extended catalog", () => {
 
   it("places every rule of the installed plugin exactly once", () => {
     const current = Object.entries(unicorn.rules ?? {}).filter(([, rule]) => !rule.meta?.deprecated).map(([name]) => name);
-    assert.deepEqual([...firstCells(entries), ...leftOut, ...elsewhere].sort(), current.sort());
+    assert.deepEqual([...firstCells(entries), ...newer, ...leftOut, ...elsewhere].sort(), current.sort());
   });
 
   it("counts the rules of each entry as they are, as the README does", () => {

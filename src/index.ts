@@ -41,7 +41,8 @@ import {
   TYPE_CHECKED_RULES, TYPESCRIPT_BUILT_IN_RULES, TYPESCRIPT_ESLINT_RULES, TYPESCRIPT_EXTENDED_RULES, TYPESCRIPT_RULES, TYPESCRIPT_TYPE_CHECKED_RULES, pluginRules,
   pluginSettings, prefixed, prefixedOptions,
 } from "./configs.ts";
-import { UNICORN_SETTINGS } from "./unicorn-rules.ts";
+import { oldestNodeOf } from "./lib/node-version.ts";
+import { unicornSettings } from "./unicorn-rules.ts";
 import type { ConfigBuilder, ConfigName, ModuleWithDefault, WithConfigs } from "./index.types.ts";
 
 const recommended: Linter.Config[] = [
@@ -115,15 +116,21 @@ function builtOnce(build: ConfigBuilder): ConfigBuilder {
   return () => (built ??= build());
 }
 
-/** EXT-01 to EXT-11 on every file, from `eslint-plugin-unicorn`. */
-const recommendedExtended = builtOnce((): Linter.Config[] => [
-  {
-    name: `${PLUGIN_PREFIX}/recommended-extended`,
-    files: ALL_FILES,
-    plugins: { unicorn: loadPeerPlugin("eslint-plugin-unicorn", "recommended-extended", Object.keys(UNICORN_SETTINGS)) },
-    rules: pluginSettings("unicorn", UNICORN_SETTINGS) as Linter.RulesRecord,
-  },
-]);
+/**
+ * EXT-01 to EXT-11 on every file, from `eslint-plugin-unicorn`, and the rules for newer Node versions that the project ESLint runs
+ * in supports.
+ */
+const recommendedExtended = builtOnce((): Linter.Config[] => {
+  const settings = unicornSettings(oldestNodeOf(process.cwd()));
+  return [
+    {
+      name: `${PLUGIN_PREFIX}/recommended-extended`,
+      files: ALL_FILES,
+      plugins: { unicorn: loadPeerPlugin("eslint-plugin-unicorn", "recommended-extended", Object.keys(settings)) },
+      rules: pluginSettings("unicorn", settings) as Linter.RulesRecord,
+    },
+  ];
+});
 
 /** The rule names under `eslint-plugin-n`'s own prefix, `n/`, which the stand-in for a missing plugin must define. */
 const N_RULE_NAMES = Object.keys(NODE_EXTENDED_RULES).map((rule) => rule.slice("n/".length));

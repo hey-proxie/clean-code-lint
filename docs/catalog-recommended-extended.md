@@ -4,7 +4,7 @@ This catalog is the specification for the opt-in `recommended-extended` config. 
 
 **The test for each rule is which principle it protects**, not how many reports it makes. Many of these principles are in [`docs/catalog.md`](catalog.md) as "not lintable" as a whole: no linter can tell whether a name reveals its intent. These rules check a part of one that can be seen in the code, such as an abbreviation in a name.
 
-`eslint-plugin-unicorn` 81.0.2 has 386 rules, and this catalog places every one: 262 are in `recommended-extended`, 70 are [left out, with the reason](#left-out), and 54 [belong to another language or runtime](#for-other-configs). A test fails when a new version of the plugin adds a rule that is not placed here.
+`eslint-plugin-unicorn` 81.0.2 has 386 rules, and this catalog places every one: 263 are always on in `recommended-extended`, 10 are on [for newer Node versions](#for-newer-node-versions), 59 are [left out, with the reason](#left-out), and 54 [belong to another language or runtime](#for-other-configs). A test fails when a new version of the plugin adds a rule that is not placed here.
 
 Every rule is set to `error` with its default options, except the two under [Settings](#settings). The plugin's own fixes apply under `--fix`. This package's promise that a fix keeps behaviour unchanged covers its own rules; it does not cover these, so read the diff after a fix.
 
@@ -24,7 +24,7 @@ ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its nativ
 | EXT-08 | Asynchronous code reads top to bottom | CD-06 | 16 |
 | EXT-09 | No dead or needless code | HRM-01, CD-06, FP-06 | 33 |
 | EXT-10 | Use the language's own words | CD-06, FP-02, FP-03 | 50 |
-| EXT-11 | Code does what it appears to do | — | 36 |
+| EXT-11 | Code does what it appears to do | — | 37 |
 
 ## Entries
 
@@ -356,6 +356,7 @@ ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its nativ
 | `unicorn/no-invalid-intl-options` | Disallow invalid or ignored Intl options. |
 | `unicorn/no-invalid-property-descriptor` | Disallow invalid property descriptors. |
 | `unicorn/no-invalid-response-options` | Disallow invalid options in `new Response()`, `Response.json()`, and `Response.redirect()`. |
+| `unicorn/no-invalid-temporal-arithmetic` | Disallow statically known invalid Temporal arithmetic. |
 | `unicorn/no-invalid-url-protocol-comparison` | Disallow invalid protocol strings in comparisons with `URL#protocol`. |
 | `unicorn/no-invalid-well-known-symbol-methods` | Disallow invalid implementations of well-known symbol methods. |
 | `unicorn/no-mismatched-map-key` | Disallow checking a Map key before accessing a different key. |
@@ -382,6 +383,25 @@ ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its nativ
 
 - **`unicorn/name-replacements`**: `application` → `app` and `configuration` → `config` are off, because they ask for the abbreviation this rule is against. `i` and `j` are off, because NAM-02 allows a one-letter name in a very short scope, and `name-length-matches-scope` reports the others. `props` and `ref` are off, because they are React's own words (NAM-18).
 - **`unicorn/no-useless-undefined`**: `checkArguments: false`. In TypeScript, an `undefined` passed to a required parameter cannot be left out.
+
+## For newer Node versions
+
+These rules ask for a feature that Node 22 does not have. Each turns on by itself when the project's `package.json` says every Node version it supports has the feature: with `"engines": { "node": ">=24" }`, the rules for 24 are on, and with `>=26` all of them. The oldest version the range allows is what counts, so `^22 || >=24` turns on none.
+
+The config reads the `package.json` nearest to the folder the linter runs in. Without one that gives `engines.node` as a range, none of these rules is on. It does not look at the Node version that runs the linter, because that can differ from the one that runs the code. In a repository with several packages, every package linted in one run gets the same rules.
+
+| Rule | Feature | Node version |
+| --- | --- | --- |
+| `unicorn/prefer-dispose` | `using` declarations | 24.0.0 |
+| `unicorn/prefer-error-is-error` | `Error.isError()` | 24.0.0 |
+| `unicorn/prefer-promise-try` | `Promise.try()` | 24.0.0 |
+| `unicorn/prefer-regexp-escape` | `RegExp.escape()` | 24.0.0 |
+| `unicorn/prefer-get-or-insert-computed` | `Map#getOrInsertComputed()` | 26.0.0 |
+| `unicorn/prefer-iterator-concat` | `Iterator.concat()` | 26.0.0 |
+| `unicorn/prefer-temporal` | `Temporal` | 26.0.0 |
+| `unicorn/prefer-temporal-conversion` | `Temporal` | 26.0.0 |
+| `unicorn/prefer-uint8array-base64` | `Uint8Array#toBase64()` | 26.0.0 |
+| `unicorn/prefer-uint8array-hex` | `Uint8Array#toHex()` | 26.0.0 |
 
 ## Left out
 
@@ -441,22 +461,11 @@ ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its nativ
 | `unicorn/switch-case-break-position` | Enforce consistent `break`/`return`/`continue`/`throw` position in `case` clauses. |
 | `unicorn/template-indent` | Fix whitespace-insensitive template indentation. |
 
-### Needs a newer runtime than Node 22, the oldest this package supports
+### Needs a feature no released Node version has
 
 | Rule | Why |
 | --- | --- |
-| `unicorn/prefer-dispose` | Prefer using `using`/`await using` over manual `try`/`finally` resource disposal. |
-| `unicorn/prefer-error-is-error` | Prefer `Error.isError()` when checking for errors. |
-| `unicorn/prefer-get-or-insert-computed` | Prefer `.getOrInsertComputed()` when the default value has side effects. |
-| `unicorn/prefer-iterator-concat` | Prefer `Iterator.concat(…)` over temporary spread arrays. |
-| `unicorn/prefer-iterator-zip` | Prefer `Iterator.zip()` over parallel-array indexing. |
-| `unicorn/prefer-promise-try` | Prefer `Promise.try()` over promise-wrapping boilerplate. |
-| `unicorn/prefer-regexp-escape` | Prefer `RegExp.escape()` for escaping strings to use in regular expressions. |
-| `unicorn/prefer-temporal` | Prefer `Temporal` over `Date`. |
-| `unicorn/prefer-temporal-conversion` | Prefer direct Temporal conversion methods. |
-| `unicorn/no-invalid-temporal-arithmetic` | Disallow statically known invalid Temporal arithmetic. |
-| `unicorn/prefer-uint8array-base64` | Prefer `Uint8Array#toBase64()` and `Uint8Array.fromBase64()` over legacy base64 conversions and manual postprocessing. |
-| `unicorn/prefer-uint8array-hex` | Prefer `Uint8Array#toHex()` and `Uint8Array.fromHex()` over manual and Buffer hex conversions. |
+| `unicorn/prefer-iterator-zip` | `Iterator.zip` is missing from Node 26 too. |
 
 ### Needs a project's own settings, or unicorn's author leaves it off because it is often wrong
 

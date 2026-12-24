@@ -1,3 +1,5 @@
+import { gte } from "semver";
+
 /**
  * The rules of `eslint-plugin-unicorn` that the opt-in `recommended-extended` config turns on, listed one by one under their entry
  * in `docs/catalog-recommended-extended.md`, by their names without the plugin's `unicorn/` prefix. The catalog also says where
@@ -277,6 +279,7 @@ export const UNICORN_RULES = {
     "no-invalid-intl-options",
     "no-invalid-property-descriptor",
     "no-invalid-response-options",
+    "no-invalid-temporal-arithmetic",
     "no-invalid-url-protocol-comparison",
     "no-invalid-well-known-symbol-methods",
     "no-mismatched-map-key",
@@ -298,6 +301,27 @@ export const UNICORN_RULES = {
     "require-array-sort-compare",
     "require-proxy-trap-boolean-return",
     "require-text-decoder-streaming",
+  ],
+} as const;
+
+/**
+ * The rules that ask for a feature Node gained after 22, by the first version that has it. Each is turned on only for a project
+ * whose `engines.node` starts at that version or later, so no rule asks for code that a supported version cannot run.
+ */
+export const NEWER_NODE_RULES = {
+  "24.0.0": [
+    "prefer-dispose",
+    "prefer-error-is-error",
+    "prefer-promise-try",
+    "prefer-regexp-escape",
+  ],
+  "26.0.0": [
+    "prefer-get-or-insert-computed",
+    "prefer-iterator-concat",
+    "prefer-temporal",
+    "prefer-temporal-conversion",
+    "prefer-uint8array-base64",
+    "prefer-uint8array-hex",
   ],
 } as const;
 
@@ -337,3 +361,12 @@ export const UNICORN_SETTINGS: Record<string, unknown> = {
   ...Object.fromEntries(Object.values(UNICORN_RULES).flat().map((name) => [name, "error"])),
   ...Object.fromEntries(Object.entries(UNICORN_OPTIONS).map(([name, options]) => [name, ["error", options]])),
 };
+
+/**
+ * The settings for a project whose oldest supported Node version is `oldestNode`: `UNICORN_SETTINGS`, and the rules of
+ * `NEWER_NODE_RULES` that version can follow. A project that does not say, for which `oldestNode` is null, gets none of those.
+ */
+export function unicornSettings(oldestNode: string | null): Record<string, unknown> {
+  const supported = Object.entries(NEWER_NODE_RULES).filter(([since]) => oldestNode !== null && gte(oldestNode, since));
+  return { ...UNICORN_SETTINGS, ...Object.fromEntries(supported.flatMap(([, names]) => names).map((name) => [name, "error"])) };
+}
