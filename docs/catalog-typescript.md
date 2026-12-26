@@ -59,6 +59,7 @@ Approving this pull request approves the items below.
 | `ts-no-amd-dependency` | TS-14 | typescript | syntax | no fix |
 | `ts-no-module-augmentation` | TS-15 | typescript | syntax | no fix |
 | `ts-types-in-types-file` | TS-17 | typescript | syntax | no fix |
+| `ts-no-null-and-undefined` | TS-18 | typescript | syntax | no fix |
 | `@typescript-eslint/switch-exhaustiveness-check` | TS-16 | typescript-extended-type-checked | third-party | none |
 
 ## Entries
@@ -206,6 +207,16 @@ Approving this pull request approves the items below.
 - **Existing rules (checked 2026-12-24):** none that fits. `@cbnventures/nova` 0.70.1 has `no-inline-type-annotation`, which accepts only `.d.ts` files as the home of a type, needs ESLint 9 and is not an Oxlint plugin. typescript-eslint's `consistent-type-definitions` chooses between `interface` and `type`, not where they go. ESLint's `no-restricted-syntax` could match the nodes, but a project that sets its own `no-restricted-syntax`, as atomaut does, would replace this setting.
 - **With `max-files-per-directory`:** a `.types.ts` file does not count, or following this rule would break that one.
 - **Fix:** no fix. The change needs a second file, an inline type needs a name, and which types file it belongs in is a decision about the design.
+
+#### TS-18 · Say "nothing" in one way
+
+- **Source:** a defect measured in [hey-proxie/atomaut](https://github.com/hey-proxie/atomaut) on 2026-12-26, not a book ([ADR 0005](adr/0005-scoped-name-and-reasons-in-our-own-words.md)). 338 of its types allow both `null` and `undefined`, and 782 optional fields and parameters allow `null` too. The code that reads them falls back with `?? ""` in function after function, because no type says which of the two can arrive. The owner asked for the rule.
+- **Class:** syntax.
+- **Rule:** `ts-no-null-and-undefined`.
+- **Reports:** a union with both `null` and `undefined` (`string | null | undefined`), wherever it is written; and a parameter, field or property marked `?` whose type allows `null` (`body?: string | null`), since `?` adds `undefined`.
+- **Does not report:** a type with one of the two; a `null` further inside the type, as in `labels?: (string | null)[]`; a type that gets the second one from a named type, which only type information shows.
+- **Where both are meant:** a change to a record, where a field left out keeps its value and `null` clears it. A named union says that better (`{ kind: "keep" } | { kind: "clear" }`). Where the shape is given from outside, as in an API's request, an `eslint-disable-next-line` directive with the reason is right.
+- **Fix:** no fix. Which of the two to keep depends on where the value comes from.
 
 ## Conflicts with `recommended` and `ai`
 

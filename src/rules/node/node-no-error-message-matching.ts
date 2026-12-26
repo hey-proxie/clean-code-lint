@@ -30,7 +30,7 @@ function textTestedMessage(identifier: TSESTree.Identifier): TSESTree.MemberExpr
 }
 
 /** Whether `node` reads the `message` of `error`, written without brackets. */
-function isMessageOf(node: Node | null | undefined, error: TSESTree.Identifier): node is TSESTree.MemberExpression {
+function isMessageOf(node: Node | null, error: TSESTree.Identifier): node is TSESTree.MemberExpression {
   return node?.type === "MemberExpression" && node.object === error && !node.computed && node.property.type === "Identifier" && node.property.name === "message";
 }
 

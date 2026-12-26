@@ -7,9 +7,9 @@ The rules catch what makes code hard to read, test and change: names that mislea
 - 37 rules of its own, and the built-in rules that check size and shape (function length, parameters, nesting, complexity, file length), with the defaults explained in the [catalog](docs/catalog.md).
 - One codebase for ESLint and Oxlint: every rule's tests run under both.
 - TypeScript, JavaScript, JSX and TSX.
-- An opt-in `recommended-extended` config, which adds 263 rules of `eslint-plugin-unicorn`: no abbreviations, early returns, no hand-written index loops, no hidden mutation, and more.
+- An opt-in `recommended-extended` config, which adds 262 rules of `eslint-plugin-unicorn`: no abbreviations, early returns, no hand-written index loops, no hidden mutation, and more.
 - An opt-in `ai` config, with five more rules for the habits of AI-generated code. `recommended` does not turn it on.
-- An opt-in `typescript` config, with four rules for the TypeScript type system, one of which keeps types in types files, and strict equality, and `typescript-extended` and `typescript-extended-type-checked` companions that add typescript-eslint's and `eslint-plugin-promise`'s rules for type assertions, `any`, directives and promises.
+- An opt-in `typescript` config, with five rules for the TypeScript type system, one of which keeps types in types files, and strict equality, and `typescript-extended` and `typescript-extended-type-checked` companions that add typescript-eslint's and `eslint-plugin-promise`'s rules for type assertions, `any`, directives and promises.
 - An opt-in `node` config, with four rules for Node's event loop and error model, and a `node-extended` companion that adds four rules of `eslint-plugin-n` and `eslint-plugin-unicorn`.
 - An opt-in `browser` config, with 34 rules of `eslint-plugin-unicorn` for code that uses the DOM.
 - An opt-in `react` config, with two rules for React state, on `.jsx` and `.tsx` files, and a `react-extended` companion that adds the rules of hooks and the list-key rules.
@@ -95,7 +95,7 @@ and run `oxlint -c oxlint.config.ts`. The Oxlint config has the same rules as ES
 
 ## The `recommended-extended` config
 
-`recommended-extended` is an opt-in config of 263 rules from `eslint-plugin-unicorn`, each chosen for the clean code principle it protects. They ask for full names instead of abbreviations, guard clauses instead of nesting, `for…of` instead of index loops, and copies instead of changes to a caller's array. [`docs/catalog-recommended-extended.md`](docs/catalog-recommended-extended.md) lists every rule with its principle, and gives the reason for each rule of the plugin that is left out.
+`recommended-extended` is an opt-in config of 262 rules from `eslint-plugin-unicorn`, each chosen for the clean code principle it protects. They ask for full names instead of abbreviations, guard clauses instead of nesting, `for…of` instead of index loops, and copies instead of changes to a caller's array. [`docs/catalog-recommended-extended.md`](docs/catalog-recommended-extended.md) lists every rule with its principle, and gives the reason for each rule of the plugin that is left out.
 
 With either linter, install `eslint-plugin-unicorn`, an optional peer dependency that only `recommended-extended` needs:
 
@@ -131,6 +131,26 @@ The config reads the `package.json` nearest to the folder you run the linter in.
 
 Many of these rules have fixes of their own, which `--fix` applies. This package has not reviewed those fixes, so read the diff.
 
+### `recommended-extended-type-checked`
+
+`recommended-extended-type-checked` is `recommended-extended` plus `unicorn/prefer-default-parameters`, which asks for a default parameter in place of `label ?? "none"`. A default does not replace `null`, so the rule is right only when it can see whether a value may be `null`. Like `recommended-type-checked`, it turns on typescript-eslint's project service for TypeScript files. Use it in place of `recommended-extended`:
+
+<!-- setup: eslint-recommended-extended-type-checked -->
+```js
+import cleanCode from "@hey-proxie/clean-code-lint";
+
+export default [
+  ...cleanCode.configs.recommended,
+  ...cleanCode.configs["recommended-extended-type-checked"],
+  {
+    files: ["**/*.{ts,mts,cts,tsx}"],
+    languageOptions: { parserOptions: { tsconfigRootDir: import.meta.dirname } },
+  },
+];
+```
+
+It has no Oxlint export: Oxlint gives a JavaScript plugin no type information.
+
 ## The `ai` config
 
 `ai` is an opt-in config of five rules for the habits AI-generated code brings: comments that narrate code which should describe itself, a `catch` that only logs, stub bodies, emoji, and placeholder strings. Each rule is justified by the habit and the harm it does, in [`docs/catalog-ai.md`](docs/catalog-ai.md). Every `ai` rule is an `error`, and none has a fix. `/** */` doc comments stay allowed.
@@ -157,7 +177,7 @@ export default { extends: [recommended, ai] };
 
 ## The `typescript` config
 
-`typescript` is an opt-in config for the TypeScript type system and for JavaScript's conversions. Its four rules report a definite assignment assertion (`name!: string`), a `/// <amd-dependency />` directive, a `declare module "…"` that augments another module, and a type defined outside a types file (`invoice.types.ts`, `index.types.ts` or a shared `types/`), and it turns on ESLint's `eqeqeq` with `"always"`, so `value == null` is reported too. [`docs/catalog-typescript.md`](docs/catalog-typescript.md) says where each one comes from. Every rule is an `error`, and none of the four has a fix. `typescript` applies to the same JavaScript and TypeScript files as `recommended`, and needs nothing that `recommended` does not.
+`typescript` is an opt-in config for the TypeScript type system and for JavaScript's conversions. Its five rules report a definite assignment assertion (`name!: string`), a `/// <amd-dependency />` directive, a `declare module "…"` that augments another module, a type defined outside a types file (`invoice.types.ts`, `index.types.ts` or a shared `types/`), and a type that allows both `null` and `undefined` (`string | null | undefined`), and it turns on ESLint's `eqeqeq` with `"always"`, so `value == null` is reported too. [`docs/catalog-typescript.md`](docs/catalog-typescript.md) says where each one comes from. Every rule is an `error`, and none of the five has a fix. `typescript` applies to the same JavaScript and TypeScript files as `recommended`, and needs nothing that `recommended` does not.
 
 Add it after `recommended`. In ESLint:
 
@@ -556,7 +576,7 @@ All from `eslint-plugin-unicorn`. The [catalog](docs/catalog-recommended-extende
 | EXT-03 | Conditions are positive and simple | 23 | `no-negated-condition`, `no-nested-ternary` |
 | EXT-04 | Declare intent when working with collections | 52 | `no-for-loop`, `prefer-array-find` |
 | EXT-05 | No hidden side effects | 14 | `no-array-sort`, `no-top-level-assignment-in-function` |
-| EXT-06 | Functions ask for little and do one thing | 9 | `max-nested-calls`, `no-object-as-default-parameter` |
+| EXT-06 | Functions ask for little and do one thing | 8 | `max-nested-calls`, `no-object-as-default-parameter` |
 | EXT-07 | Errors keep their meaning | 7 | `prefer-type-error`, `error-message` |
 | EXT-08 | Asynchronous code reads top to bottom | 16 | `prefer-await`, `no-await-in-promise-methods` |
 | EXT-09 | No dead or needless code | 33 | `no-useless-coercion`, `no-unused-builtin-method-return` |
@@ -580,6 +600,7 @@ All from `eslint-plugin-unicorn`. The [catalog](docs/catalog-recommended-extende
 | [`ts-no-amd-dependency`](docs/rules/typescript/ts-no-amd-dependency.md) | Load a module with `import`, not with a `/// <amd-dependency />` directive. | no |
 | [`ts-no-definite-assignment-assertion`](docs/rules/typescript/ts-no-definite-assignment-assertion.md) | Assign a variable or a class field where it is declared, instead of asserting with `!` that it will be. | no |
 | [`ts-no-module-augmentation`](docs/rules/typescript/ts-no-module-augmentation.md) | Wrap a module and export the wrapper, instead of augmenting the module with `declare module "…"`. | no |
+| [`ts-no-null-and-undefined`](docs/rules/typescript/ts-no-null-and-undefined.md) | Let a type say "nothing" in one way: with `null` or with `undefined`, not with both. | no |
 | [`ts-types-in-types-file`](docs/rules/typescript/ts-types-in-types-file.md) | Define a type in a types file (`invoice.types.ts`, `index.types.ts` or a shared `types/`), and import it where it is used. | no |
 
 `typescript` also turns on ESLint's `eqeqeq`, as `["error", "always"]`, from TS-06; Oxlint runs it natively under the same name.

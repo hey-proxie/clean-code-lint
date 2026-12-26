@@ -8,9 +8,11 @@
  * - `recommended-extended`: opt-in, `eslint-plugin-unicorn`'s rules that `docs/catalog-recommended-extended.md` grounds, listed one
  *   by one (ADR 0006). Stack it after `recommended`. `eslint-plugin-unicorn` is an optional peer dependency, loaded only when this
  *   config is read.
+ * - `recommended-extended-type-checked`: `recommended-extended`, plus the rule of `eslint-plugin-unicorn` that is right only with type
+ *   information, with `projectService` turned on as in `recommended-type-checked`. Use it instead of `recommended-extended`.
  * - `ai`: opt-in and standalone, the five `ai-` rules for the habits of AI-generated code (ADR 0003), with the same parsers as
  *   `recommended`. Stack it after `recommended`, or use it alone.
- * - `typescript`: opt-in, the three `ts-` rules for the TypeScript type system and `eqeqeq` (ADR 0004), on JavaScript and
+ * - `typescript`: opt-in, the `ts-` rules for the TypeScript type system and `eqeqeq` (ADR 0004), on JavaScript and
  *   TypeScript files. Stack it after `recommended`. It needs nothing that `recommended` does not.
  * - `typescript-extended`: opt-in, typescript-eslint's and `eslint-plugin-promise`'s rules that `docs/catalog-typescript.md`
  *   grounds and that need no type information, listed one by one. Stack it after `typescript`. `eslint-plugin-promise` is an
@@ -52,7 +54,7 @@ import {
 } from "./configs.ts";
 import { PACKAGE_JSON_FILES, PACKAGE_JSON_RULES, PACKAGE_JSON_SYNTAX_RULES } from "./package-json-rules.ts";
 import { oldestNodeOf } from "./lib/node-version.ts";
-import { BROWSER_RULES, NODE_UNICORN_RULES, unicornSettings } from "./unicorn-rules.ts";
+import { BROWSER_RULES, NODE_UNICORN_RULES, UNICORN_TYPE_CHECKED_RULES, unicornSettings } from "./unicorn-rules.ts";
 import type { ConfigName, WithConfigs } from "./index.types.ts";
 
 const recommended: Linter.Config[] = [
@@ -132,6 +134,16 @@ const recommendedExtended = builtOnce((): Linter.Config[] => {
     },
   ];
 });
+
+/** `recommended-extended`, and the rules of `eslint-plugin-unicorn` that need the project service's type information. */
+const recommendedExtendedTypeChecked = builtOnce((): Linter.Config[] => [
+  ...recommendedExtended(),
+  {
+    ...unicornConfig("recommended-extended-type-checked", "recommended-extended-type-checked", UNICORN_TYPE_CHECKED_RULES),
+    files: TS_FILES,
+    languageOptions: { parserOptions: { projectService: true } },
+  },
+]);
 
 /** The rule names under `eslint-plugin-n`'s own prefix, `n/`, which the stand-in for a missing plugin must define. */
 const N_RULE_NAMES = Object.keys(NODE_EXTENDED_RULES).map((rule) => rule.slice("n/".length));
@@ -290,6 +302,10 @@ const configs: Record<ConfigName, Linter.Config[]> = {
   /** A getter, so `eslint-plugin-unicorn` is loaded only by a project that reads `recommended-extended`. */
   get "recommended-extended"() {
     return recommendedExtended();
+  },
+  /** A getter, for the same reason as `recommended-extended`'s. */
+  get "recommended-extended-type-checked"() {
+    return recommendedExtendedTypeChecked();
   },
   ai,
   typescript,

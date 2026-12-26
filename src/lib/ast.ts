@@ -13,7 +13,7 @@ export function asTs<T extends Node = Node>(node: unknown): T {
   return node as T;
 }
 
-export function isFunction(node: Node | null | undefined): node is FunctionNode {
+export function isFunction(node: Node | null): node is FunctionNode {
   return node?.type === "FunctionDeclaration" || node?.type === "FunctionExpression" || node?.type === "ArrowFunctionExpression";
 }
 

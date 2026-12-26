@@ -13,4 +13,4 @@ export interface Shape {
 export type AndOr = TSESTree.LogicalExpression & { operator: "&&" | "||" };
 
 /** Reports `test` when it mixes `&&` and `||` or joins more than `max` operands; `kind` names the statement it belongs to. */
-export type ConditionCheck = (test: Expression | null | undefined, kind: string) => void;
+export type ConditionCheck = (test: Expression | null, kind: string) => void;

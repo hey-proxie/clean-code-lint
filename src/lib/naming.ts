@@ -104,7 +104,7 @@ function isAssignmentTo(parent: Node | undefined, identifier: Node): parent is T
  * Whether `node` is an anonymous function or class, which takes the name of the binding it is assigned to (named
  * evaluation): renaming that binding would change the value's `name` property.
  */
-export function isAnonymousFunctionOrClass(node: Node | null | undefined): boolean {
+export function isAnonymousFunctionOrClass(node: Node | null): boolean {
   const value = unwrapTypeScript(node);
   if (!value) return false;
   if (value.type === "ArrowFunctionExpression") return true;
@@ -112,7 +112,7 @@ export function isAnonymousFunctionOrClass(node: Node | null | undefined): boole
 }
 
 /** Removes the TypeScript wrappers (`as`, `satisfies`, `!`, `<T>x`) around `node` that leave the run-time value unchanged. */
-export function unwrapTypeScript(node: Node | null | undefined): Node | null {
+export function unwrapTypeScript(node: Node | null): Node | null {
   return node ? unwrapTs(node) : null;
 }
 

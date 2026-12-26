@@ -10,14 +10,14 @@ import type { ClassMember, ClassNode, KeyForm, MaybeNode, NodeVisitor, ThisOwner
 const SKIPPED_KEYS = new Set(["parent", "loc", "range", "start", "end", "type", "typeAnnotation", "returnType", "typeParameters", "decorators"]);
 
 /** The member `expression` reads when it is `this.x`, `this["x"]`, `this.#x` or `(this as T).x`, or null for anything else. */
-export function thisMemberName(expression: TSESTree.Node | null | undefined): string | null {
+export function thisMemberName(expression: TSESTree.Node | null): string | null {
   const member = expression ? unwrapTs(expression) : null;
   if (member?.type !== "MemberExpression" || !isThis(member.object)) return null;
   return keyName(member.property, { computed: member.computed });
 }
 
 /** Whether `expression` is `this`, also behind `as`, `satisfies`, `!` or an angle-bracket assertion (`return this as this`). */
-export function isThis(expression: TSESTree.Node | null | undefined): boolean {
+export function isThis(expression: TSESTree.Node | null): boolean {
   return expression ? unwrapTs(expression).type === "ThisExpression" : false;
 }
 

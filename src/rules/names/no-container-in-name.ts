@@ -33,12 +33,12 @@ function functionVisitors(check: NameCheck): Rule.RuleListener {
   return { FunctionDeclaration: checkFunction, FunctionExpression: checkFunction, ArrowFunctionExpression: checkFunction };
 }
 
-function checkPattern(check: NameCheck, pattern: Node | null | undefined): void {
+function checkPattern(check: NameCheck, pattern: Node | null): void {
   boundIdentifiers(pattern).forEach(check);
 }
 
 /** The identifiers `pattern` binds: `a`, `{ a, b: c }`, `[d, ...e]`, `f = 1`. */
-function boundIdentifiers(pattern: Node | null | undefined): TSESTree.Identifier[] {
+function boundIdentifiers(pattern: Node | null): TSESTree.Identifier[] {
   if (!pattern) return [];
   if (pattern.type === "Identifier") return [pattern];
   if (pattern.type === "ObjectPattern") return pattern.properties.flatMap((property) => boundIdentifiers(property.type === "Property" ? property.value : property));

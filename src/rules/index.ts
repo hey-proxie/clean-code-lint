@@ -54,6 +54,7 @@ import testAsserts from "./tests/test-asserts.ts";
 import tsNoAmdDependency from "./typescript/ts-no-amd-dependency.ts";
 import tsNoDefiniteAssignmentAssertion from "./typescript/ts-no-definite-assignment-assertion.ts";
 import tsNoModuleAugmentation from "./typescript/ts-no-module-augmentation.ts";
+import tsNoNullAndUndefined from "./typescript/ts-no-null-and-undefined.ts";
 import tsTypesInTypesFile from "./typescript/ts-types-in-types-file.ts";
 import type { CleanCodeRule } from "../lib/define-rule.types.ts";
 import packageJsonNodeVersion from "./package-json/package-json-node-version.ts";
@@ -117,5 +118,6 @@ export const rules: Record<string, CleanCodeRule> = {
   "ts-no-amd-dependency": tsNoAmdDependency,
   "ts-no-definite-assignment-assertion": tsNoDefiniteAssignmentAssertion,
   "ts-no-module-augmentation": tsNoModuleAugmentation,
+  "ts-no-null-and-undefined": tsNoNullAndUndefined,
   "ts-types-in-types-file": tsTypesInTypesFile,
 };

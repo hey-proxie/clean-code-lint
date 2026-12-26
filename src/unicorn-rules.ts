@@ -140,7 +140,6 @@ export const UNICORN_RULES = {
     "no-unnecessary-parameters",
     "no-unreadable-iife",
     "no-useless-recursion",
-    "prefer-default-parameters",
     "prefer-native-coercion-functions",
     "prefer-options-parameter",
   ],
@@ -303,6 +302,13 @@ export const UNICORN_RULES = {
     "require-text-decoder-streaming",
   ],
 } as const;
+
+/**
+ * The rules of `eslint-plugin-unicorn` that are right only with type information, in `recommended-extended-type-checked` only.
+ * Without it `prefer-default-parameters` cannot see that a value may be `null`, which a default parameter does not replace, and
+ * asks for a change that breaks the code: in atomaut it reported 147 of 149 such places, and 9 with type information.
+ */
+export const UNICORN_TYPE_CHECKED_RULES = ["prefer-default-parameters"] as const;
 
 /**
  * The rules that ask for a feature Node gained after 22, by the first version that has it. Each is turned on only for a project

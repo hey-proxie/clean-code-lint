@@ -10,9 +10,9 @@ export interface Documented {
   words: string[] | null;
 }
 
-/** A node that may have an `id`. */
+/** A declaration that names itself in `id`, which is `null` when it has no name. */
 export interface MaybeIdentified {
-  id?: Named | null;
+  id: Named | null;
 }
 
 /** A member whose key may be computed. */
