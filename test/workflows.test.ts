@@ -67,7 +67,7 @@ const runs = (job: string, github: Record<string, unknown>): boolean => evaluate
  */
 function evaluate(expression: string, github: Record<string, unknown>): boolean {
   const operand = String.raw`(?:github(?:\.[A-Za-z_]+)+|'[^']*'|false|null)`;
-  const pathOf = (name: string) => name.split(".").slice(1).reduce<unknown>((value, key) => (value as Record<string, unknown> | null | undefined)?.[key], github) ?? null;
+  const pathOf = (name: string) => name.split(".").slice(1).reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], github) ?? null;
   const js = expression
     .replace(/\s+/g, " ")
     .replace(new RegExp(`(${operand}) (==|!=) (${operand})`, "g"), (...match: string[]) => comparison(match[1], match[2], match[3]))

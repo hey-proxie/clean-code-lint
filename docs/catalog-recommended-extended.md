@@ -4,7 +4,7 @@ This catalog is the specification for the opt-in `recommended-extended` config. 
 
 **The test for each rule is which principle it protects**, not how many reports it makes. Many of these principles are in [`docs/catalog.md`](catalog.md) as "not lintable" as a whole: no linter can tell whether a name reveals its intent. These rules check a part of one that can be seen in the code, such as an abbreviation in a name.
 
-`eslint-plugin-unicorn` 81.0.2 has 386 rules, and this catalog places every one: 263 are always on in `recommended-extended`, 10 are on [for newer Node versions](#for-newer-node-versions), 59 are [left out, with the reason](#left-out), and 54 [belong to another language or runtime](#for-other-configs). A test fails when a new version of the plugin adds a rule that is not placed here.
+`eslint-plugin-unicorn` 81.0.2 has 386 rules, and this catalog places every one: 262 are always on in `recommended-extended`, 1 is on only [with type information](#with-type-information), 10 are on [for newer Node versions](#for-newer-node-versions), 59 are [left out, with the reason](#left-out), and 54 [belong to another language or runtime](#for-other-configs). A test fails when a new version of the plugin adds a rule that is not placed here.
 
 Every rule is set to `error` with its default options, except the two under [Settings](#settings). The plugin's own fixes apply under `--fix`. This package's promise that a fix keeps behaviour unchanged covers its own rules; it does not cover these, so read the diff after a fix.
 
@@ -19,7 +19,7 @@ ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its nativ
 | EXT-03 | Conditions are positive and simple | ONE-04, CD-01, FP-02 | 23 |
 | EXT-04 | Declare intent when working with collections | CD-04, CD-06 | 52 |
 | EXT-05 | No hidden side effects | FH-02, FH-04, FH-11, HRM-02 | 14 |
-| EXT-06 | Functions ask for little and do one thing | FN-04, FN-06, NAM-22 | 9 |
+| EXT-06 | Functions ask for little and do one thing | FN-04, FN-06, NAM-22 | 8 |
 | EXT-07 | Errors keep their meaning | FH-05, FH-07, FH-08 | 7 |
 | EXT-08 | Asynchronous code reads top to bottom | CD-06 | 16 |
 | EXT-09 | No dead or needless code | HRM-01, CD-06, FP-06 | 33 |
@@ -192,7 +192,6 @@ ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its nativ
 | `unicorn/no-unnecessary-parameters` | Disallow parameters that receive the same value at every call. |
 | `unicorn/no-unreadable-iife` | Disallow unreadable IIFEs. |
 | `unicorn/no-useless-recursion` | Disallow simple recursive function calls that can be replaced with a loop. |
-| `unicorn/prefer-default-parameters` | Prefer default parameters and destructuring defaults over reassignment and fallback expressions. |
 | `unicorn/prefer-native-coercion-functions` | Prefer using `String`, `Number`, `BigInt`, `Boolean`, and `Symbol` directly. |
 | `unicorn/prefer-options-parameter` | Prefer an options object over optional positional parameters. |
 
@@ -383,6 +382,14 @@ ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its nativ
 
 - **`unicorn/name-replacements`**: `application` → `app` and `configuration` → `config` are off, because they ask for the abbreviation this rule is against. `i` and `j` are off, because NAM-02 allows a one-letter name in a very short scope, and `name-length-matches-scope` reports the others. `props` and `ref` are off, because they are React's own words (NAM-18).
 - **`unicorn/no-useless-undefined`**: `checkArguments: false`. In TypeScript, an `undefined` passed to a required parameter cannot be left out.
+
+## With type information
+
+This rule is in `recommended-extended-type-checked` only, which is `recommended-extended` with typescript-eslint's project service turned on for TypeScript files. A default parameter replaces `undefined` and not `null`. Without type information the rule cannot see which of the two a value may be, and asks for changes that break the code: of 149 places in atomaut it reported 147, and 9 with type information (measured 2026-12-26). It needs ESLint, since Oxlint gives a JavaScript plugin no type information.
+
+| Rule | What it asks for |
+| --- | --- |
+| `unicorn/prefer-default-parameters` | Prefer default parameters and destructuring defaults over reassignment and fallback expressions. |
 
 ## For newer Node versions
 

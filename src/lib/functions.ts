@@ -73,7 +73,7 @@ const TYPE_WRAPPERS = new Set(["TSAsExpression", "TSSatisfiesExpression", "TSNon
  * Whether `expression` gives `this`: `this`, or `this` behind a type-only wrapper (`this as this`, `this satisfies X`,
  * `this!`, `<this>this`, parentheses), or as the last expression of a sequence.
  */
-export function isThis(expression: Node | null | undefined): boolean {
+export function isThis(expression: Node | null): boolean {
   let current = expression;
   while (current && givesInnerValue(current)) current = innerValue(current);
   return current?.type === "ThisExpression";
@@ -85,8 +85,8 @@ function givesInnerValue(expression: Node): boolean {
 }
 
 /** The expression whose value `expression`, a wrapper or a sequence, gives: the wrapped one, or a sequence's last. */
-function innerValue(expression: Node): Node | undefined {
-  return expression.type === "SequenceExpression" ? expression.expressions.at(-1) : (expression as ExpressionWrapper).expression;
+function innerValue(expression: Node): Node | null {
+  return expression.type === "SequenceExpression" ? expression.expressions.at(-1) ?? null : (expression as ExpressionWrapper).expression;
 }
 
 /** Whether `call` is a direct `eval(…)`, which can read the local scope and `arguments`, and call anything in scope by name. */

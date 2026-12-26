@@ -53,7 +53,7 @@ function oppositeBranch(statement: TSESTree.IfStatement): Statement | null {
 }
 
 /** The boolean literal that the branch `statement` returns: `return true;`, or a block holding only that. */
-function returnedBoolean(statement: Statement | null | undefined): boolean | null {
+function returnedBoolean(statement: Statement | null): boolean | null {
   const only = statement?.type === "BlockStatement" && statement.body.length === 1 ? statement.body[0] : statement;
   if (only?.type !== "ReturnStatement" || only.argument?.type !== "Literal") return null;
   return typeof only.argument.value === "boolean" ? only.argument.value : null;

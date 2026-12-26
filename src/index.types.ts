@@ -12,6 +12,7 @@ export type ConfigName =
   | "recommended"
   | "recommended-type-checked"
   | "recommended-extended"
+  | "recommended-extended-type-checked"
   | "ai"
   | "typescript"
   | "typescript-extended"

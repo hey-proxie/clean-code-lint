@@ -41,7 +41,7 @@ function initAssigns(loop: TSESTree.ForStatement, name: string): boolean {
 }
 
 /** Whether `expression` is a plain assignment to `name`: `name = …`. */
-function assigns(expression: Node | null | undefined, name: string): expression is TSESTree.AssignmentExpression {
+function assigns(expression: Node | null, name: string): expression is TSESTree.AssignmentExpression {
   return expression?.type === "AssignmentExpression" && expression.operator === "=" && expression.left.type === "Identifier" && expression.left.name === name;
 }
 

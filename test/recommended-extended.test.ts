@@ -13,7 +13,7 @@ import { Linter } from "eslint";
 import unicorn from "eslint-plugin-unicorn";
 import plugin from "../src/index.ts";
 import { recommendedExtended } from "../src/oxlint.ts";
-import { BROWSER_RULES, NEWER_NODE_RULES, NODE_UNICORN_RULES, OXLINT_NATIVE_DEFAULTS, UNICORN_RULES, UNICORN_SETTINGS, unicornSettings } from "../src/unicorn-rules.ts";
+import { BROWSER_RULES, NEWER_NODE_RULES, NODE_UNICORN_RULES, OXLINT_NATIVE_DEFAULTS, UNICORN_RULES, UNICORN_SETTINGS, UNICORN_TYPE_CHECKED_RULES, unicornSettings } from "../src/unicorn-rules.ts";
 import { nativeUnicornDefaults, readme, recommendedExtendedCatalog, rulesOf, tableCells } from "./plugin-support.ts";
 import { ROOT, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint, workDirectory } from "./support.ts";
 import type { Report } from "./support.types.ts";
@@ -108,6 +108,30 @@ describe("the recommended-extended config", () => {
   });
 });
 
+const DEFAULT_PARAMETERS_CASES = {
+  "tsconfig.json": '{ "compilerOptions": { "strict": true, "target": "es2022", "module": "esnext", "noEmit": true }, "include": ["src"] }',
+  "src/may-be-null.ts": 'export function label(text: string | null): string {\n  const shown = text ?? "none";\n  return shown;\n}\n',
+  "src/may-be-left-out.ts": 'export function label(text?: string): string {\n  const shown = text ?? "none";\n  return shown;\n}\n',
+};
+
+/** The files in `dir` in which the README's setup for the typed config reports `prefer-default-parameters`. */
+async function askedForDefaults(dir: string): Promise<string[]> {
+  const reports = await runEslintWithConfigFile(dir);
+  assertNoParseErrors(reports);
+  return reports.filter(({ rules }) => rules.includes("unicorn/prefer-default-parameters")).map(({ file }) => file);
+}
+
+describe("the recommended-extended-type-checked config", () => {
+  it("the README's setup asks for a default parameter where the value may be left out, and not where it may be null", async () => {
+    const work = workDirectory({ ...DEFAULT_PARAMETERS_CASES, "eslint.config.js": readmeBlock("eslint-recommended-extended-type-checked") });
+    try {
+      assert.deepEqual(await askedForDefaults(work.dir), ["src/may-be-left-out.ts"]);
+    } finally {
+      work.dispose();
+    }
+  });
+});
+
 const NODE_24_RULES = [...NEWER_NODE_RULES["24.0.0"]];
 const NODE_26_RULES = [...NODE_24_RULES, ...NEWER_NODE_RULES["26.0.0"]];
 
@@ -164,6 +188,7 @@ describe("the rules for newer Node versions", () => {
 
 describe("the recommended-extended catalog", () => {
   const entries = catalogPart("## Entries", "## Settings");
+  const typeChecked = firstCells(catalogPart("## With type information", "## For newer Node versions"));
   const newer = firstCells(catalogPart("## For newer Node versions", "## Left out"));
   const leftOut = firstCells(catalogPart("## Left out", "## For other configs"));
   const elsewhere = unicornNames(recommendedExtendedCatalog.slice(recommendedExtendedCatalog.indexOf("\n## For other configs")));
@@ -176,9 +201,16 @@ describe("the recommended-extended catalog", () => {
     assert.deepEqual(firstCells(entries).sort(), Object.keys(UNICORN_SETTINGS).sort());
   });
 
+  it("lists under type information exactly the rules recommended-extended-type-checked adds", () => {
+    assert.deepEqual(typeChecked, [...UNICORN_TYPE_CHECKED_RULES]);
+    const untyped = rulesOf(plugin.configs["recommended-extended"]);
+    const added = Object.keys(rulesOf(plugin.configs["recommended-extended-type-checked"])).filter((name) => !(name in untyped));
+    assert.deepEqual(added, UNICORN_TYPE_CHECKED_RULES.map((name) => `unicorn/${name}`));
+  });
+
   it("places every rule of the installed plugin exactly once", () => {
     const current = Object.entries(unicorn.rules ?? {}).filter(([, rule]) => !rule.meta?.deprecated).map(([name]) => name);
-    assert.deepEqual([...firstCells(entries), ...newer, ...leftOut, ...elsewhere].sort(), current.sort());
+    assert.deepEqual([...firstCells(entries), ...typeChecked, ...newer, ...leftOut, ...elsewhere].sort(), current.sort());
   });
 
   it("puts under Node and the browser exactly the rules node-extended and browser turn on", () => {

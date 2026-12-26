@@ -6,7 +6,8 @@ export interface TypedCase {
 
 export interface TypedInvalidCase extends TypedCase {
   errors: number | Array<Record<string, unknown> | string>;
-  output?: string | null;
+  /** The code after the fix. Left out when there is no fix. */
+  output?: string;
 }
 
 /** The cases of one type-aware rule. */

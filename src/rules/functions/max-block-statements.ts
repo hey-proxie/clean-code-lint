@@ -26,7 +26,7 @@ function checkIfBlocks(check: BlockCheck, statement: TSESTree.IfStatement): void
 
 function checkTryBlocks(check: BlockCheck, statement: TSESTree.TryStatement): void {
   check(statement.block, "try");
-  check(statement.handler?.body, "catch");
+  check(statement.handler?.body ?? null, "catch");
   check(statement.finalizer, "finally");
 }
 

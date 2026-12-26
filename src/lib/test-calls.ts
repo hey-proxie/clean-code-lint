@@ -33,7 +33,7 @@ export function readTestCall(node: unknown): TestCall | null {
   const kind = BASES.get(read.base.name)!.kind;
   const options = call.arguments.find((argument): argument is TSESTree.ObjectExpression => argument.type === "ObjectExpression") ?? null;
   const last = call.arguments.at(-1);
-  return { call, kind, ...read, options, callback: isFunction(last) ? last : null };
+  return { call, kind, ...read, options, callback: last && isFunction(last) ? last : null };
 }
 
 /** Reads `callee`, such as `it`, `it.skip`, `it.each(table)` or `it.concurrent.only` …, into a base and its modifiers, or `null`. */
@@ -111,5 +111,5 @@ function isTrueLiteral(property: TSESTree.Property | null): boolean {
 export function hookCallback(node: TSESTree.Node, names: ReadonlySet<string>): FunctionNode | null {
   if (node.type !== "CallExpression" || node.callee.type !== "Identifier" || !names.has(node.callee.name)) return null;
   const last = node.arguments.at(-1);
-  return isFunction(last) ? last : null;
+  return last && isFunction(last) ? last : null;
 }

@@ -9,6 +9,7 @@ export interface TypeServices {
 }
 
 export interface ParserServicesShape {
+  // eslint-disable-next-line clean-code/ts-no-null-and-undefined -- typescript-eslint's shape: `null` without type information, and no `program` at all from another parser
   program?: ts.Program | null;
   esTreeNodeToTSNodeMap?: { get: (node: Node) => ts.Node };
 }
