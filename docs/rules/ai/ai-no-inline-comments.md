@@ -1,6 +1,6 @@
 # clean-code/ai-no-inline-comments
 
-Say it in the code, not in a comment: only `/** */` doc comments on declarations, a file overview and tool directives stay.
+Say it in the code, not in a comment: only `/** */` doc comments on declarations, a file overview, tool directives and the reason in an empty block stay.
 
 - **Config:** `ai`
 - **Fix:** no
@@ -21,6 +21,7 @@ It does not report:
 - a `/** */` doc comment directly on a declaration outside any function body: a function, class, variable, export, interface, type alias, enum, namespace, method, field, accessor, property signature, enum member or object literal property;
 - a `/** */` doc comment before the file's first statement: the file's overview;
 - tool directives: `eslint-*`, `oxlint-*`, `@ts-*`, `/// <reference …>`, `prettier-ignore`, `istanbul` and `c8`, `webpack…:` magic comments, `@vite-ignore`, `#__PURE__` and `@__PURE__`, `global`, `/*! … */`, `@license`, `biome-ignore`, `#region` and the other comments tools read;
+- a comment in a block with no statement, such as an empty `catch`: ESLint's `no-empty` asks for a reason there. One in an empty function body is reported, because the function's doc comment can say it;
 - the hashbang (`#!/usr/bin/env node`);
 - a licence header: the first comment of the file, before any code, that names a copyright, a licence or an SPDX identifier;
 - a comment matching one of the `allow` regular expressions.
@@ -48,6 +49,14 @@ for (const user of users) notifyByEmail(user);
 export function invoiceTotal(invoice: Invoice): number {
   // eslint-disable-next-line no-restricted-syntax
   return roundToCents(sum(invoice.lines));
+}
+```
+
+```ts
+try {
+  removeLock();
+} catch {
+  // already gone
 }
 ```
 
