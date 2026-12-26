@@ -20,8 +20,14 @@ runRuleTests("ai-no-inline-comments", rule, {
     { name: "a doc comment on a top-level const", code: "/** The default threshold. */\nconst LIMIT = 5;\nexport default LIMIT;" },
     { name: "the file's overview, before the first statement", code: "/**\n * The invoice helpers.\n */\nimport { a } from './a';\nexport const b = a;" },
     { name: "a comment the `allow` list matches", code: "// WHY: the vendor API returns cents as a string\nconst cents = Number(raw);", options: [{ allow: ["^ ?WHY:"] }] },
+    { name: "the reason in an empty catch, which `no-empty` asks for", code: "try { load(); } catch {\n  // no file yet: the defaults hold\n}" },
+    { name: "a reason of two lines in an empty catch", code: "try { load(); } catch {\n  // no file yet:\n  // the defaults hold\n}" },
+    { name: "a block comment in an empty loop", code: "while (step()) { /* step does the work */ }" },
   ],
   invalid: [
+    { name: "a comment in a catch that has code", code: "try { load(); } catch {\n  // no file yet\n  reset();\n}", output: null, errors: [{ messageId: "comment", line: 2 }] },
+    { name: "a comment beside an empty catch, not in it", code: "// no file yet\ntry { load(); } catch {}", output: null, errors: [{ messageId: "comment", line: 1 }] },
+    { name: "a comment in an empty function body, whose doc comment can say it", code: "export function ignore() {\n  // nothing to do\n}\nexport const skip = () => { /* nothing to do */ };", output: null, errors: 2 },
     {
       name: "a comment that narrates a loop",
       code: `// Loop through the users\n${LOOP}`,

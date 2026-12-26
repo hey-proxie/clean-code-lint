@@ -29,7 +29,7 @@ Every rule in `ai` is set to `error`. The config stands alone: use it after `rec
 #### AI-01 · Narrating comments
 
 - **Rule:** `ai-no-inline-comments`
-- **AI pattern:** a `//` or `/* */` comment above or beside each step, saying what the next line does (`// Loop through the users`, `// Return the result`). Or the same comment written as `/** */` to pass for documentation: a doc comment counts only on a declaration outside any function body, or as the file's overview before the first statement. Documentation lives on declarations, nothing inside a function body.
+- **AI pattern:** a `//` or `/* */` comment above or beside each step, saying what the next line does (`// Loop through the users`, `// Return the result`). Or the same comment written as `/** */` to pass for documentation: a doc comment counts only on a declaration outside any function body, or as the file's overview before the first statement. Documentation lives on declarations, and inside a function body only an empty block says why it is empty.
 - **Harm:** the comment repeats the code, so it is one more thing to read and to keep in step with the code. When the code changes and the comment does not, it misleads. A comment that explains a step also hides that the step wants a name of its own.
 - **Book:** chapter 5 Comments § Comments Do Not Make Up for Bad Code (bookCTX chunk 9): "Clear and expressive code with few comments is far superior to cluttered and complex code with lots of comments." The book's CMT-01 entry rules out a comment-density rule as a *book* rule; this rule is not a density rule, and it is not a book rule.
 - **Companion:** the opt-in [`jsdoc`](catalog-jsdoc.md) config checks the syntax of the doc comments this rule keeps: `@param` names, tag names, empty tags and, in TypeScript, `{type}`s.
@@ -38,6 +38,7 @@ Every rule in `ai` is set to `error`. The config stands alone: use it after `rec
 - **Does not report:**
   - `/** */` doc comments, which document an API and which tools read;
   - tool directives: `eslint-*`, `oxlint-*`, `@ts-*`, `/// <reference …>`, `prettier-ignore`, `istanbul` and `c8`, `webpack…:` magic comments, `@vite-ignore`, `#__PURE__` and `@__PURE__`, `global`, and the rest of what `isDirectiveComment` in `src/lib/safe-fix.ts` recognises (`/*! … */`, `@license`, `biome-ignore`, `#region`, `sourceMappingURL` and others);
+  - a comment in a block with no statement, such as an empty `catch`: ESLint's `no-empty` asks for one there, and no code is there to say why the block is empty. An empty function body is reported, because the function's doc comment can say it;
   - the hashbang;
   - a licence header: the first comment of the file, before any code, that names a copyright, a licence or an SPDX identifier;
   - comments that match one of the `allow` regular expressions.

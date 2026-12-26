@@ -20,13 +20,14 @@ const DOCUMENTED = new Set([
 const FUNCTIONS = new Set(["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression"]);
 
 /**
- * The comments of `sourceCode` the rule reports: all but the licence header, tool directives, `allow` matches and attached
- * doc comments. Code starts at `firstCodeStart`.
+ * The comments of `sourceCode` the rule reports: all but the licence header, tool directives, `allow` matches, attached
+ * doc comments and the reasons of empty blocks. Code starts at `firstCodeStart`.
  */
 function narratingComments(sourceCode: SourceCode, firstCodeStart: number, allow: RegExp[]): Comment[] {
   const comments = sourceComments(sourceCode);
   const header = licenceHeader(comments, firstCodeStart);
-  const isKept = (comment: Comment) => comment === header || isAllowed(comment, allow) || (isDocComment(comment) && isAttachedDoc(sourceCode, comment, firstCodeStart));
+  const isKept = (comment: Comment) => comment === header || isAllowed(comment, allow) || isEmptyBlockReason(sourceCode, comment)
+    || (isDocComment(comment) && isAttachedDoc(sourceCode, comment, firstCodeStart));
   return comments.filter((comment) => !isKept(comment));
 }
 
@@ -42,6 +43,15 @@ function licenceHeader(comments: Comment[], firstCodeStart: number): Comment | u
 /** Whether the rule leaves `comment` alone: a tool directive, or one an `allow` pattern matches. */
 function isAllowed(comment: Comment, allow: RegExp[]): boolean {
   return isDirectiveComment(comment) || allow.some((pattern) => pattern.test(comment.value));
+}
+
+/**
+ * Whether `comment` is in a block of `sourceCode` with no statement, such as an empty `catch`: no code is there to say why, and
+ * ESLint's `no-empty` asks for the comment. A function's empty body is not one, because its doc comment can say why.
+ */
+function isEmptyBlockReason(sourceCode: SourceCode, comment: Comment): boolean {
+  const block = sourceCode.getNodeByRangeIndex(comment.range![0]) as Node | null;
+  return block?.type === "BlockStatement" && block.body.length === 0 && !FUNCTIONS.has(block.parent?.type ?? "");
 }
 
 /**
@@ -75,7 +85,7 @@ function insideFunction(node: Node): boolean {
 export default defineAiRule<[Options]>({
   name: "ai-no-inline-comments",
   type: "suggestion",
-  description: "Say it in the code, not in a comment: only `/** */` doc comments on declarations, a file overview and tool directives stay.",
+  description: "Say it in the code, not in a comment: only `/** */` doc comments on declarations, a file overview, tool directives and the reason in an empty block stay.",
   pattern: {
     entry: "AI-01",
     name: "narrating comments",
