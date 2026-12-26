@@ -4,6 +4,12 @@
 - `test/recommended-extended.test.ts` runs the README's typed setup on a value that may be `null`, which it leaves alone, and on one that may be left out, which it reports.
 - `test/typescript-config.test.ts` runs the README's `typescript` setups on a fixture with `string | null | undefined`.
 
-```sh
-pnpm install --frozen-lockfile && pnpm run typecheck && pnpm run lint && pnpm test
+Acceptance:
+```bash
+set -euo pipefail
+pnpm install --frozen-lockfile
+pnpm run build
+pnpm run typecheck
+pnpm run lint
+pnpm exec rstest run
 ```
