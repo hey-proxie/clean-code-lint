@@ -72,7 +72,7 @@ describe("the README", () => {
 
   it("lists exactly the built-in rules recommended turns on", () => {
     const listed = readmeTable("Built-in rules").map((row) => row.name).sort();
-    const builtIns = Object.keys(rulesOf(plugin.configs.recommended)).filter((name) => !name.startsWith(`${PLUGIN_PREFIX}/`));
+    const builtIns = Object.keys(rulesOf(plugin.configs.recommended)).filter((name) => !name.startsWith(`${PLUGIN_PREFIX}/`) && !name.startsWith("unicorn/"));
     const expected = builtIns.filter((name) => name !== "@typescript-eslint/no-unused-vars").sort();
     assert.deepEqual(listed, expected);
   });

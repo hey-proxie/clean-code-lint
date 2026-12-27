@@ -1,15 +1,15 @@
 # @hey-proxie/clean-code-lint
 
-Lint rules that keep code easy to read and safe to change, for ESLint and Oxlint, with fixes that keep behaviour unchanged.
+Lint rules that keep code easy to read and safe to change, for ESLint and Oxlint. The fixes of its own rules keep behaviour unchanged.
 
 The rules catch what makes code hard to read, test and change: names that mislead, functions that do two things, comments that say nothing, and classes that give their insides away. Every report says three things: what is wrong, why it matters, and what to do instead. That makes the reports something a person or a coding agent can act on without looking anything up. Where a rule can fix what it reports without changing how the code behaves, `--fix` does; where no such fix exists, the rule's doc page says why.
 
 - 37 rules of its own, and the built-in rules that check size and shape (function length, parameters, nesting, complexity, file length), with the defaults explained in the [catalog](docs/catalog.md).
 - One codebase for ESLint and Oxlint: every rule's tests run under both.
 - TypeScript, JavaScript, JSX and TSX.
-- An opt-in `recommended-extended` config, which adds 262 rules of `eslint-plugin-unicorn`: no abbreviations, early returns, no hand-written index loops, no hidden mutation, and more.
+- 262 rules of `eslint-plugin-unicorn`, each chosen for the clean code principle it protects: no abbreviations, early returns, no hand-written index loops, no hidden mutation, and more.
 - An opt-in `ai` config, with five more rules for the habits of AI-generated code. `recommended` does not turn it on.
-- An opt-in `typescript` config, with five rules for the TypeScript type system, one of which keeps types in types files, and strict equality, and `typescript-extended` and `typescript-extended-type-checked` companions that add typescript-eslint's and `eslint-plugin-promise`'s rules for type assertions, `any`, directives and promises.
+- Five rules for the TypeScript type system, one of which keeps types in types files, and strict equality. They are in `recommended`, and in a `typescript` config of their own. Opt-in `typescript-extended` and `typescript-extended-type-checked` companions that add typescript-eslint's and `eslint-plugin-promise`'s rules for type assertions, `any`, directives and promises.
 - An opt-in `node` config, with four rules for Node's event loop and error model, and a `node-extended` companion that adds four rules of `eslint-plugin-n` and `eslint-plugin-unicorn`.
 - An opt-in `browser` config, with 34 rules of `eslint-plugin-unicorn` for code that uses the DOM.
 - An opt-in `react` config, with two rules for React state, on `.jsx` and `.tsx` files, and a `react-extended` companion that adds the rules of hooks and the list-key rules.
@@ -20,19 +20,17 @@ The rules catch what makes code hard to read, test and change: names that mislea
 ## Requirements
 
 - Node.js 22.18 or later.
-- ESLint 10 or later, with flat config, **or** Oxlint 1.92 or later.
+- ESLint 10.4 or later, with flat config, **or** Oxlint 1.92 or later.
 - With ESLint: typescript-eslint 8.72.1 or later in 8.x, for `recommended` too, since it parses the TypeScript files. `recommended-type-checked` also needs a `tsconfig.json`.
-- With Oxlint: nothing else, except for `recommended-extended`. Oxlint doesn't need ESLint or typescript-eslint.
-- For `recommended-extended`, with either linter: `eslint-plugin-unicorn` 81 or later. It needs ESLint 10.4 or later, which npm installs with it.
+- With Oxlint: nothing else. `eslint-plugin-unicorn` comes with this package, and npm installs the ESLint that plugin asks for with it.
 - For `typescript-extended` and `typescript-extended-type-checked` with ESLint only: `eslint-plugin-promise` 7.2 or later. Nothing else needs it, and Oxlint runs the same rule natively. `typescript-extended-type-checked` also needs a `tsconfig.json`.
-- For `node-extended`: `eslint-plugin-unicorn` 81 or later, and with ESLint only, `eslint-plugin-n` 17 or later, whose rule Oxlint runs natively.
-- For `browser`: `eslint-plugin-unicorn` 81 or later.
+- For `node-extended` with ESLint only: `eslint-plugin-n` 17 or later, whose rule Oxlint runs natively.
 - For `react-extended` with ESLint only: `eslint-plugin-react-hooks` 6 or later and `eslint-plugin-react` 7.37 or later. Nothing else needs them, and Oxlint runs the same rules natively.
 - For `jsdoc` with ESLint only: `eslint-plugin-jsdoc` 65 or later. Nothing else needs it, and Oxlint runs two of its four rules natively.
 - For `package-json`, which needs ESLint: `eslint-plugin-package-json` 1.15 or later. That plugin itself needs Node 22.22.2 or later in 22.x, or 24.15 or later.
-- For `css`, which needs ESLint: `@eslint/css` 2.0.1 or later and `eslint-plugin-unicorn` 81 or later.
+- For `css`, which needs ESLint: `@eslint/css` 2.0.1 or later.
 - For `json`, which needs ESLint: `@eslint/json` 2.1.2 or later.
-- For `html`, which needs ESLint: `@html-eslint/eslint-plugin` 0.70 or later and `eslint-plugin-unicorn` 81 or later.
+- For `html`, which needs ESLint: `@html-eslint/eslint-plugin` 0.70 or later.
 
 ## Setup with ESLint
 
@@ -57,7 +55,7 @@ In a project whose `package.json` does not say `"type": "module"`, name the file
 
 ### With type information
 
-`recommended-type-checked` is `recommended` plus five rules that need to know the types of values, such as whether a function named `isReady` returns a boolean. It turns on typescript-eslint's project service for TypeScript files, which reads your `tsconfig.json`:
+`recommended-type-checked` is `recommended` plus six rules that need to know the types of values, such as whether a function named `isReady` returns a boolean. It turns on typescript-eslint's project service for TypeScript files, which reads your `tsconfig.json`:
 
 <!-- setup: eslint-type-checked -->
 ```js
@@ -93,33 +91,11 @@ export default { extends: [recommended] };
 
 and run `oxlint -c oxlint.config.ts`. The Oxlint config has the same rules as ESLint's `recommended`, under Oxlint's names, and loads this plugin's rules through `jsPlugins`. The five type-aware rules are not in it, nor are `jsdoc`'s `check-param-names` and `no-types`, which Oxlint does not have.
 
-## The `recommended-extended` config
+## The rules of `eslint-plugin-unicorn` in `recommended`
 
-`recommended-extended` is an opt-in config of 262 rules from `eslint-plugin-unicorn`, each chosen for the clean code principle it protects. They ask for full names instead of abbreviations, guard clauses instead of nesting, `for…of` instead of index loops, and copies instead of changes to a caller's array. [`docs/catalog-recommended-extended.md`](docs/catalog-recommended-extended.md) lists every rule with its principle, and gives the reason for each rule of the plugin that is left out.
+`recommended` includes 262 rules of `eslint-plugin-unicorn`. They ask for full names instead of abbreviations, guard clauses instead of nesting, `for…of` instead of index loops, and copies instead of changes to a caller's value. [`docs/catalog-unicorn.md`](docs/catalog-unicorn.md) gives the principle behind each, and the reason for every rule of the plugin that is left out. The plugin comes with this package, so there is nothing to install. If your own config also loads it as `unicorn`, use the same version, because ESLint refuses two different plugins under one name.
 
-With either linter, install `eslint-plugin-unicorn`, an optional peer dependency that only `recommended-extended` needs:
-
-```sh
-npm install --save-dev eslint-plugin-unicorn
-```
-
-and add `recommended-extended` after `recommended`. In ESLint:
-
-<!-- setup: eslint-recommended-extended -->
-```js
-import cleanCode from "@hey-proxie/clean-code-lint";
-
-export default [...cleanCode.configs.recommended, ...cleanCode.configs["recommended-extended"]];
-```
-
-In Oxlint, where the rules are named `unicorn-js/<name>`, because Oxlint reserves `unicorn`:
-
-<!-- setup: oxlint-recommended-extended -->
-```ts
-import { recommended, recommendedExtended } from "@hey-proxie/clean-code-lint/oxlint";
-
-export default { extends: [recommended, recommendedExtended] };
-```
+In Oxlint the rules are named `unicorn-js/<name>`, because Oxlint reserves `unicorn`.
 
 Ten more rules ask for features that Node 22 does not have, such as `Promise.try()` (Node 24) and `Temporal` (Node 26). They turn on by themselves when `engines.node` in your `package.json` starts at a version that has the feature:
 
@@ -131,25 +107,7 @@ The config reads the `package.json` nearest to the folder you run the linter in.
 
 Many of these rules have fixes of their own, which `--fix` applies. This package has not reviewed those fixes, so read the diff.
 
-### `recommended-extended-type-checked`
-
-`recommended-extended-type-checked` is `recommended-extended` plus `unicorn/prefer-default-parameters`, which asks for a default parameter in place of `label ?? "none"`. A default does not replace `null`, so the rule is right only when it can see whether a value may be `null`. Like `recommended-type-checked`, it turns on typescript-eslint's project service for TypeScript files. Use it in place of `recommended-extended`:
-
-<!-- setup: eslint-recommended-extended-type-checked -->
-```js
-import cleanCode from "@hey-proxie/clean-code-lint";
-
-export default [
-  ...cleanCode.configs.recommended,
-  ...cleanCode.configs["recommended-extended-type-checked"],
-  {
-    files: ["**/*.{ts,mts,cts,tsx}"],
-    languageOptions: { parserOptions: { tsconfigRootDir: import.meta.dirname } },
-  },
-];
-```
-
-It has no Oxlint export: Oxlint gives a JavaScript plugin no type information.
+`recommended-type-checked` adds `unicorn/prefer-default-parameters`, which asks for a default parameter in place of `label ?? "none"`. A default does not replace `null`, so the rule is right only when it can see whether a value may be `null`.
 
 ## The `ai` config
 
@@ -177,24 +135,24 @@ export default { extends: [recommended, ai] };
 
 ## The `typescript` config
 
-`typescript` is an opt-in config for the TypeScript type system and for JavaScript's conversions. Its five rules report a definite assignment assertion (`name!: string`), a `/// <amd-dependency />` directive, a `declare module "…"` that augments another module, a type defined outside a types file (`invoice.types.ts`, `index.types.ts` or a shared `types/`), and a type that allows both `null` and `undefined` (`string | null | undefined`), and it turns on ESLint's `eqeqeq` with `"always"`, so `value == null` is reported too. [`docs/catalog-typescript.md`](docs/catalog-typescript.md) says where each one comes from. Every rule is an `error`, and none of the five has a fix. `typescript` applies to the same JavaScript and TypeScript files as `recommended`, and needs nothing that `recommended` does not.
+`typescript` is a config for the TypeScript type system and for JavaScript's conversions. Its five rules report a definite assignment assertion (`name!: string`), a `/// <amd-dependency />` directive, a `declare module "…"` that augments another module, a type defined outside a types file (`invoice.types.ts`, `index.types.ts` or a shared `types/`), and a type that allows both `null` and `undefined` (`string | null | undefined`), and it turns on ESLint's `eqeqeq` with `"always"`, so `value == null` is reported too. [`docs/catalog-typescript.md`](docs/catalog-typescript.md) says where each one comes from. Every rule is an `error`, and none of the five has a fix. `typescript` applies to the same JavaScript and TypeScript files as `recommended`, and needs nothing that `recommended` does not.
 
-Add it after `recommended`. In ESLint:
+`recommended` includes all of it. Use `typescript` alone if you want these rules and not the rest. In ESLint:
 
 <!-- setup: eslint-typescript -->
 ```js
 import cleanCode from "@hey-proxie/clean-code-lint";
 
-export default [...cleanCode.configs.recommended, ...cleanCode.configs.typescript];
+export default [...cleanCode.configs.typescript];
 ```
 
 In Oxlint:
 
 <!-- setup: oxlint-typescript -->
 ```ts
-import { recommended, typescript } from "@hey-proxie/clean-code-lint/oxlint";
+import { typescript } from "@hey-proxie/clean-code-lint/oxlint";
 
-export default { extends: [recommended, typescript] };
+export default { extends: [typescript] };
 ```
 
 `recommended`'s `no-unused-vars` does not report a parameter named with a leading `_`, such as `_event`, which a signature may require but the body never reads (TS-09). It still reports a `_` parameter that is read, and an unused variable, destructured element or caught error with the prefix.
@@ -209,22 +167,22 @@ With ESLint, install `eslint-plugin-promise`, an optional peer dependency that o
 npm install --save-dev eslint-plugin-promise
 ```
 
-and add `typescript-extended` after `typescript`:
+and add `typescript-extended` after `recommended`:
 
 <!-- setup: eslint-typescript-extended -->
 ```js
 import cleanCode from "@hey-proxie/clean-code-lint";
 
-export default [...cleanCode.configs.recommended, ...cleanCode.configs.typescript, ...cleanCode.configs["typescript-extended"]];
+export default [...cleanCode.configs.recommended, ...cleanCode.configs["typescript-extended"]];
 ```
 
 Oxlint runs the same five rules natively, in its `typescript` and `promise` plugins, so nothing more is installed:
 
 <!-- setup: oxlint-typescript-extended -->
 ```ts
-import { recommended, typescript, typescriptExtended } from "@hey-proxie/clean-code-lint/oxlint";
+import { recommended, typescriptExtended } from "@hey-proxie/clean-code-lint/oxlint";
 
-export default { extends: [recommended, typescript, typescriptExtended] };
+export default { extends: [recommended, typescriptExtended] };
 ```
 
 Turning on Oxlint's `promise` plugin also turns on that plugin's rules in Oxlint's `correctness` category, as warnings, unless your config sets `categories`. `typescript-extended` itself turns on only the five rules above.
@@ -239,7 +197,6 @@ import cleanCode from "@hey-proxie/clean-code-lint";
 
 export default [
   ...cleanCode.configs.recommended,
-  ...cleanCode.configs.typescript,
   ...cleanCode.configs["typescript-extended-type-checked"],
   {
     files: ["**/*.{ts,mts,cts,tsx}"],
@@ -279,7 +236,7 @@ export default { extends: [recommended, node] };
 With ESLint, install both plugins, which are optional peer dependencies:
 
 ```sh
-npm install --save-dev eslint-plugin-n eslint-plugin-unicorn
+npm install --save-dev eslint-plugin-n
 ```
 
 and add `node-extended` after `node`:
@@ -291,7 +248,7 @@ import cleanCode from "@hey-proxie/clean-code-lint";
 export default [...cleanCode.configs.recommended, ...cleanCode.configs.node, ...cleanCode.configs["node-extended"]];
 ```
 
-Oxlint runs the callback rule natively, as `node/handle-callback-err`, so it needs only `eslint-plugin-unicorn`:
+Oxlint runs the callback rule natively, as `node/handle-callback-err`, so nothing more is installed:
 
 <!-- setup: oxlint-node-extended -->
 ```ts
@@ -304,13 +261,7 @@ export default { extends: [recommended, node, nodeExtended] };
 
 `browser` is an opt-in config for code that uses the DOM. It finds a listener that can never be removed, a `preventDefault()` that comes too late, an attribute the browser reads the other way round (`disabled="false"`), HTML built from text, and long ways to say what one DOM call says. [`docs/catalog-browser.md`](docs/catalog-browser.md) lists its rules by what each one protects.
 
-Install `eslint-plugin-unicorn`, an optional peer dependency:
-
-```sh
-npm install --save-dev eslint-plugin-unicorn
-```
-
-and add `browser` after `recommended`. In ESLint:
+Add `browser` after `recommended`. In ESLint:
 
 <!-- setup: eslint-browser -->
 ```js
@@ -412,7 +363,7 @@ export default { extends: [recommended, jsdoc] };
 
 ## The `package-json` config
 
-`package-json` is an opt-in config for every `package.json`, with two rules of this package and the rules of `eslint-plugin-package-json` that find an invalid field. It asks for `engines.node`, so that a reader, and `recommended-extended`, can tell which language features the code may use:
+`package-json` is an opt-in config for every `package.json`, with two rules of this package and the rules of `eslint-plugin-package-json` that find an invalid field. It asks for `engines.node`, so that a reader, and `recommended`, can tell which language features the code may use:
 
 ```json
 { "engines": { "node": ">=24" } }
@@ -448,7 +399,7 @@ Three opt-in configs, one for each kind of file. Take the ones you need:
 They work in ESLint only, because Oxlint does not lint these files. The plugins are optional peer dependencies. For all three configs:
 
 ```sh
-npm install --save-dev @eslint/css @eslint/json @html-eslint/eslint-plugin eslint-plugin-unicorn
+npm install --save-dev @eslint/css @eslint/json @html-eslint/eslint-plugin
 ```
 
 <!-- setup: eslint-files -->
@@ -565,9 +516,9 @@ Every rule's page says why the rule matters, and where it comes from; an `ai` ru
 
 `no-command-query-mix` is in `recommended`; `recommended-type-checked` also turns on its `checkMethodCalls` option.
 
-### In `recommended-extended`
+### In `recommended`, from `eslint-plugin-unicorn`
 
-All from `eslint-plugin-unicorn`. The [catalog](docs/catalog-recommended-extended.md) lists every rule.
+All from `eslint-plugin-unicorn`. The [catalog](docs/catalog-unicorn.md) lists every rule.
 
 | Entry | Principle | Rules | For example |
 | --- | --- | --- | --- |
@@ -716,6 +667,7 @@ Every rule comes from another plugin, and is listed in the [catalog](docs/catalo
 
 | Rule | Setting | Catalog entry |
 | --- | --- | --- |
+| `eqeqeq` | `"always"`: `==` and `!=` are reported, also against `null` | TS-06 |
 | `max-params` | 3, not counting a TypeScript `this` parameter | FN-04 |
 | `max-lines-per-function` | 12, without blank lines and comments; off in test files | FN-01 |
 | `max-depth` | 2 | FN-03 |
@@ -736,7 +688,7 @@ Every rule comes from another plugin, and is listed in the [catalog](docs/catalo
 
 ## The catalog
 
-[`docs/catalog.md`](docs/catalog.md) is the record of the rules and where each comes from. It lists each one with its source, and says whether it is checked from syntax, needs type information, is covered by a built-in rule, or cannot be linted, and why. Rules that cannot be linted, such as "one level of abstraction per function", are not in this plugin. The `recommended-extended` config's rules have a catalog of their own, [`docs/catalog-recommended-extended.md`](docs/catalog-recommended-extended.md), and so do the `ai` config's, [`docs/catalog-ai.md`](docs/catalog-ai.md), the `typescript` config's, [`docs/catalog-typescript.md`](docs/catalog-typescript.md), the `node` config's, [`docs/catalog-node.md`](docs/catalog-node.md), the `react` config's, [`docs/catalog-react.md`](docs/catalog-react.md), the `jsdoc` config's, [`docs/catalog-jsdoc.md`](docs/catalog-jsdoc.md), the `browser` config's, [`docs/catalog-browser.md`](docs/catalog-browser.md), the `css`, `json` and `html` configs', [`docs/catalog-files.md`](docs/catalog-files.md), and the `package-json` config's, [`docs/catalog-package-json.md`](docs/catalog-package-json.md).
+[`docs/catalog.md`](docs/catalog.md) is the record of the rules and where each comes from. It lists each one with its source, and says whether it is checked from syntax, needs type information, is covered by a built-in rule, or cannot be linted, and why. Rules that cannot be linted, such as "one level of abstraction per function", are not in this plugin. The rules `recommended` takes from `eslint-plugin-unicorn` have a catalog of their own, [`docs/catalog-unicorn.md`](docs/catalog-unicorn.md), and so do the `ai` config's, [`docs/catalog-ai.md`](docs/catalog-ai.md), the `typescript` config's, [`docs/catalog-typescript.md`](docs/catalog-typescript.md), the `node` config's, [`docs/catalog-node.md`](docs/catalog-node.md), the `react` config's, [`docs/catalog-react.md`](docs/catalog-react.md), the `jsdoc` config's, [`docs/catalog-jsdoc.md`](docs/catalog-jsdoc.md), the `browser` config's, [`docs/catalog-browser.md`](docs/catalog-browser.md), the `css`, `json` and `html` configs', [`docs/catalog-files.md`](docs/catalog-files.md), and the `package-json` config's, [`docs/catalog-package-json.md`](docs/catalog-package-json.md).
 
 The decisions behind the plugin's shape, such as why `ai` and the language configs are separate from `recommended`, are recorded in [`docs/adr/`](docs/adr/).
 

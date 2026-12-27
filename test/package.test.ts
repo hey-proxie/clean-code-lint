@@ -36,8 +36,10 @@ describe("the published package", () => {
     assertOptionalPeerDependency("eslint-plugin-n");
   });
 
-  it("lists eslint-plugin-unicorn as an optional peer dependency, and tests with it as a dev dependency", () => {
-    assertOptionalPeerDependency("eslint-plugin-unicorn");
+  it("brings eslint-plugin-unicorn itself, since recommended needs it, and asks for the ESLint version it needs", () => {
+    assert.ok(pkg.dependencies?.["eslint-plugin-unicorn"], "eslint-plugin-unicorn is not a dependency");
+    assert.equal(pkg.peerDependencies["eslint-plugin-unicorn"], undefined);
+    assert.equal(pkg.peerDependencies.eslint, ">=10.4.0");
   });
 
   it("lists eslint-plugin-package-json as an optional peer dependency, and tests with it as a dev dependency", () => {

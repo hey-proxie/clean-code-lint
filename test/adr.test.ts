@@ -22,7 +22,7 @@ describe("the ADRs", () => {
   const adrFiles = readdirSync(ADR_DIR).sort();
   const texts = citingFiles().map((path) => ({ path, text: readFileSync(path, "utf8") }));
 
-  it("docs/adr/ holds ADRs 0001 to 0006, numbered by date", () => {
+  it("docs/adr/ holds ADRs 0001 to 0007, numbered by date", () => {
     assert.deepEqual(adrFiles, [
       "0001-own-plugin-replaces-george2f.md",
       "0002-eslint-and-oxlint-shared-rule-api.md",
@@ -30,6 +30,7 @@ describe("the ADRs", () => {
       "0004-language-configs-with-extended-companions.md",
       "0005-scoped-name-and-reasons-in-our-own-words.md",
       "0006-unicorn-rules-by-principle-and-language.md",
+      "0007-one-recommended-preset.md",
     ]);
   });
 

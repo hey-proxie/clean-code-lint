@@ -1,5 +1,5 @@
 /**
- * What every config but `recommended-extended` (`src/unicorn-rules.ts`) turns on: `recommended`, `recommended-type-checked`, `ai`, `typescript`, `typescript-extended`, `typescript-extended-type-checked`,
+ * What the configs turn on, but for the rules of `eslint-plugin-unicorn` (`src/unicorn-rules.ts`): `recommended`, `recommended-type-checked`, `ai`, `typescript`, `typescript-extended`, `typescript-extended-type-checked`,
  * `node`, `node-extended`, `react`, `react-extended` and `jsdoc`, written once as data so the ESLint config and the Oxlint config
  * are built from the same list. Every rule is `"error"` (the catalog's decision). Thresholds a source states are its values; the
  * others are the values the catalog's owner sign-off approved. A custom rule's threshold is its own default.
@@ -127,8 +127,8 @@ export const AI_TEST_FILE_OFF = {
 } as const;
 
 /**
- * The opt-in `typescript` config (ADR 0004): rules for the TypeScript type system and for JavaScript, from
- * `docs/catalog-typescript.md`. It stacks on `recommended`: `[...recommended, ...typescript]`, on `ALL_FILES`, and adds no peer
+ * The `typescript` config (ADR 0004), which `recommended` includes (ADR 0007): rules for the TypeScript type system and for JavaScript, from
+ * `docs/catalog-typescript.md`. It applies to `ALL_FILES`, and adds no peer
  * dependency: its third-party rules are in the `-extended` configs only.
  */
 export const TYPESCRIPT_RULES = ["ts-no-amd-dependency", "ts-no-definite-assignment-assertion", "ts-no-module-augmentation", "ts-no-null-and-undefined", "ts-types-in-types-file"] as const;

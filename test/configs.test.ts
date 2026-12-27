@@ -84,13 +84,14 @@ describe("the configs", () => {
     assert.deepEqual(oxlintAi.overrides, [{ files: eslintTests?.files, rules: eslintTests?.rules }]);
   });
 
-  it("typescript turns on exactly the ts- rules and eqeqeq \"always\", on every file, and they are in no other config of either linter", () => {
+  it("typescript turns on exactly the ts- rules and eqeqeq \"always\", on every file, and the only other config with them is recommended, in either linter", () => {
     const configured = plugin.configs.typescript.filter((entry) => entry.rules);
     assert.deepEqual(configured.map((entry) => entry.files), [["**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}"]]);
     assert.deepEqual(rulesOf(plugin.configs.typescript), { eqeqeq: ["error", "always"], ...Object.fromEntries(TYPESCRIPT_RULES.map((name) => [`${PLUGIN_PREFIX}/${name}`, "error"])) });
     assert.deepEqual(Object.keys(rules).filter(isTypescriptRule).sort(), [...TYPESCRIPT_RULES].sort());
-    const others = [plugin.configs.recommended, plugin.configs["recommended-type-checked"], plugin.configs.ai, plugin.configs.node, plugin.configs["node-extended"], plugin.configs.react, plugin.configs["react-extended"], plugin.configs.jsdoc].map(rulesOf);
-    const oxlintOthers = [{ ...oxlintRecommended.rules, ...oxlintRecommended.overrides[0].rules }, oxlintAi.rules, oxlintNode.rules, oxlintNodeExtended.rules, oxlintRulesOf(oxlintReact), oxlintRulesOf(oxlintReactExtended), oxlintJsdoc.rules];
+    for (const recommended of [rulesOf(plugin.configs.recommended), rulesOf(plugin.configs["recommended-type-checked"]), oxlintRecommended.rules]) assert.partialDeepStrictEqual(recommended, rulesOf(plugin.configs.typescript));
+    const others = [plugin.configs.ai, plugin.configs.node, plugin.configs["node-extended"], plugin.configs.react, plugin.configs["react-extended"], plugin.configs.jsdoc].map(rulesOf);
+    const oxlintOthers = [oxlintAi.rules, oxlintNode.rules, oxlintNodeExtended.rules, oxlintRulesOf(oxlintReact), oxlintRulesOf(oxlintReactExtended), oxlintJsdoc.rules];
     for (const configured of [...others, ...oxlintOthers]) {
       assert.deepEqual(Object.keys(configured).filter((name) => name.includes(`/${TYPESCRIPT_RULE_PREFIX}`) || name === "eqeqeq"), []);
     }
@@ -100,10 +101,10 @@ describe("the configs", () => {
     assert.deepEqual(plugin.configs.typescript.flatMap((entry) => Object.keys(entry.plugins ?? {})), [PLUGIN_PREFIX]);
   });
 
-  it("the typescript configs override no rule of recommended or recommended-type-checked", () => {
+  it("the typescript-extended configs override no rule of recommended or recommended-type-checked", () => {
     const recommendedRules = Object.keys(rulesOf(plugin.configs["recommended-type-checked"]));
-    const configs = [plugin.configs.typescript, plugin.configs["typescript-extended"], plugin.configs["typescript-extended-type-checked"]].map(rulesOf);
-    for (const config of [...configs, oxlintTypescript.rules, oxlintRulesOf(oxlintTypescriptExtended)]) {
+    const configs = [plugin.configs["typescript-extended"], plugin.configs["typescript-extended-type-checked"]].map(rulesOf);
+    for (const config of [...configs, oxlintRulesOf(oxlintTypescriptExtended)]) {
       assert.deepEqual(Object.keys(config).filter((name) => recommendedRules.includes(name)), []);
     }
   });
@@ -154,7 +155,7 @@ describe("the configs", () => {
   });
 
   it("Oxlint has no typescript-extended-type-checked export, as it has no recommended-type-checked one", () => {
-    assert.deepEqual(Object.keys(oxlintConfigs), ["recommended", "recommended-extended", "ai", "typescript", "typescript-extended", "node", "node-extended", "browser", "react", "react-extended", "jsdoc"]);
+    assert.deepEqual(Object.keys(oxlintConfigs), ["recommended", "ai", "typescript", "typescript-extended", "node", "node-extended", "browser", "react", "react-extended", "jsdoc"]);
     assert.deepEqual(Object.keys(oxlintModule).filter((name) => /type.?checked/i.test(name)), []);
   });
 
@@ -192,7 +193,7 @@ describe("the configs", () => {
   it("the Oxlint node-extended config runs the callback rule natively, with the same pattern, and the others through jsPlugins", () => {
     assert.deepEqual(oxlintNodeExtended, {
       plugins: ["node"],
-      jsPlugins: [{ name: "unicorn-js", specifier: "eslint-plugin-unicorn" }],
+      jsPlugins: [{ name: "unicorn-js", specifier: "@hey-proxie/clean-code-lint/unicorn" }],
       rules: {
         "node/handle-callback-err": ["error", "^(err|error)$"],
         "unicorn-js/no-new-buffer": "error", "unicorn-js/prefer-import-meta-properties": "error", "unicorn-js/prefer-node-protocol": "error",
@@ -287,6 +288,6 @@ describe("the configs", () => {
     const eslint = Object.keys(rulesOf(plugin.configs.recommended)).filter((name) => name.startsWith("clean-code/"));
     const oxlint = Object.keys({ ...oxlintRecommended.rules, ...oxlintRecommended.overrides[0].rules }).filter((name) => name.startsWith("clean-code/"));
     assert.deepEqual(oxlint.sort(), eslint.sort());
-    assert.equal(eslint.length, SYNTAX_RULES.length + TEST_FILE_RULES.length);
+    assert.equal(eslint.length, SYNTAX_RULES.length + TEST_FILE_RULES.length + TYPESCRIPT_RULES.length);
   });
 });

@@ -1,12 +1,12 @@
-# Catalog: the `recommended-extended` config, clean code in everyday JavaScript and TypeScript
+# Catalog: the rules of `eslint-plugin-unicorn` in `recommended`, clean code in everyday JavaScript and TypeScript
 
-This catalog is the specification for the opt-in `recommended-extended` config. It takes the rules of `eslint-plugin-unicorn` that protect a clean code principle and are about the language itself, not about Node, the browser or another file type. It stacks on `recommended` (`[...recommended, ...recommended-extended]`), applies to the same files (`ALL_FILES` in `src/configs.ts`), and leaves `recommended` unchanged. [ADR 0006](adr/0006-unicorn-rules-by-principle-and-language.md) records why the rules are split this way.
+This catalog is the specification for the part of `recommended` that comes from `eslint-plugin-unicorn`. It takes the rules of `eslint-plugin-unicorn` that protect a clean code principle and are about the language itself, not about Node, the browser or another file type. They apply to the same files as the rest of `recommended` (`ALL_FILES` in `src/configs.ts`). [ADR 0006](adr/0006-unicorn-rules-by-principle-and-language.md) records why the rules are split this way.
 
 **The test for each rule is which principle it protects**, not how many reports it makes. Many of these principles are in [`docs/catalog.md`](catalog.md) as "not lintable" as a whole: no linter can tell whether a name reveals its intent. These rules check a part of one that can be seen in the code, such as an abbreviation in a name.
 
-`eslint-plugin-unicorn` 81.0.2 has 386 rules, and this catalog places every one: 262 are always on in `recommended-extended`, 1 is on only [with type information](#with-type-information), 10 are on [for newer Node versions](#for-newer-node-versions), 59 are [left out, with the reason](#left-out), and 54 [belong to another language or runtime](#for-other-configs). A test fails when a new version of the plugin adds a rule that is not placed here.
+`eslint-plugin-unicorn` 81.0.2 has 386 rules, and this catalog places every one: 262 are always on in `recommended`, 1 is on only [with type information](#with-type-information), 10 are on [for newer Node versions](#for-newer-node-versions), 59 are [left out, with the reason](#left-out), and 54 [belong to another language or runtime](#for-other-configs). A test fails when a new version of the plugin adds a rule that is not placed here.
 
-Every rule is set to `error` with its default options, except the two under [Settings](#settings). The plugin's own fixes apply under `--fix`. This package's promise that a fix keeps behaviour unchanged covers its own rules; it does not cover these, so read the diff after a fix.
+Every rule is set to `error` with its default options, except the three under [Settings](#settings). The plugin's own fixes apply under `--fix`. This package's promise that a fix keeps behaviour unchanged covers its own rules; it does not cover these, so read the diff after a fix.
 
 ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its native copy, which has only some of the rules, so there the same plugin loads through `jsPlugins` as `unicorn-js/<name>`, with every rule.
 
@@ -381,11 +381,12 @@ ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its nativ
 ## Settings
 
 - **`unicorn/name-replacements`**: `application` → `app` and `configuration` → `config` are off, because they ask for the abbreviation this rule is against. `i` and `j` are off, because NAM-02 allows a one-letter name in a very short scope, and `name-length-matches-scope` reports the others. `props` and `ref` are off, because they are React's own words (NAM-18).
+- **`unicorn/consistent-boolean-name`**: `checkFunctions: "prohibit"`. A function's name says what it does or asks, so `closeRow` that answers whether it closed is not `didCloseRow`. A function named with a question word must still answer a boolean.
 - **`unicorn/no-useless-undefined`**: `checkArguments: false`. In TypeScript, an `undefined` passed to a required parameter cannot be left out.
 
 ## With type information
 
-This rule is in `recommended-extended-type-checked` only, which is `recommended-extended` with typescript-eslint's project service turned on for TypeScript files. A default parameter replaces `undefined` and not `null`. Without type information the rule cannot see which of the two a value may be, and asks for changes that break the code: of 149 places in atomaut it reported 147, and 9 with type information (measured 2026-12-26). It needs ESLint, since Oxlint gives a JavaScript plugin no type information.
+This rule is in `recommended-type-checked` only, which is `recommended` with typescript-eslint's project service turned on for TypeScript files. A default parameter replaces `undefined` and not `null`. Without type information the rule cannot see which of the two a value may be, and asks for changes that break the code: of 149 places in atomaut it reported 147, and 9 with type information (measured 2026-12-26). It needs ESLint, since Oxlint gives a JavaScript plugin no type information.
 
 | Rule | What it asks for |
 | --- | --- |

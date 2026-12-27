@@ -1,4 +1,4 @@
-type Shape = { kind: "circle"; radius: number } | { kind: "square"; side: number };
+import type { Shape } from "./shapes.types.ts";
 
 export function area(shape: Shape): number {
   switch (shape.kind) {
