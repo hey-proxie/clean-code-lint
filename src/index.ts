@@ -1,31 +1,27 @@
 /**
  * The ESLint plugin: its rules and its two flat configs.
  *
- * - `recommended`: every custom rule that needs only syntax, and the built-in rules the catalog adds, for
- *   JavaScript, TypeScript, JSX and TSX. TypeScript files are parsed with typescript-eslint's parser, JavaScript with ESLint's own.
+ * - `recommended`: every custom rule that needs only syntax, the built-in rules the catalog adds, `typescript`, and the rules of
+ *   `eslint-plugin-unicorn` that `docs/catalog-unicorn.md` grounds, listed one by one (ADR 0006, ADR 0007), for JavaScript, TypeScript,
+ *   JSX and TSX. TypeScript files are parsed with typescript-eslint's parser, JavaScript with ESLint's own.
  * - `recommended-type-checked`: `recommended`, plus the rules that need type information, with typescript-eslint's
  *   `projectService` turned on.
- * - `recommended-extended`: opt-in, `eslint-plugin-unicorn`'s rules that `docs/catalog-recommended-extended.md` grounds, listed one
- *   by one (ADR 0006). Stack it after `recommended`. `eslint-plugin-unicorn` is an optional peer dependency, loaded only when this
- *   config is read.
- * - `recommended-extended-type-checked`: `recommended-extended`, plus the rule of `eslint-plugin-unicorn` that is right only with type
- *   information, with `projectService` turned on as in `recommended-type-checked`. Use it instead of `recommended-extended`.
  * - `ai`: opt-in and standalone, the five `ai-` rules for the habits of AI-generated code (ADR 0003), with the same parsers as
  *   `recommended`. Stack it after `recommended`, or use it alone.
- * - `typescript`: opt-in, the `ts-` rules for the TypeScript type system and `eqeqeq` (ADR 0004), on JavaScript and
- *   TypeScript files. Stack it after `recommended`. It needs nothing that `recommended` does not.
+ * - `typescript`: the `ts-` rules for the TypeScript type system and `eqeqeq` (ADR 0004), on JavaScript and
+ *   TypeScript files. `recommended` includes it, so it is for a project that wants these rules alone.
  * - `typescript-extended`: opt-in, typescript-eslint's and `eslint-plugin-promise`'s rules that `docs/catalog-typescript.md`
- *   grounds and that need no type information, listed one by one. Stack it after `typescript`. `eslint-plugin-promise` is an
+ *   grounds and that need no type information, listed one by one. Stack it after `recommended`. `eslint-plugin-promise` is an
  *   optional peer dependency, loaded only when this config is read.
  * - `typescript-extended-type-checked`: `typescript-extended`, plus the two typescript-eslint rules that need type information,
- *   with `projectService` turned on as in `recommended-type-checked`. Stack it after `typescript`, instead of `typescript-extended`.
+ *   with `projectService` turned on as in `recommended-type-checked`. Stack it after `recommended`, instead of `typescript-extended`.
  * - `node`: opt-in, the four `node-` rules for Node's event loop and error model (ADR 0004). Stack it after
  *   `recommended`. It needs nothing that `recommended` does not.
  * - `node-extended`: opt-in, the rules of `eslint-plugin-n` and `eslint-plugin-unicorn` that `docs/catalog-node.md` grounds, listed
- *   one by one. Stack it after `node`. Both plugins are optional peer dependencies, loaded only when this config is read, so a project
- *   that does not use `node-extended` does not need them; without them, linting with it fails with a message to install them.
+ *   one by one. Stack it after `node`. `eslint-plugin-n` is an optional peer dependency, loaded only when this config is read, so a
+ *   project that does not use `node-extended` does not need it; without it, linting with it fails with a message to install it.
  * - `browser`: opt-in, `eslint-plugin-unicorn`'s rules for code that uses the DOM, which `docs/catalog-browser.md` grounds, listed one
- *   by one. Stack it after `recommended`. `eslint-plugin-unicorn` is loaded only when this config is read.
+ *   by one. Stack it after `recommended`.
  * - `react`: opt-in, the two `react-` rules for React components and hooks (ADR 0004), on `.jsx` and `.tsx` files only.
  *   Stack it after `recommended`. It needs nothing that `recommended` does not, and it keeps `recommended`'s 12-line functions.
  * - `react-extended`: opt-in, `eslint-plugin-react-hooks`' and `eslint-plugin-react`'s rules that `docs/catalog-react.md` grounds,
@@ -43,6 +39,7 @@
  */
 import type { ESLint, Linter } from "eslint";
 import tseslint from "typescript-eslint";
+import unicorn from "eslint-plugin-unicorn";
 import plugin from "./plugin.ts";
 import { css, html, json } from "./file-configs.ts";
 import { builtOnce, installMessage, loadPeerPlugin } from "./peer-plugin.ts";
@@ -57,7 +54,8 @@ import { oldestNodeOf } from "./lib/node-version.ts";
 import { BROWSER_RULES, NODE_UNICORN_RULES, UNICORN_TYPE_CHECKED_RULES, unicornSettings } from "./unicorn-rules.ts";
 import type { ConfigName, WithConfigs } from "./index.types.ts";
 
-const recommended: Linter.Config[] = [
+/** The rules of `docs/catalog.md`, on every file, with the test rules on test files. */
+const core: Linter.Config[] = [
   {
     name: `${PLUGIN_PREFIX}/recommended`,
     files: ALL_FILES,
@@ -75,13 +73,38 @@ const recommended: Linter.Config[] = [
   { name: `${PLUGIN_PREFIX}/recommended/tests`, files: TEST_FILES, rules: { ...TEST_FILE_OFF, ...prefixed(TEST_FILE_RULES) } },
 ];
 
+const typescript: Linter.Config[] = [
+  {
+    name: `${PLUGIN_PREFIX}/typescript`,
+    files: ALL_FILES,
+    plugins: { [PLUGIN_PREFIX]: plugin as unknown as ESLint.Plugin },
+    languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
+    rules: { ...TYPESCRIPT_BUILT_IN_RULES, ...prefixed(TYPESCRIPT_RULES) } as unknown as Linter.RulesRecord,
+  },
+  { name: `${PLUGIN_PREFIX}/typescript/typescript`, files: TS_FILES, languageOptions: { parser: tseslint.parser as Linter.Parser } },
+];
+
+/**
+ * EXT-01 to EXT-11 on every file, from `eslint-plugin-unicorn`, and the rules for newer Node versions that the project ESLint runs
+ * in supports.
+ */
+const unicornEntry: Linter.Config = {
+  name: `${PLUGIN_PREFIX}/recommended/unicorn`,
+  files: ALL_FILES,
+  plugins: { unicorn },
+  rules: pluginSettings("unicorn", unicornSettings(oldestNodeOf(process.cwd()))) as Linter.RulesRecord,
+};
+
+const recommended: Linter.Config[] = [...core, ...typescript, unicornEntry];
+
+/** `recommended`, and the rules of this plugin and of `eslint-plugin-unicorn` that need the project service's type information. */
 const recommendedTypeChecked: Linter.Config[] = [
   ...recommended,
   {
     name: `${PLUGIN_PREFIX}/recommended-type-checked`,
     files: TS_FILES,
     languageOptions: { parserOptions: { projectService: true } },
-    rules: { ...prefixed(TYPE_CHECKED_RULES), ...prefixedOptions(TYPE_CHECKED_OPTIONS) } as unknown as Linter.RulesRecord,
+    rules: { ...prefixed(TYPE_CHECKED_RULES), ...prefixedOptions(TYPE_CHECKED_OPTIONS), ...pluginRules("unicorn", UNICORN_TYPE_CHECKED_RULES) } as unknown as Linter.RulesRecord,
   },
 ];
 
@@ -97,17 +120,6 @@ const ai: Linter.Config[] = [
   { name: `${PLUGIN_PREFIX}/ai/tests`, files: TEST_FILES, rules: AI_TEST_FILE_OFF },
 ];
 
-const typescript: Linter.Config[] = [
-  {
-    name: `${PLUGIN_PREFIX}/typescript`,
-    files: ALL_FILES,
-    plugins: { [PLUGIN_PREFIX]: plugin as unknown as ESLint.Plugin },
-    languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
-    rules: { ...TYPESCRIPT_BUILT_IN_RULES, ...prefixed(TYPESCRIPT_RULES) } as unknown as Linter.RulesRecord,
-  },
-  { name: `${PLUGIN_PREFIX}/typescript/typescript`, files: TS_FILES, languageOptions: { parser: tseslint.parser as Linter.Parser } },
-];
-
 const node: Linter.Config[] = [
   {
     name: `${PLUGIN_PREFIX}/node`,
@@ -119,32 +131,6 @@ const node: Linter.Config[] = [
   { name: `${PLUGIN_PREFIX}/node/typescript`, files: TS_FILES, languageOptions: { parser: tseslint.parser as Linter.Parser } },
 ];
 
-/**
- * EXT-01 to EXT-11 on every file, from `eslint-plugin-unicorn`, and the rules for newer Node versions that the project ESLint runs
- * in supports.
- */
-const recommendedExtended = builtOnce((): Linter.Config[] => {
-  const settings = unicornSettings(oldestNodeOf(process.cwd()));
-  return [
-    {
-      name: `${PLUGIN_PREFIX}/recommended-extended`,
-      files: ALL_FILES,
-      plugins: { unicorn: loadPeerPlugin("eslint-plugin-unicorn", "recommended-extended", Object.keys(settings)) },
-      rules: pluginSettings("unicorn", settings) as Linter.RulesRecord,
-    },
-  ];
-});
-
-/** `recommended-extended`, and the rules of `eslint-plugin-unicorn` that need the project service's type information. */
-const recommendedExtendedTypeChecked = builtOnce((): Linter.Config[] => [
-  ...recommendedExtended(),
-  {
-    ...unicornConfig("recommended-extended-type-checked", "recommended-extended-type-checked", UNICORN_TYPE_CHECKED_RULES),
-    files: TS_FILES,
-    languageOptions: { parserOptions: { projectService: true } },
-  },
-]);
-
 /** The rule names under `eslint-plugin-n`'s own prefix, `n/`, which the stand-in for a missing plugin must define. */
 const N_RULE_NAMES = Object.keys(NODE_EXTENDED_RULES).map((rule) => rule.slice("n/".length));
 
@@ -155,20 +141,15 @@ const nodeExtended = builtOnce((): Linter.Config[] => [
     plugins: { n: loadPeerPlugin("eslint-plugin-n", "node-extended", N_RULE_NAMES) },
     rules: NODE_EXTENDED_RULES as unknown as Linter.RulesRecord,
   },
-  unicornConfig("node-extended", "node-extended/unicorn", NODE_UNICORN_RULES),
+  unicornConfig("node-extended/unicorn", NODE_UNICORN_RULES),
 ]);
 
 /** BRW-01 to BRW-05 on every file. */
-const browser = builtOnce((): Linter.Config[] => [unicornConfig("browser", "browser", Object.values(BROWSER_RULES).flat())]);
+const browser: Linter.Config[] = [unicornConfig("browser", Object.values(BROWSER_RULES).flat())];
 
-/** The entry `entryName` of the config `configName`, which turns on the rules `names` of `eslint-plugin-unicorn` on every file. */
-function unicornConfig(configName: string, entryName: string, names: readonly string[]): Linter.Config {
-  return {
-    name: `${PLUGIN_PREFIX}/${entryName}`,
-    files: ALL_FILES,
-    plugins: { unicorn: loadPeerPlugin("eslint-plugin-unicorn", configName, names) },
-    rules: pluginRules("unicorn", names),
-  };
+/** The entry `entryName`, which turns on the rules `names` of `eslint-plugin-unicorn` on every file. */
+function unicornConfig(entryName: string, names: readonly string[]): Linter.Config {
+  return { name: `${PLUGIN_PREFIX}/${entryName}`, files: ALL_FILES, plugins: { unicorn }, rules: pluginRules("unicorn", names) };
 }
 
 /** TS-01, TS-02, TS-03 and TS-13 on TypeScript files. */
@@ -299,14 +280,6 @@ const packageJson = builtOnce((): Linter.Config[] => {
 const configs: Record<ConfigName, Linter.Config[]> = {
   recommended,
   "recommended-type-checked": recommendedTypeChecked,
-  /** A getter, so `eslint-plugin-unicorn` is loaded only by a project that reads `recommended-extended`. */
-  get "recommended-extended"() {
-    return recommendedExtended();
-  },
-  /** A getter, for the same reason as `recommended-extended`'s. */
-  get "recommended-extended-type-checked"() {
-    return recommendedExtendedTypeChecked();
-  },
   ai,
   typescript,
   /** A getter, so `eslint-plugin-promise` is loaded only by a project that reads `typescript-extended`. */
@@ -318,14 +291,11 @@ const configs: Record<ConfigName, Linter.Config[]> = {
     return typescriptExtendedTypeChecked();
   },
   node,
-  /** A getter, so `eslint-plugin-n` and `eslint-plugin-unicorn` are loaded only by a project that reads `node-extended`. */
+  /** A getter, so `eslint-plugin-n` is loaded only by a project that reads `node-extended`. */
   get "node-extended"() {
     return nodeExtended();
   },
-  /** A getter, so `eslint-plugin-unicorn` is loaded only by a project that reads `browser`. */
-  get browser() {
-    return browser();
-  },
+  browser,
   react,
   /** A getter, so `eslint-plugin-react-hooks` and `eslint-plugin-react` are loaded only by a project that reads `react-extended`. */
   get "react-extended"() {

@@ -119,7 +119,6 @@ describe("the css, json and html configs together", () => {
     assert.deepEqual(configsThatAskFor("@eslint/css"), ["css"]);
     assert.deepEqual(configsThatAskFor("@eslint/json"), ["json"]);
     assert.deepEqual(configsThatAskFor("@html-eslint/eslint-plugin"), ["html"]);
-    assert.deepEqual(configsThatAskFor("eslint-plugin-unicorn"), ["css", "html"]);
   });
 
   it("the README's setup lints one file of each kind", () => {

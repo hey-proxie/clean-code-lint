@@ -11,7 +11,7 @@
 
 Without it, nobody can tell which language features the code may use, and it fails only when it runs on a Node that is too old.
 
-The `recommended-extended` config reads the same value, to turn on the rules for newer Node versions.
+The `recommended` config reads the same value, to turn on the rules for newer Node versions.
 
 ## What it reports
 

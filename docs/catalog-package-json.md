@@ -69,7 +69,7 @@ The config is for ESLint only. Oxlint does not lint JSON files.
 
 - **Source:** npm Docs, package.json § engines.
 - **Class:** syntax.
-- **Why:** the version decides which language features the code may use. `recommended-extended` reads it too, to choose which rules to turn on.
+- **Why:** the version decides which language features the code may use. `recommended` reads it too, to choose which rules to turn on.
 - **Rule:** `package-json-node-version`
 - **Reports:** no `engines.node`; a value that is not a semver range, such as `"twenty"`; and a range with no oldest version, such as `"*"` or `"<26"`. A private package is not exempt: its code runs on some Node too.
 - **Does not report:** a range that starts at an old version. Which versions to support is the project's decision.

@@ -217,7 +217,8 @@ Left out on purpose: `n/no-process-exit` (Conflicts, item 1) and `n/no-sync` (Co
 The pattern is `package.json`'s `peerDependenciesMeta`, where `eslint`, `oxlint` and `typescript-eslint` are already `optional: true`.
 
 - `eslint-plugin-n`: new, `optional: true`. Its version range is set by the build ticket.
-- `eslint-plugin-unicorn`: already optional, for `recommended-extended`.
+
+`eslint-plugin-unicorn` is a dependency of this package, so it needs no entry ([ADR 0007](adr/0007-one-recommended-preset.md)).
 
 ### Oxlint mapping
 

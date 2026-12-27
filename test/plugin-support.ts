@@ -10,7 +10,7 @@ import type { Linter } from "eslint";
 import plugin from "../src/index.ts";
 import { AI_RULE_PREFIX, JSDOC_RULE_PREFIX, NODE_RULE_PREFIX, PACKAGE_JSON_RULE_PREFIX, REACT_RULE_PREFIX, TYPESCRIPT_RULE_PREFIX } from "../src/lib/define-rule.ts";
 import { ROOT } from "./support.ts";
-import type { OxlintRule } from "./recommended-extended.types.ts";
+import type { OxlintRule } from "./unicorn-rules.types.ts";
 import type { RegisteredRule } from "./plugin-support.types.ts";
 
 const OXLINT = join(ROOT, "node_modules", "oxlint", "bin", "oxlint");
@@ -24,7 +24,7 @@ export const jsdocCatalog = readFileSync(join(ROOT, "docs", "catalog-jsdoc.md"),
 export const packageJsonCatalog = readFileSync(join(ROOT, "docs", "catalog-package-json.md"), "utf8");
 export const filesCatalog = readFileSync(join(ROOT, "docs", "catalog-files.md"), "utf8");
 export const browserCatalog = readFileSync(join(ROOT, "docs", "catalog-browser.md"), "utf8");
-export const recommendedExtendedCatalog = readFileSync(join(ROOT, "docs", "catalog-recommended-extended.md"), "utf8");
+export const unicornCatalog = readFileSync(join(ROOT, "docs", "catalog-unicorn.md"), "utf8");
 export const readme = readFileSync(join(ROOT, "README.md"), "utf8");
 export const rules = plugin.rules as unknown as Record<string, RegisteredRule>;
 export const isAiRule = (name: string) => name.startsWith(AI_RULE_PREFIX);

@@ -45,7 +45,7 @@ async function reportedFiles(lint: LintRun<Record<string, string[]>>): Promise<s
 describe("TS-09: a parameter prefixed with _ is unused on purpose", () => {
   it("ESLint (JavaScript and TypeScript): only the unprefixed parameter, the used _ parameter, and non-parameters are reported", async () => {
     const files = await reportedFiles(async (dir) => {
-      writeFileSync(join(dir, "eslint.config.js"), readmeBlock("eslint-typescript"));
+      writeFileSync(join(dir, "eslint.config.js"), readmeBlock("eslint"));
       return relatedReports(await runEslintWithConfigFile(dir), UNUSED);
     });
     assert.deepEqual(files, EXPECTED);

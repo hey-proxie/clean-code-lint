@@ -15,7 +15,7 @@ import type { Report } from "./support.types.ts";
 const FIXTURES = join(ROOT, "test", "fixtures", "node");
 
 /** The rules this ticket is about: the `node-` rules, the callback-error rule under either linter, and the two `node-extended` leaves out. */
-const NODE_RELATED = /^(clean-code\/node-|n\/|node\/|unicorn(-js)?\/)|no-process-exit|no-sync/;
+const NODE_RELATED = /^(clean-code\/node-|n\/|node\/)|unicorn(-js)?\/(no-new-buffer|prefer-import-meta-properties|prefer-node-protocol)$|no-process-exit|no-sync/;
 
 /** What `recommended` and `node` report in each fixture file, once per report, under either linter. */
 const NODE_EXPECTED: Record<string, string[]> = {
@@ -110,7 +110,7 @@ describe("the node config", () => {
   it("ESLint: without eslint-plugin-n, every config can be listed and recommended lints, and linting with node-extended says to install it", () => {
     const result = withoutEslintPluginN();
     assert.deepEqual(Object.keys(result.lengths), [
-      "recommended", "recommended-type-checked", "recommended-extended", "recommended-extended-type-checked", "ai", "typescript", "typescript-extended", "typescript-extended-type-checked", "node", "node-extended", "browser", "react", "react-extended", "jsdoc", "package-json", "css", "json", "html",
+      "recommended", "recommended-type-checked", "ai", "typescript", "typescript-extended", "typescript-extended-type-checked", "node", "node-extended", "browser", "react", "react-extended", "jsdoc", "package-json", "css", "json", "html",
     ]);
     assert.ok(Object.values(result.lengths).every((length) => length > 0), JSON.stringify(result.lengths));
     assert.equal(result.recommendedLint, "ok");

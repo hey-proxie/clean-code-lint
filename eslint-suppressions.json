@@ -1,0 +1,1018 @@
+{
+  "rslib.config.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/index.ts": {
+    "unicorn/max-nested-calls": {
+      "count": 1
+    }
+  },
+  "src/lib/ast.ts": {
+    "unicorn/prefer-export-from": {
+      "count": 1
+    }
+  },
+  "src/lib/classes.ts": {
+    "unicorn/name-replacements": {
+      "count": 7
+    },
+    "unicorn/prefer-combined-guards": {
+      "count": 1
+    },
+    "unicorn/prefer-logical-operator-over-ternary": {
+      "count": 1
+    }
+  },
+  "src/lib/comment-text.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 2
+    },
+    "unicorn/name-replacements": {
+      "count": 2
+    },
+    "unicorn/no-unnecessary-array-flat-map": {
+      "count": 2
+    },
+    "unicorn/prefer-string-replace-all": {
+      "count": 2
+    }
+  },
+  "src/lib/define-rule.ts": {
+    "unicorn/name-replacements": {
+      "count": 12
+    }
+  },
+  "src/lib/define-rule.types.ts": {
+    "unicorn/name-replacements": {
+      "count": 2
+    }
+  },
+  "src/lib/functions.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 1
+    },
+    "unicorn/name-replacements": {
+      "count": 11
+    },
+    "unicorn/no-array-reverse": {
+      "count": 1
+    },
+    "unicorn/no-nested-ternary": {
+      "count": 1
+    },
+    "unicorn/no-return-array-push": {
+      "count": 1
+    },
+    "unicorn/prefer-array-last-methods": {
+      "count": 1
+    },
+    "unicorn/prefer-export-from": {
+      "count": 2
+    }
+  },
+  "src/lib/functions.types.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/lib/moves.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 3
+    },
+    "unicorn/prefer-at": {
+      "count": 2
+    },
+    "unicorn/prefer-combined-guards": {
+      "count": 1
+    },
+    "unicorn/prefer-logical-operator-over-ternary": {
+      "count": 1
+    },
+    "unicorn/prefer-simple-condition-first": {
+      "count": 1
+    }
+  },
+  "src/lib/naming.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 2
+    },
+    "unicorn/name-replacements": {
+      "count": 1
+    },
+    "unicorn/no-negated-array-predicate": {
+      "count": 1
+    }
+  },
+  "src/lib/quote.ts": {
+    "unicorn/prefer-string-replace-all": {
+      "count": 1
+    }
+  },
+  "src/lib/safe-fix.test.ts": {
+    "unicorn/consistent-function-scoping": {
+      "count": 1
+    },
+    "unicorn/no-duplicate-loops": {
+      "count": 1
+    },
+    "unicorn/no-magic-escape-sequences": {
+      "count": 2
+    },
+    "unicorn/no-non-function-verb-prefix": {
+      "count": 2
+    },
+    "unicorn/prefer-unicode-code-point-escapes": {
+      "count": 2
+    }
+  },
+  "src/lib/safe-fix.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 1
+    },
+    "unicorn/name-replacements": {
+      "count": 1
+    },
+    "unicorn/no-magic-escape-sequences": {
+      "count": 2
+    },
+    "unicorn/prefer-combined-guards": {
+      "count": 1
+    },
+    "unicorn/prefer-unicode-code-point-escapes": {
+      "count": 2
+    }
+  },
+  "src/lib/type-services.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 1
+    },
+    "unicorn/no-unreadable-for-of-expression": {
+      "count": 1
+    }
+  },
+  "src/lib/words.ts": {
+    "unicorn/prefer-string-replace-all": {
+      "count": 2
+    }
+  },
+  "src/oxlint.ts": {
+    "unicorn/max-nested-calls": {
+      "count": 1
+    }
+  },
+  "src/rules/ai/ai-no-ceremonial-catch.test.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/rules/ai/ai-no-ceremonial-catch.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 1
+    },
+    "unicorn/name-replacements": {
+      "count": 2
+    },
+    "unicorn/no-negated-array-predicate": {
+      "count": 1
+    }
+  },
+  "src/rules/ai/ai-no-emoji.test.ts": {
+    "unicorn/no-magic-escape-sequences": {
+      "count": 27
+    }
+  },
+  "src/rules/ai/ai-no-emoji.ts": {
+    "unicorn/no-for-each": {
+      "count": 1
+    }
+  },
+  "src/rules/ai/ai-no-inline-comments.ts": {
+    "unicorn/name-replacements": {
+      "count": 2
+    }
+  },
+  "src/rules/ai/ai-no-placeholder-implementation.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 1
+    },
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/rules/ai/ai-no-placeholder-values.ts": {
+    "unicorn/prefer-string-raw": {
+      "count": 4
+    }
+  },
+  "src/rules/classes/fields-first.ts": {
+    "unicorn/prefer-combined-guards": {
+      "count": 1
+    }
+  },
+  "src/rules/classes/law-of-demeter.ts": {
+    "unicorn/no-useless-recursion": {
+      "count": 1
+    }
+  },
+  "src/rules/classes/no-concrete-inheritance.ts": {
+    "unicorn/no-unnecessary-array-flat-map": {
+      "count": 1
+    }
+  },
+  "src/rules/classes/no-hybrid-class.ts": {
+    "unicorn/name-replacements": {
+      "count": 4
+    },
+    "unicorn/prefer-logical-operator-over-ternary": {
+      "count": 1
+    }
+  },
+  "src/rules/classes/no-mutable-static-state.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    },
+    "unicorn/no-duplicate-loops": {
+      "count": 1
+    },
+    "unicorn/no-unreadable-for-of-expression": {
+      "count": 1
+    }
+  },
+  "src/rules/classes/no-protected-fields.ts": {
+    "unicorn/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/rules/classes/no-trivial-accessors.ts": {
+    "unicorn/name-replacements": {
+      "count": 5
+    },
+    "unicorn/no-duplicate-loops": {
+      "count": 1
+    },
+    "unicorn/no-negated-array-predicate": {
+      "count": 1
+    }
+  },
+  "src/rules/classes/one-switch-per-type.ts": {
+    "unicorn/no-negated-condition": {
+      "count": 1
+    }
+  },
+  "src/rules/comments/no-attribution-comments.ts": {
+    "unicorn/no-duplicate-loops": {
+      "count": 1
+    },
+    "unicorn/prefer-string-raw": {
+      "count": 1
+    }
+  },
+  "src/rules/comments/no-commented-out-code.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 1
+    },
+    "unicorn/name-replacements": {
+      "count": 1
+    },
+    "unicorn/no-duplicate-loops": {
+      "count": 1
+    }
+  },
+  "src/rules/comments/no-html-in-comments.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 1
+    },
+    "unicorn/no-array-reverse": {
+      "count": 1
+    },
+    "unicorn/no-array-sort": {
+      "count": 1
+    },
+    "unicorn/no-duplicate-loops": {
+      "count": 1
+    },
+    "unicorn/no-negated-array-predicate": {
+      "count": 1
+    },
+    "unicorn/no-negated-condition": {
+      "count": 1
+    },
+    "unicorn/prefer-array-from-map": {
+      "count": 1
+    },
+    "unicorn/prefer-iterator-to-array": {
+      "count": 3
+    },
+    "unicorn/prefer-simple-condition-first": {
+      "count": 1
+    }
+  },
+  "src/rules/comments/no-journal-comments.ts": {
+    "unicorn/max-nested-calls": {
+      "count": 1
+    },
+    "unicorn/no-for-each": {
+      "count": 1
+    },
+    "unicorn/prefer-array-find": {
+      "count": 1
+    },
+    "unicorn/prefer-simple-condition-first": {
+      "count": 1
+    }
+  },
+  "src/rules/comments/no-position-markers.test.ts": {
+    "unicorn/no-magic-escape-sequences": {
+      "count": 4
+    },
+    "unicorn/prefer-unicode-code-point-escapes": {
+      "count": 1
+    }
+  },
+  "src/rules/comments/no-position-markers.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 3
+    },
+    "unicorn/name-replacements": {
+      "count": 2
+    },
+    "unicorn/no-array-reduce": {
+      "count": 1
+    },
+    "unicorn/no-negated-array-predicate": {
+      "count": 1
+    },
+    "unicorn/no-negated-condition": {
+      "count": 1
+    },
+    "unicorn/no-unnecessary-array-flat-map": {
+      "count": 1
+    },
+    "unicorn/prefer-iterator-to-array": {
+      "count": 1
+    },
+    "unicorn/prefer-unicode-code-point-escapes": {
+      "count": 1
+    }
+  },
+  "src/rules/comments/no-redundant-comments.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 1
+    },
+    "unicorn/name-replacements": {
+      "count": 13
+    },
+    "unicorn/no-for-each": {
+      "count": 2
+    },
+    "unicorn/no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/rules/comments/no-redundant-comments.types.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/rules/files/filename-matches-module.test.ts": {
+    "unicorn/no-unnecessary-parameters": {
+      "count": 1
+    }
+  },
+  "src/rules/files/filename-matches-module.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 1
+    },
+    "unicorn/no-unnecessary-array-flat-map": {
+      "count": 1
+    }
+  },
+  "src/rules/files/max-files-per-directory.test.ts": {
+    "unicorn/prefer-string-raw": {
+      "count": 1
+    }
+  },
+  "src/rules/files/max-files-per-directory.ts": {
+    "unicorn/no-array-sort": {
+      "count": 1
+    },
+    "unicorn/require-array-sort-compare": {
+      "count": 1
+    }
+  },
+  "src/rules/files/no-number-series-paths.ts": {
+    "unicorn/no-array-reverse": {
+      "count": 1
+    },
+    "unicorn/prefer-string-replace-all": {
+      "count": 1
+    }
+  },
+  "src/rules/files/no-vague-paths.ts": {
+    "unicorn/prefer-split-limit": {
+      "count": 1
+    }
+  },
+  "src/rules/functions/error-handling-is-one-thing.ts": {
+    "unicorn/no-for-each": {
+      "count": 1
+    }
+  },
+  "src/rules/functions/loop-variable-in-loop.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 1
+    },
+    "unicorn/no-unnecessary-array-flat-map": {
+      "count": 1
+    },
+    "unicorn/prefer-combined-guards": {
+      "count": 1
+    },
+    "unicorn/prefer-simple-condition-first": {
+      "count": 1
+    }
+  },
+  "src/rules/functions/no-command-query-mix.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 2
+    },
+    "unicorn/name-replacements": {
+      "count": 6
+    },
+    "unicorn/no-duplicate-loops": {
+      "count": 1
+    }
+  },
+  "src/rules/functions/no-command-query-mix.types.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/rules/functions/no-flag-argument.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 2
+    },
+    "unicorn/name-replacements": {
+      "count": 7
+    },
+    "unicorn/no-for-each": {
+      "count": 1
+    },
+    "unicorn/no-negated-array-predicate": {
+      "count": 1
+    },
+    "unicorn/no-return-array-push": {
+      "count": 1
+    },
+    "unicorn/prefer-combined-guards": {
+      "count": 1
+    }
+  },
+  "src/rules/functions/no-pure-delegator.test.ts": {
+    "unicorn/no-useless-concat": {
+      "count": 1
+    }
+  },
+  "src/rules/functions/no-pure-delegator.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 2
+    },
+    "unicorn/name-replacements": {
+      "count": 11
+    },
+    "unicorn/no-declarations-before-early-exit": {
+      "count": 1
+    },
+    "unicorn/no-negated-array-predicate": {
+      "count": 1
+    }
+  },
+  "src/rules/functions/stepdown-order.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 1
+    },
+    "unicorn/name-replacements": {
+      "count": 1
+    },
+    "unicorn/no-array-reduce": {
+      "count": 1
+    },
+    "unicorn/no-array-sort": {
+      "count": 1
+    },
+    "unicorn/no-for-each": {
+      "count": 4
+    },
+    "unicorn/no-negated-array-predicate": {
+      "count": 1
+    },
+    "unicorn/no-nested-ternary": {
+      "count": 1
+    },
+    "unicorn/no-unnecessary-array-flat-map": {
+      "count": 1
+    },
+    "unicorn/prefer-iterator-to-array": {
+      "count": 1
+    },
+    "unicorn/prefer-simple-condition-first": {
+      "count": 1
+    }
+  },
+  "src/rules/jsdoc/jsdoc-names-every-parameter.test.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/rules/jsdoc/jsdoc-names-every-parameter.ts": {
+    "unicorn/name-replacements": {
+      "count": 8
+    },
+    "unicorn/no-nested-ternary": {
+      "count": 1
+    },
+    "unicorn/no-useless-recursion": {
+      "count": 3
+    },
+    "unicorn/prefer-iterator-to-array": {
+      "count": 1
+    },
+    "unicorn/prefer-simple-condition-first": {
+      "count": 1
+    },
+    "unicorn/prefer-split-limit": {
+      "count": 1
+    },
+    "unicorn/prefer-string-replace-all": {
+      "count": 1
+    }
+  },
+  "src/rules/jsdoc/jsdoc-names-every-parameter.types.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/rules/names/name-length-matches-scope.ts": {
+    "unicorn/max-nested-calls": {
+      "count": 1
+    },
+    "unicorn/name-replacements": {
+      "count": 2
+    },
+    "unicorn/no-duplicate-loops": {
+      "count": 1
+    }
+  },
+  "src/rules/names/no-container-in-name.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    },
+    "unicorn/no-for-each": {
+      "count": 2
+    },
+    "unicorn/no-useless-recursion": {
+      "count": 1
+    },
+    "unicorn/prefer-logical-operator-over-ternary": {
+      "count": 1
+    }
+  },
+  "src/rules/names/no-encodings.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 3
+    },
+    "unicorn/name-replacements": {
+      "count": 7
+    },
+    "unicorn/no-negated-array-predicate": {
+      "count": 1
+    },
+    "unicorn/no-return-array-push": {
+      "count": 3
+    },
+    "unicorn/prefer-combined-guards": {
+      "count": 1
+    },
+    "unicorn/prefer-iterator-to-array": {
+      "count": 1
+    }
+  },
+  "src/rules/names/no-noise-words.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 1
+    },
+    "unicorn/name-replacements": {
+      "count": 1
+    },
+    "unicorn/prefer-at": {
+      "count": 2
+    }
+  },
+  "src/rules/names/no-side-effects-in-predicates.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    },
+    "unicorn/prefer-combined-guards": {
+      "count": 1
+    }
+  },
+  "src/rules/names/predicate-returns-boolean.ts": {
+    "unicorn/name-replacements": {
+      "count": 2
+    }
+  },
+  "src/rules/node/node-calls.ts": {
+    "unicorn/prefer-combined-guards": {
+      "count": 1
+    }
+  },
+  "src/rules/node/node-exit-after-fatal-error.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    },
+    "unicorn/no-for-each": {
+      "count": 1
+    }
+  },
+  "src/rules/node/node-no-error-message-matching.test.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "src/rules/node/node-no-error-message-matching.ts": {
+    "unicorn/name-replacements": {
+      "count": 3
+    }
+  },
+  "src/rules/node/node-no-sync-in-handler.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    },
+    "unicorn/no-for-each": {
+      "count": 1
+    }
+  },
+  "src/rules/package-json/json-nodes.ts": {
+    "unicorn/prefer-array-find": {
+      "count": 1
+    }
+  },
+  "src/rules/package-json/package-json-strict-json.ts": {
+    "unicorn/no-unreadable-for-of-expression": {
+      "count": 1
+    }
+  },
+  "src/rules/react/react-no-state-mutation.ts": {
+    "unicorn/no-unreadable-for-of-expression": {
+      "count": 1
+    },
+    "unicorn/prefer-combined-guards": {
+      "count": 1
+    }
+  },
+  "src/rules/tests/no-disabled-tests.ts": {
+    "unicorn/no-array-reverse": {
+      "count": 1
+    },
+    "unicorn/prefer-spread": {
+      "count": 1
+    }
+  },
+  "src/rules/tests/no-shared-test-state.ts": {
+    "unicorn/no-unreadable-for-of-expression": {
+      "count": 1
+    }
+  },
+  "src/rules/tests/test-asserts.ts": {
+    "unicorn/no-unnecessary-array-flat-map": {
+      "count": 1
+    },
+    "unicorn/no-useless-coercion": {
+      "count": 1
+    },
+    "unicorn/no-useless-recursion": {
+      "count": 5
+    },
+    "unicorn/prefer-combined-guards": {
+      "count": 1
+    }
+  },
+  "src/rules/typescript/ts-no-module-augmentation.ts": {
+    "unicorn/no-useless-coercion": {
+      "count": 1
+    }
+  },
+  "src/testing/run-rule-tests.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 1
+    },
+    "unicorn/consistent-function-scoping": {
+      "count": 1
+    },
+    "unicorn/no-duplicate-loops": {
+      "count": 1
+    },
+    "unicorn/prefer-string-replace-all": {
+      "count": 1
+    }
+  },
+  "test/adr.test.ts": {
+    "unicorn/consistent-function-scoping": {
+      "count": 1
+    },
+    "unicorn/name-replacements": {
+      "count": 1
+    },
+    "unicorn/no-array-sort": {
+      "count": 1
+    },
+    "unicorn/require-array-sort-compare": {
+      "count": 1
+    }
+  },
+  "test/ai-config.test.ts": {
+    "unicorn/name-replacements": {
+      "count": 4
+    },
+    "unicorn/no-array-sort": {
+      "count": 2
+    },
+    "unicorn/require-array-sort-compare": {
+      "count": 1
+    }
+  },
+  "test/browser-config.test.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    },
+    "unicorn/no-array-sort": {
+      "count": 3
+    },
+    "unicorn/no-computed-property-existence-check": {
+      "count": 1
+    },
+    "unicorn/require-array-sort-compare": {
+      "count": 3
+    }
+  },
+  "test/catalog.test.ts": {
+    "unicorn/no-array-sort": {
+      "count": 27
+    },
+    "unicorn/no-computed-property-existence-check": {
+      "count": 4
+    },
+    "unicorn/no-negated-array-predicate": {
+      "count": 1
+    },
+    "unicorn/prefer-iterator-to-array": {
+      "count": 1
+    },
+    "unicorn/prefer-split-limit": {
+      "count": 1
+    },
+    "unicorn/require-array-sort-compare": {
+      "count": 27
+    }
+  },
+  "test/configs.test.ts": {
+    "unicorn/no-array-sort": {
+      "count": 18
+    },
+    "unicorn/no-computed-property-existence-check": {
+      "count": 2
+    },
+    "unicorn/no-duplicate-loops": {
+      "count": 2
+    },
+    "unicorn/require-array-sort-compare": {
+      "count": 18
+    }
+  },
+  "test/file-configs.test.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    },
+    "unicorn/no-array-sort": {
+      "count": 5
+    },
+    "unicorn/no-unsafe-string-replacement": {
+      "count": 2
+    },
+    "unicorn/require-array-sort-compare": {
+      "count": 5
+    }
+  },
+  "test/jsdoc-config.test.ts": {
+    "unicorn/name-replacements": {
+      "count": 2
+    }
+  },
+  "test/node-config.test.ts": {
+    "unicorn/name-replacements": {
+      "count": 6
+    }
+  },
+  "test/package-json-config.test.ts": {
+    "unicorn/consistent-function-scoping": {
+      "count": 1
+    },
+    "unicorn/no-array-sort": {
+      "count": 5
+    },
+    "unicorn/prefer-split-limit": {
+      "count": 1
+    },
+    "unicorn/require-array-join-separator": {
+      "count": 2
+    },
+    "unicorn/require-array-sort-compare": {
+      "count": 5
+    }
+  },
+  "test/package.test.ts": {
+    "unicorn/name-replacements": {
+      "count": 4
+    }
+  },
+  "test/plugin-support.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "test/plugin-support.types.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "test/react-config.test.ts": {
+    "unicorn/name-replacements": {
+      "count": 8
+    },
+    "unicorn/no-array-sort": {
+      "count": 1
+    },
+    "unicorn/require-array-sort-compare": {
+      "count": 1
+    }
+  },
+  "test/readme.test.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    },
+    "unicorn/no-array-sort": {
+      "count": 12
+    },
+    "unicorn/prefer-split-limit": {
+      "count": 1
+    },
+    "unicorn/require-array-sort-compare": {
+      "count": 12
+    }
+  },
+  "test/regression.test.ts": {
+    "unicorn/prefer-string-replace-all": {
+      "count": 1
+    }
+  },
+  "test/rule-docs.test.ts": {
+    "unicorn/name-replacements": {
+      "count": 8
+    },
+    "unicorn/no-duplicate-loops": {
+      "count": 2
+    },
+    "unicorn/no-unreadable-for-of-expression": {
+      "count": 1
+    },
+    "unicorn/prefer-split-limit": {
+      "count": 2
+    },
+    "unicorn/prefer-string-raw": {
+      "count": 4
+    }
+  },
+  "test/rule-docs.types.ts": {
+    "unicorn/name-replacements": {
+      "count": 1
+    }
+  },
+  "test/setup.test.ts": {
+    "unicorn/max-nested-calls": {
+      "count": 3
+    },
+    "unicorn/no-array-sort": {
+      "count": 2
+    },
+    "unicorn/no-await-expression-member": {
+      "count": 1
+    },
+    "unicorn/no-negated-array-predicate": {
+      "count": 1
+    },
+    "unicorn/require-array-sort-compare": {
+      "count": 2
+    }
+  },
+  "test/support.ts": {
+    "unicorn/name-replacements": {
+      "count": 13
+    },
+    "unicorn/no-array-sort": {
+      "count": 2
+    },
+    "unicorn/no-duplicate-loops": {
+      "count": 1
+    },
+    "unicorn/no-negated-array-predicate": {
+      "count": 1
+    },
+    "unicorn/prefer-iterator-to-array": {
+      "count": 1
+    },
+    "unicorn/require-array-sort-compare": {
+      "count": 1
+    }
+  },
+  "test/support.types.ts": {
+    "unicorn/name-replacements": {
+      "count": 2
+    }
+  },
+  "test/typescript-config.test.ts": {
+    "unicorn/name-replacements": {
+      "count": 5
+    },
+    "unicorn/no-array-sort": {
+      "count": 1
+    },
+    "unicorn/require-array-sort-compare": {
+      "count": 1
+    }
+  },
+  "test/unicorn-rules.test.ts": {
+    "unicorn/consistent-function-scoping": {
+      "count": 1
+    },
+    "unicorn/name-replacements": {
+      "count": 3
+    },
+    "unicorn/no-array-sort": {
+      "count": 8
+    },
+    "unicorn/no-computed-property-existence-check": {
+      "count": 3
+    },
+    "unicorn/prefer-iterator-to-array": {
+      "count": 1
+    },
+    "unicorn/prefer-split-limit": {
+      "count": 1
+    },
+    "unicorn/require-array-sort-compare": {
+      "count": 8
+    }
+  },
+  "test/unused-parameters.test.ts": {
+    "unicorn/name-replacements": {
+      "count": 2
+    },
+    "unicorn/no-array-sort": {
+      "count": 2
+    },
+    "unicorn/require-array-sort-compare": {
+      "count": 2
+    }
+  },
+  "test/workflows.test.ts": {
+    "unicorn/consistent-boolean-name": {
+      "count": 7
+    },
+    "unicorn/consistent-function-scoping": {
+      "count": 2
+    },
+    "unicorn/no-array-reduce": {
+      "count": 1
+    },
+    "unicorn/no-array-sort": {
+      "count": 2
+    },
+    "unicorn/no-computed-property-existence-check": {
+      "count": 1
+    },
+    "unicorn/no-negated-array-predicate": {
+      "count": 1
+    },
+    "unicorn/no-nested-ternary": {
+      "count": 1
+    },
+    "unicorn/prefer-string-replace-all": {
+      "count": 2
+    },
+    "unicorn/require-array-sort-compare": {
+      "count": 2
+    }
+  }
+}

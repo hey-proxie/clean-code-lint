@@ -1,8 +1,8 @@
 import { gte } from "semver";
 
 /**
- * The rules of `eslint-plugin-unicorn` that the opt-in `recommended-extended` config turns on, listed one by one under their entry
- * in `docs/catalog-recommended-extended.md`, by their names without the plugin's `unicorn/` prefix. The catalog also says where
+ * The rules of `eslint-plugin-unicorn` that `recommended` turns on, listed one by one under their entry
+ * in `docs/catalog-unicorn.md`, by their names without the plugin's `unicorn/` prefix. The catalog also says where
  * every other rule of the plugin goes, and why (ADR 0006). None of the plugin's presets is used.
  */
 export const UNICORN_RULES = {
@@ -304,7 +304,7 @@ export const UNICORN_RULES = {
 } as const;
 
 /**
- * The rules of `eslint-plugin-unicorn` that are right only with type information, in `recommended-extended-type-checked` only.
+ * The rules of `eslint-plugin-unicorn` that are right only with type information, in `recommended-type-checked` only.
  * Without it `prefer-default-parameters` cannot see that a value may be `null`, which a default parameter does not replace, and
  * asks for a change that breaks the code: in atomaut it reported 147 of 149 such places, and 9 with type information.
  */
@@ -336,10 +336,13 @@ export const NEWER_NODE_RULES = {
  * - `name-replacements` (EXT-01): the defaults shorten `application` to `app` and `configuration` to `config`, which is the
  *   abbreviation the entry is against; `i` and `j` are fine in the short scopes NAM-02 allows; and `props` and `ref` are React's
  *   own words (NAM-18).
+ * - `consistent-boolean-name` (EXT-01): a function's name says what it does or asks, so `closeRow` that answers whether it closed is not
+ *   `didCloseRow`. `prohibit` keeps the other half: a function named with a question word answers a boolean.
  * - `no-useless-undefined` (EXT-09): an `undefined` passed to a required parameter cannot be left out in TypeScript.
  */
 const UNICORN_OPTIONS = {
   "name-replacements": { replacements: { application: false, applications: false, configuration: false, i: false, j: false, props: false, ref: false, refs: false } },
+  "consistent-boolean-name": { checkFunctions: "prohibit" },
   "no-useless-undefined": { checkArguments: false },
 } as const;
 

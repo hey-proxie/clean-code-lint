@@ -1,5 +1,6 @@
 /** The opt-in `css`, `json` and `html` configs, for ESLint only. Their rules are in `src/file-rules.ts`. */
 import type { ESLint, Linter } from "eslint";
+import unicorn from "eslint-plugin-unicorn";
 import { CSS_RULES, FILE_RULE_SETTINGS, HTML_RULES, JSON_FILES_LEFT_ALONE, JSON_RULES, JSON_WITH_COMMENTS_FILES } from "./file-rules.ts";
 import { PLUGIN_PREFIX } from "./configs.ts";
 import { builtOnce, installMessage, loadPeerPlugin } from "./peer-plugin.ts";
@@ -36,8 +37,7 @@ function fileConfig(kind: FileKind, language: string): Linter.Config {
 /** The plugin for files of `kind`, and `eslint-plugin-unicorn` where a rule needs it. */
 function pluginsOf(kind: FileKind): Record<string, ESLint.Plugin> {
   const own = withLanguages(loadPeerPlugin(kind.packageName, kind.name, ruleNames(kind, kind.name)), kind);
-  const unicorn = ruleNames(kind, "unicorn");
-  return unicorn.length === 0 ? { [kind.name]: own } : { [kind.name]: own, unicorn: loadPeerPlugin("eslint-plugin-unicorn", kind.name, unicorn) };
+  return ruleNames(kind, "unicorn").length === 0 ? { [kind.name]: own } : { [kind.name]: own, unicorn };
 }
 
 /** The rules of `kind` that come from the plugin with the prefix `prefix`, without it. */

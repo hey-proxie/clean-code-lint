@@ -1,7 +1,9 @@
-export function total(values: number[]): number {
-  return values.reduce(add, 0);
+export function total(values: number[], start: number): number {
+  let sum = start;
+  for (const value of values) sum = add(value);
+  return sum;
 
-  function add(sum: number, value: number): number {
+  function add(value: number): number {
     return sum + value;
   }
 }

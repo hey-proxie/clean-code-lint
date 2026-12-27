@@ -4,7 +4,7 @@ This catalog is the specification for the opt-in `browser` config. It takes the 
 
 Every rule is `"error"` with the plugin's defaults, listed one by one. The rules read names and syntax, not types, so a method of the same name on an object that is not from the DOM can be reported too: `prefer-dom-node-text-content` reports Playwright's `locator.innerText()`.
 
-`eslint-plugin-unicorn` is an optional peer dependency. Under Oxlint it is loaded through `jsPlugins` as `unicorn-js`.
+`eslint-plugin-unicorn` is a dependency of this package. Under Oxlint it is loaded through `jsPlugins` as `unicorn-js`.
 
 ## Entries
 
@@ -79,4 +79,4 @@ Work the browser does not need is code the reader does not need either.
 
 ## Left out
 
-[`docs/catalog-recommended-extended.md`](catalog-recommended-extended.md#for-other-configs) places every rule of the plugin, with the reason for each one left out.
+[`docs/catalog-unicorn.md`](catalog-unicorn.md#for-other-configs) places every rule of the plugin, with the reason for each one left out.

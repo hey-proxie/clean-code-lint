@@ -49,8 +49,6 @@ function typescriptReports(reports: Report[]): Record<string, string[]> {
 const ALL_CONFIGS = [
   "recommended",
   "recommended-type-checked",
-  "recommended-extended",
-  "recommended-extended-type-checked",
   "ai",
   "typescript",
   "typescript-extended",
@@ -68,13 +66,13 @@ const OXLINT_EXTENDED_ALONE = 'import { typescriptExtended } from "@hey-proxie/c
 
 /**
  * Imports the built package with every optional peer plugin made unresolvable, as in a project that installed only the plugin,
- * ESLint and typescript-eslint. Lists every config, and lints a file with `recommended` and `typescript`, and with
+ * ESLint and typescript-eslint. Lists every config, and lints a file with `typescript`, and with
  * `typescript-extended`.
  */
 function withoutOptionalPlugins(): WithoutOptionalPlugins {
   const script = `
 import { registerHooks } from "node:module";
-const OPTIONAL = new Set(["eslint-plugin-promise", "eslint-plugin-n", "eslint-plugin-react", "eslint-plugin-react-hooks", "eslint-plugin-jsdoc", "eslint-plugin-unicorn", "eslint-plugin-package-json"]);
+const OPTIONAL = new Set(["eslint-plugin-promise", "eslint-plugin-n", "eslint-plugin-react", "eslint-plugin-react-hooks", "eslint-plugin-jsdoc", "eslint-plugin-package-json"]);
 registerHooks({
   resolve(specifier, context, next) {
     if (OPTIONAL.has(specifier)) throw Object.assign(new Error("Cannot find module '" + specifier + "'"), { code: "MODULE_NOT_FOUND" });
@@ -92,7 +90,7 @@ function lint(config) {
     return error.message;
   }
 }
-const typescriptLint = lint([...cleanCode.configs.recommended, ...cleanCode.configs.typescript]);
+const typescriptLint = lint(cleanCode.configs.typescript);
 const extendedLint = lint([...cleanCode.configs.typescript, ...cleanCode.configs["typescript-extended"]]);
 console.log(JSON.stringify({ lengths, typescriptLint, extendedLint }));
 `;
@@ -130,11 +128,11 @@ describe("the typescript config", () => {
     }, { eslintConfig: readmeBlock("eslint-typescript") });
   });
 
-  it("ESLint and Oxlint: a project on recommended alone gets no ts- rule and no eqeqeq, and no report for the _event parameter", async () => {
+  it("ESLint and Oxlint: a project on recommended alone gets the same reports, and none for the _event parameter", async () => {
     const eslintReports = await onFixtures(FIXTURES, runEslintWithConfigFile, { eslintConfig: readmeBlock("eslint") });
     const oxlintReports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], readmeBlock("oxlint")));
-    assert.deepEqual(typescriptReports(eslintReports), {});
-    assert.deepEqual(typescriptReports(oxlintReports), {});
+    assert.deepEqual(typescriptReports(eslintReports), typescriptExpected());
+    assert.deepEqual(typescriptReports(oxlintReports), typescriptExpected());
   });
 
   it("ESLint: with only this plugin and typescript-eslint installed, every config can be listed and typescript lints", () => {

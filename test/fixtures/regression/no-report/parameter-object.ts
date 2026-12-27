@@ -1,12 +1,4 @@
-interface Limits {
-  max: number;
-}
-
-interface Options {
-  a: number;
-  b: number;
-  limits: Limits;
-}
+import type { Options } from "./shapes.types.ts";
 
 export function sum({ a, b }: Options): number {
   return a + b;

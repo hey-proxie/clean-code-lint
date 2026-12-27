@@ -1,6 +1,6 @@
 # Catalog: the `css`, `json` and `html` configs
 
-This catalog is the specification for three opt-in configs, one for each kind of file. They take the rules of that language's own ESLint plugin, and the rules of `eslint-plugin-unicorn` that are about it ([ADR 0006](adr/0006-unicorn-rules-by-principle-and-language.md)). Every plugin is an optional peer dependency.
+This catalog is the specification for three opt-in configs, one for each kind of file. They take the rules of that language's own ESLint plugin, and the rules of `eslint-plugin-unicorn` that are about it ([ADR 0006](adr/0006-unicorn-rules-by-principle-and-language.md)). Each language's plugin is an optional peer dependency, and `eslint-plugin-unicorn` is a dependency of this package.
 
 | Config | Files | Plugins |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Rules are listed one by one, and no preset is used. The configs are for ESLint o
 | Rule | Setting | Why |
 | --- | --- | --- |
 | `css/no-invalid-properties` | `allowUnknownVariables: true` | It reads one file, so it cannot know a custom property that another file defines. |
-| `unicorn/name-replacements` | the same as in `recommended-extended` | One list of names for the whole project. |
+| `unicorn/name-replacements` | the same as in `recommended` | One list of names for the whole project. |
 
 ## Entries
 
