@@ -10,16 +10,16 @@ const EQUALITY_OPERATORS = new Set(["===", "!==", "==", "!="]);
 
 /** Reports in `context` each `.message` of the error parameter of `owner` that is tested against text. */
 function reportMessageMatches(context: Rule.RuleContext, owner: TSESTree.CatchClause | FunctionNode): void {
-  const param = errorParameter(owner);
-  if (!param) return;
-  for (const message of textTestedMessages(context.sourceCode, owner, param)) {
-    context.report({ node: message as never, messageId: "messageMatch", data: { name: param.name } });
+  const parameter = errorParameter(owner);
+  if (!parameter) return;
+  for (const message of textTestedMessages(context.sourceCode, owner, parameter)) {
+    context.report({ node: message as never, messageId: "messageMatch", data: { name: parameter.name } });
   }
 }
 
-/** The `<param>.message` expressions, among the references in `sourceCode` to `param` (the error parameter of `owner`), tested against text. */
-function textTestedMessages(sourceCode: SourceCode, owner: TSESTree.CatchClause | FunctionNode, param: TSESTree.Identifier): TSESTree.MemberExpression[] {
-  const variable = sourceCode.getDeclaredVariables(owner as never).find((declared) => declared.name === param.name);
+/** The `<parameter>.message` expressions, among the references in `sourceCode` to `parameter` (the error parameter of `owner`), tested against text. */
+function textTestedMessages(sourceCode: SourceCode, owner: TSESTree.CatchClause | FunctionNode, parameter: TSESTree.Identifier): TSESTree.MemberExpression[] {
+  const variable = sourceCode.getDeclaredVariables(owner as never).find((declared) => declared.name === parameter.name);
   return (variable?.references ?? []).flatMap((reference) => textTestedMessage(asTs<TSESTree.Identifier>(reference.identifier)) ?? []);
 }
 
@@ -54,8 +54,8 @@ function isRegExp(node: Node): boolean {
 
 /** The error parameter of `owner`, a `catch` clause or a function passed to `.catch(…)`, when it is a plain identifier. */
 function errorParameter(owner: TSESTree.CatchClause | FunctionNode): TSESTree.Identifier | null {
-  const param = owner.type === "CatchClause" ? owner.param : owner.params[0];
-  return param?.type === "Identifier" ? param : null;
+  const parameter = owner.type === "CatchClause" ? owner.param : owner.params[0];
+  return parameter?.type === "Identifier" ? parameter : null;
 }
 
 export default defineNodeRule({

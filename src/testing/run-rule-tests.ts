@@ -39,11 +39,15 @@ export function runRuleTests(ruleName: string, rule: Rule.RuleModule, cases: Rul
 }
 
 function both(cases: CaseLists) {
-  const keep = (c: CaseBase) => !c.eslintOnlyBecause;
   return {
     eslint: { valid: cases.valid.map(eslintCase), invalid: cases.invalid.map((c) => invalidFor(eslintCase, c)) },
-    oxlint: { valid: cases.valid.filter(keep).map(oxlintCase), invalid: cases.invalid.filter(keep).map((c) => invalidFor(oxlintCase, c)) },
+    oxlint: { valid: cases.valid.filter(isRunByOxlint).map(oxlintCase), invalid: cases.invalid.filter(isRunByOxlint).map((c) => invalidFor(oxlintCase, c)) },
   };
+}
+
+/** Whether `testCase` is run under Oxlint too: a case marked `eslintOnlyBecause` is not. */
+function isRunByOxlint(testCase: CaseBase): boolean {
+  return !testCase.eslintOnlyBecause;
 }
 
 function eslintCase(testCase: CaseBase): Record<string, unknown> {
@@ -103,7 +107,7 @@ function assertSameValueAfterFix(testCase: InvalidCase, expression: string): voi
 
 function runnable(code: string, filename: string): string {
   const js = /\.tsx?$/.test(filename) ? stripTypeScriptTypes(code, { mode: "strip" }) : code;
-  return js.replace(/^(\s*)export\s+(default\s+)?/gm, "$1");
+  return js.replaceAll(/^(\s*)export\s+(default\s+)?/gm, "$1");
 }
 
 function evaluate(code: string, expression: string): string {
@@ -119,7 +123,8 @@ function evaluate(code: string, expression: string): string {
 function fixedOutputCases(invalid: InvalidCase[]): CaseLists {
   const valid: CaseBase[] = [];
   const stillInvalid: InvalidCase[] = [];
-  for (const testCase of invalid.filter(hasFix)) {
+  const fixable = invalid.filter(hasFix);
+  for (const testCase of fixable) {
     const fixed = { ...testCase, code: testCase.output, name: `fixed output of: ${testCase.name ?? testCase.code}` };
     if (testCase.outputErrors === undefined) valid.push(fixed);
     else stillInvalid.push({ ...fixed, errors: testCase.outputErrors, output: null, outputErrors: undefined });

@@ -81,8 +81,8 @@ export function isBindableName(name: string): boolean {
 export function lowerFirstWord(name: string): string {
   const capitals = /^[A-Z]+/.exec(name)?.[0] ?? "";
   if (capitals.length <= 1) return name.charAt(0).toLowerCase() + name.slice(1);
-  const nextIsLower = /^[a-z]/.test(name.slice(capitals.length));
-  const lowered = nextIsLower ? capitals.slice(0, -1) : capitals;
+  const isNextLower = /^[a-z]/.test(name.slice(capitals.length));
+  const lowered = isNextLower ? capitals.slice(0, -1) : capitals;
   return lowered.toLowerCase() + name.slice(lowered.length);
 }
 
@@ -170,9 +170,9 @@ function isLocalScopeBoundary(node: Node): boolean {
  */
 export function isNameFree(scope: ScopeT, name: string): boolean {
   if (STANDARD_GLOBALS.has(name)) return false;
-  const declaredAround = scopeAndAncestors(scope).some((current) => current.set.get(name)?.defs.length);
-  if (declaredAround) return false;
-  return !scopeAndDescendants(scope).some((current) => current.set.get(name)?.defs.length || current.references.some((reference) => reference.identifier.name === name));
+  const isDeclaredAround = scopeAndAncestors(scope).some((current) => current.set.get(name)?.defs.length);
+  if (isDeclaredAround) return false;
+  return scopeAndDescendants(scope).every((current) => !(current.set.get(name)?.defs.length || current.references.some((reference) => reference.identifier.name === name)));
 }
 
 /** `scope` and every scope nested in it. */
@@ -209,7 +209,7 @@ export function nameRange(identifier: Node, name: string): [number, number] {
 
 /** The identifier nodes of `variable`: its declarations and its references. */
 export function variableIdentifiers(variable: VariableT): Node[] {
-  return [...variable.defs.map((def) => asTs(def.name)), ...variable.references.map((reference) => asTs(reference.identifier))];
+  return [...variable.defs.map((definition) => asTs(definition.name)), ...variable.references.map((reference) => asTs(reference.identifier))];
 }
 
 /** The name the function `node` is known by, including a `#private` method's name and a key written as a string. */

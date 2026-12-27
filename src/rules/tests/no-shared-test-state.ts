@@ -36,7 +36,8 @@ export default defineRule({
 function recordWrite(sourceCode: SourceCode, writes: Writes, node: Write): void {
   const owner = ownerOf(node);
   if (!owner) return;
-  for (const identifier of targetIdentifiers(writeTarget(node))) {
+  const identifiers = targetIdentifiers(writeTarget(node));
+  for (const identifier of identifiers) {
     const variable = resolve(sourceCode.getScope(identifier as never), identifier);
     if (variable && !declaredInside(variable, owner.callback)) recordOuterWrite(writes, owner.kind, { identifier, variable });
   }

@@ -22,7 +22,7 @@ function firstOf(name: string, files: string[]): string {
 }
 
 const crowded = firstOf("crowded", numbered(21));
-const reported = (count: number, max: number) => [new RegExp(`holds ${count} code files, more than ${max}\\.`)];
+const reported = (count: number, max: number) => [new RegExp(String.raw`holds ${count} code files, more than ${max}\.`)];
 
 runRuleTests("max-files-per-directory", rule, {
   valid: [

@@ -3,6 +3,7 @@
  * and a bad `package.json`; each report of this plugin's two rules; and its catalog, which places every rule of
  * `eslint-plugin-package-json` once.
  */
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -35,6 +36,9 @@ function rowsBetween(start: string, end?: string): string[] {
   return part.split("\n").filter((line) => line.startsWith("| `")).map((line) => tableCells(line)[0].replaceAll("`", ""));
 }
 
+/** The messages of the strict JSON rule `text` breaks, each without its reason. */
+const strict = (text: string) => lint(text).filter((message) => message.ruleId === "clean-code/package-json-strict-json").map((message) => message.message.split(" Why:", 1)[0]);
+
 describe("the package-json config", () => {
   it("reports nothing in a good private package.json", () => {
     assert.deepEqual(ruleIds(GOOD), []);
@@ -51,15 +55,14 @@ describe("the package-json config", () => {
 
   it("reports a key written twice, at any depth, and JSON that npm would refuse", () => {
     const start = '{ "name": "orders", "type": "module", "private": true, "engines": { "node": ">=24" }';
-    const strict = (text: string) => lint(text).filter((message) => message.ruleId === "clean-code/package-json-strict-json").map((message) => message.message.split(" Why:")[0]);
     assert.deepEqual(strict(`${start}, "scripts": { "test": "a", "test": "b" } }`), ['The key "test" is written twice in this object, and only the last value counts.']);
-    assert.match(strict(`${start}, }`).join(), /^This `package\.json` is not valid JSON: /);
-    assert.match(strict(`// orders\n${start} }`).join(), /^This `package\.json` is not valid JSON: /);
+    assert.match(strict(`${start}, }`).join(","), /^This `package\.json` is not valid JSON: /);
+    assert.match(strict(`// orders\n${start} }`).join(","), /^This `package\.json` is not valid JSON: /);
   });
 
   it("runs eslint-plugin-package-json's rules, which are silent under a parser they do not know", () => {
     const manifest = { ...GOOD, type: "wat", version: "one", dependencies: { left: "1" }, devDependencies: { left: "1" } };
-    assert.deepEqual(ruleIds(manifest).sort(), ["package-json/unique-dependencies", "package-json/valid-type", "package-json/valid-version"]);
+    assert.deepEqual(ruleIds(manifest).toSorted((first, second) => compareCodeUnits(String(first), String(second))), ["package-json/unique-dependencies", "package-json/valid-type", "package-json/valid-version"]);
   });
 
   it("the README's setup lints package.json and leaves other JSON files alone", () => {
@@ -106,13 +109,14 @@ describe("the package-json catalog", () => {
   it("lists exactly the rules the config turns on, with no fix in this plugin's own", () => {
     const names = [...PACKAGE_JSON_SYNTAX_RULES, ...Object.values(PACKAGE_JSON_RULES).flat().map((name) => `package-json/${name}`)];
     assert.deepEqual(inConfig, names);
-    assert.deepEqual(Object.keys(rulesOf(plugin.configs["package-json"])).map((name) => name.replace("clean-code/", "")).sort(), names.sort());
+    const ruleNames = Object.keys(rulesOf(plugin.configs["package-json"])).map((name) => name.replace("clean-code/", ""));
+    assert.deepEqual(ruleNames.toSorted(compareCodeUnits), names.toSorted(compareCodeUnits));
     for (const name of PACKAGE_JSON_SYNTAX_RULES) assert.equal(rules[name].meta.fixable, undefined, name);
   });
 
   it("places every rule of the installed plugin exactly once", () => {
     const current = Object.entries(packageJsonPlugin.rules).filter(([, rule]) => !rule.meta?.deprecated).map(([name]) => `package-json/${name}`);
     const placed = [...inConfig.filter((name) => name.includes("/")), ...rowsBetween("## Left out")];
-    assert.deepEqual(placed.sort(), current.sort());
+    assert.deepEqual(placed.toSorted(compareCodeUnits), current.toSorted(compareCodeUnits));
   });
 });

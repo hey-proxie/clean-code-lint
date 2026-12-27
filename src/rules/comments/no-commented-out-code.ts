@@ -1,6 +1,6 @@
 import * as espree from "espree";
 import { defineRule } from "../../lib/define-rule.ts";
-import { isDirectiveComment, isDocComment } from "../../lib/safe-fix.ts";
+import { isDirectiveComment, isDocumentComment } from "../../lib/safe-fix.ts";
 import { commentGroups, commentLines, groupLocation, isWarningComment, removeGroup } from "../../lib/comment-text.ts";
 import type { Comment } from "../../lib/ast.types.ts";
 import type { Parsed, SyntaxNode, WithTokens } from "./no-commented-out-code.types.ts";
@@ -74,13 +74,13 @@ function parseUnder(options: espree.Options, text: string): Parsed | null {
 function groupText(group: Comment[]): string {
   if (group[0].type === "Line") return group.map((comment) => comment.value).join("\n");
   const lines = commentLines(group[0]);
-  const decorated = lines.slice(1).every((line) => line.content.trim() === "" || line.prefix.includes("*"));
-  return decorated ? lines.map((line) => line.content).join("\n") : group[0].value;
+  const isDecorated = lines.slice(1).every((line) => line.content.trim() === "" || line.prefix.includes("*"));
+  return isDecorated ? lines.map((line) => line.content).join("\n") : group[0].value;
 }
 
 /** Whether this rule skips `comment`: a doc comment, an `@example` block, a directive or a TODO `no-warning-comments` reports. */
 function isSkipped(comment: Comment): boolean {
-  return isDocComment(comment) || /@example\b/.test(comment.value) || isDirectiveComment(comment) || isWarningComment(comment);
+  return isDocumentComment(comment) || /@example\b/.test(comment.value) || isDirectiveComment(comment) || isWarningComment(comment);
 }
 
 export default defineRule({
@@ -100,7 +100,8 @@ export default defineRule({
     const sourceCode = context.sourceCode;
     return {
       Program() {
-        for (const group of commentGroups(sourceCode, isSkipped).filter(isCommentedOutCode)) {
+        const commentedOut = commentGroups(sourceCode, isSkipped).filter(isCommentedOutCode);
+        for (const group of commentedOut) {
           context.report({ loc: groupLocation(group), messageId: "commentedOutCode", fix: (fixer) => removeGroup(fixer, sourceCode, group) });
         }
       },

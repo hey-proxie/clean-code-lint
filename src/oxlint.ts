@@ -39,6 +39,8 @@ const UNICORN_JS = { name: "unicorn-js", specifier: `${PACKAGE_NAME}/unicorn` };
  * itself is loaded as `unicorn-js` (ADR 0006), and the native copies that are on by default are turned off. The rules for newer
  * Node versions follow the project Oxlint runs in, as in ESLint.
  */
+const oldestNode = oldestNodeOf(process.cwd());
+
 export const recommended = {
   jsPlugins: [{ name: PLUGIN_PREFIX, specifier: `${PACKAGE_NAME}/plugin` }, UNICORN_JS],
   rules: {
@@ -48,7 +50,7 @@ export const recommended = {
     ...prefixed(SYNTAX_RULES),
     ...TYPESCRIPT_BUILT_IN_RULES,
     ...prefixed(TYPESCRIPT_RULES),
-    ...pluginSettings("unicorn-js", unicornSettings(oldestNodeOf(process.cwd()))),
+    ...pluginSettings("unicorn-js", unicornSettings(oldestNode)),
     ...nativeCopiesOff(OXLINT_NATIVE_DEFAULTS),
   },
   overrides: [{ files: TEST_FILES, rules: { ...TEST_FILE_OFF, ...prefixed(TEST_FILE_RULES) } }],

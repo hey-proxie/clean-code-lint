@@ -1,7 +1,7 @@
 import { runRuleTests } from "../../testing/run-rule-tests.ts";
 import rule from "./node-no-error-message-matching.ts";
 
-const inCatch = (body: string, param = "error") => `try {\n  run();\n} catch (${param}) {\n  ${body}\n}`;
+const inCatch = (body: string, parameter = "error") => `try {\n  run();\n} catch (${parameter}) {\n  ${body}\n}`;
 const errors = [{ messageId: "messageMatch", data: { name: "error" } }];
 
 runRuleTests("node-no-error-message-matching", rule, {

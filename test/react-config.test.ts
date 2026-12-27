@@ -3,6 +3,7 @@
  * under ESLint and under Oxlint, on the files in `test/fixtures/react/`, which hold one case for each scenario. Each linter loads
  * the BUILT package by its name, the way an installed project does.
  */
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -53,7 +54,7 @@ function reactWarnings(reports: Report[]): string[] {
 }
 
 /** Copies `from` to `to` in the work directory: the same code under a name the configs do cover, so a check of a skipped file could fail. */
-const renamed = (from: string, to: string) => (dir: string) => copyFileSync(join(dir, from), join(dir, to));
+const renamed = (from: string, to: string) => (directory: string) => copyFileSync(join(directory, from), join(directory, to));
 
 const OXLINT_EXTENDED_ALONE = 'import { reactExtended } from "@hey-proxie/clean-code-lint/oxlint";\n\nexport default { extends: [reactExtended] };\n';
 
@@ -100,14 +101,14 @@ describe("the react config", () => {
   });
 
   it("Oxlint: the README's react setup reports the same rules as ESLint, in the same files", async () => {
-    const reports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], readmeBlock("oxlint-react")));
+    const reports = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], readmeBlock("oxlint-react")));
     assertNoParseErrors(reports);
     assert.deepEqual(reactReports(reports), REACT_EXPECTED);
   });
 
   it("ESLint: each react- report is an error, with no fix and no suggestion, and the 20-line component is held to 12 lines", async () => {
-    await onFixtures(FIXTURES, async (dir) => {
-      const results = await new ESLint({ cwd: dir }).lintFiles(["src/*.{ts,tsx}"]);
+    await onFixtures(FIXTURES, async (directory) => {
+      const results = await new ESLint({ cwd: directory }).lintFiles(["src/*.{ts,tsx}"]);
       const messages = results.flatMap((result) => result.messages).filter((message) => message.ruleId?.startsWith("clean-code/react-"));
       assert.equal(messages.length, 2);
       assertErrorsWithoutFixOrSuggestion(messages);
@@ -120,11 +121,11 @@ describe("the react config", () => {
   it("ESLint and Oxlint: a plain .ts file is not checked by any react- rule, though the same code in a .tsx file is", async () => {
     const control = renamed("src/store.ts", "src/store.tsx");
     const eslintReports = await onFixtures(FIXTURES, runEslintWithConfigFile, { eslintConfig: readmeBlock("eslint-react"), prepare: control });
-    const oxlintReports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], readmeBlock("oxlint-react")), { prepare: control });
+    const oxlintReports = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], readmeBlock("oxlint-react")), { prepare: control });
     assert.ok(eslintReports.some((report) => report.file === "src/store.ts"), "ESLint did not lint store.ts, so this check could not fail");
     for (const reports of [eslintReports, oxlintReports]) {
       assert.deepEqual(rulesIn(reports, "src/store.ts").filter((rule) => rule.includes("react")), []);
-      assert.deepEqual(rulesIn(reports, "src/store.tsx").filter((rule) => rule.startsWith("clean-code/react-")).sort(), [
+      assert.deepEqual(rulesIn(reports, "src/store.tsx").filter((rule) => rule.startsWith("clean-code/react-")).toSorted(compareCodeUnits), [
         "clean-code/react-no-state-mutation",
         "clean-code/react-no-untyped-empty-state",
       ]);
@@ -133,7 +134,7 @@ describe("the react config", () => {
 
   it("ESLint and Oxlint: a project on recommended alone gets no react report, and still the 12-line limit on the component", async () => {
     const eslintReports = await onFixtures(FIXTURES, runEslintWithConfigFile, { eslintConfig: readmeBlock("eslint") });
-    const oxlintReports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], readmeBlock("oxlint")));
+    const oxlintReports = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], readmeBlock("oxlint")));
     assert.deepEqual(reactReports(eslintReports), { "src/Panel.tsx": ["max-lines-per-function"] });
     assert.deepEqual(reactReports(oxlintReports), { "src/Panel.tsx": ["max-lines-per-function"] });
   });
@@ -158,7 +159,7 @@ describe("the react-extended config", () => {
   });
 
   it("Oxlint: the native react plugin reports the same rules, in the same files, as errors", async () => {
-    const reports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], readmeBlock("oxlint-react-extended")));
+    const reports = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], readmeBlock("oxlint-react-extended")));
     assertNoParseErrors(reports);
     assert.deepEqual(reactReports(reports), EXTENDED_EXPECTED);
     assert.deepEqual(reactWarnings(reports), []);
@@ -167,7 +168,7 @@ describe("the react-extended config", () => {
   it("ESLint and Oxlint: useOrders.ts is not checked by any react/ rule, though the same code in a .tsx file is", async () => {
     const control = renamed("src/useOrders.ts", "src/useOrders.tsx");
     const eslintReports = await onFixtures(FIXTURES, runEslintWithConfigFile, { eslintConfig: readmeBlock("eslint-react-extended"), prepare: control });
-    const oxlintReports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], readmeBlock("oxlint-react-extended")), { prepare: control });
+    const oxlintReports = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], readmeBlock("oxlint-react-extended")), { prepare: control });
     for (const reports of [eslintReports, oxlintReports]) {
       assert.deepEqual(rulesIn(reports, "src/useOrders.ts").filter((rule) => rule.startsWith("react/")), []);
       assert.deepEqual(rulesIn(reports, "src/useOrders.tsx").filter((rule) => rule.startsWith("react/")), ["react/no-array-index-key"]);
@@ -175,7 +176,7 @@ describe("the react-extended config", () => {
   });
 
   it("Oxlint: reactExtended alone loads no JS plugin, and reports the conditional hook in the component and in useChecked.ts", async () => {
-    const reports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], OXLINT_EXTENDED_ALONE));
+    const reports = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], OXLINT_EXTENDED_ALONE));
     assert.deepEqual(rulesIn(reports, "src/Dialog.tsx").filter((rule) => REACT_RELATED.test(rule)), ["react-hooks/rules-of-hooks"]);
     assert.deepEqual(rulesIn(reports, "src/useChecked.ts").filter((rule) => REACT_RELATED.test(rule)), ["react-hooks/rules-of-hooks"]);
     assert.deepEqual(reports.flatMap((report) => report.rules).filter((rule) => rule.startsWith("clean-code/")), []);

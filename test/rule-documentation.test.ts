@@ -9,27 +9,28 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PACKAGE_NAME } from "../src/lib/define-rule.ts";
-import { LANGUAGES, catalog, docPath, isAiRule, isLanguageRule, readme, rules } from "./plugin-support.ts";
+import { LANGUAGES, catalog, documentPath, isAiRule, isLanguageRule, readme, rules } from "./plugin-support.ts";
 import { ROOT } from "./support.ts";
-import type { LanguageRule, Rule } from "./rule-docs.types.ts";
+import type { LanguageRule, Rule } from "./rule-documentation.types.ts";
 
 function languageRules(): LanguageRule[] {
   return LANGUAGES.flatMap((language) => Object.entries(rules).filter(([ruleName]) => language.isRule(ruleName)).map(([name, rule]) => ({ language, name, rule })));
 }
 
 describe("the rule docs and messages", () => {
-  for (const [name, rule] of Object.entries(rules).filter(([ruleName]) => isAiRule(ruleName))) {
+  const aiRules = Object.entries(rules).filter(([ruleName]) => isAiRule(ruleName));
+  for (const [name, rule] of aiRules) {
     it(`${name} has its doc page under docs/rules/ai/, with the ai sections`, () => {
       const path = join(ROOT, "docs", "rules", "ai", `${name}.md`);
       assert.ok(existsSync(path), `docs/rules/ai/${name}.md is missing`);
-      const doc = readFileSync(path, "utf8");
-      assert.match(doc, new RegExp(`^# clean-code/${name}\\n`));
-      assert.match(doc, /\n- \*\*Config:\*\* `ai`\n/);
-      assert.match(doc, /\n## The AI pattern\n/);
-      assert.match(doc, /\n\*\*Language basis:\*\* (universal|JS\/TS-specific)\. \S/);
-      assert.match(doc, /\n## What it reports\n/);
-      assert.match(doc, /\n## Examples\n/);
-      assert.match(doc, /\n## Why there is no autofix\n/);
+      const document = readFileSync(path, "utf8");
+      assert.match(document, new RegExp(String.raw`^# clean-code/${name}\n`));
+      assert.match(document, /\n- \*\*Config:\*\* `ai`\n/);
+      assert.match(document, /\n## The AI pattern\n/);
+      assert.match(document, /\n\*\*Language basis:\*\* (universal|JS\/TS-specific)\. \S/);
+      assert.match(document, /\n## What it reports\n/);
+      assert.match(document, /\n## Examples\n/);
+      assert.match(document, /\n## Why there is no autofix\n/);
       assert.equal(rule.meta.fixable, undefined);
       assert.equal(rule.meta.docs.url, `https://unpkg.com/${PACKAGE_NAME}/docs/rules/ai/${name}.md`);
     });
@@ -42,10 +43,10 @@ describe("the rule docs and messages", () => {
   }
 
   it("ai-no-ceremonial-catch's doc explains where it departs from its source's Java delete() example", () => {
-    const doc = readFileSync(join(ROOT, "docs", "rules", "ai", "ai-no-ceremonial-catch.md"), "utf8");
-    const start = doc.indexOf("\n## Where this departs from its source\n");
+    const document = readFileSync(join(ROOT, "docs", "rules", "ai", "ai-no-ceremonial-catch.md"), "utf8");
+    const start = document.indexOf("\n## Where this departs from its source\n");
     assert.notEqual(start, -1, "the doc has no \"Where this departs from its source\" section");
-    const section = doc.slice(start);
+    const section = document.slice(start);
     assert.match(section, /delete\(\)/);
     assert.match(section, /Java/);
     assert.match(section, /checked exception/);
@@ -53,9 +54,9 @@ describe("the rule docs and messages", () => {
 
   for (const [name, rule] of Object.entries(rules)) {
     it(`${name}: its page and its description present no book, and its page quotes none`, () => {
-      const doc = readFileSync(join(ROOT, docPath(name)), "utf8");
-      assert.doesNotMatch(doc, /\bbooks?\b|bookCTX/i);
-      assert.doesNotMatch(doc, /^>/m);
+      const document = readFileSync(join(ROOT, documentPath(name)), "utf8");
+      assert.doesNotMatch(document, /\bbooks?\b|bookCTX/i);
+      assert.doesNotMatch(document, /^>/m);
       assertNamesNoSource(rule.meta.docs.description);
     });
   }
@@ -68,17 +69,18 @@ describe("the rule docs and messages", () => {
 
   for (const languageRule of languageRules()) testLanguageRule(languageRule);
 
-  for (const [name, rule] of Object.entries(rules).filter(([ruleName]) => !isAiRule(ruleName) && !isLanguageRule(ruleName))) {
+  const otherRules = Object.entries(rules).filter(([ruleName]) => !isAiRule(ruleName) && !isLanguageRule(ruleName));
+  for (const [name, rule] of otherRules) {
     it(`${name} has its doc page, with the sections its fix calls for`, () => {
       const path = join(ROOT, "docs", "rules", `${name}.md`);
       assert.ok(existsSync(path), `docs/rules/${name}.md is missing`);
-      const doc = readFileSync(path, "utf8");
-      assert.match(doc, new RegExp(`^# clean-code/${name}\\n`));
-      assertReasonAndSource(doc);
-      assert.match(doc, /\n## What it reports\n/);
-      assert.match(doc, /\n## Examples\n/);
-      if (rule.meta.fixable) assert.match(doc, /\n## Fix\n/);
-      else assert.match(doc, /\n## Why there is no autofix\n/);
+      const document = readFileSync(path, "utf8");
+      assert.match(document, new RegExp(String.raw`^# clean-code/${name}\n`));
+      assertReasonAndSource(document);
+      assert.match(document, /\n## What it reports\n/);
+      assert.match(document, /\n## Examples\n/);
+      if (rule.meta.fixable) assert.match(document, /\n## Fix\n/);
+      else assert.match(document, /\n## Why there is no autofix\n/);
       assert.equal(rule.meta.docs.url, `https://unpkg.com/${PACKAGE_NAME}/docs/rules/${name}.md`);
     });
 
@@ -89,18 +91,18 @@ describe("the rule docs and messages", () => {
 /** The tests of the language rule `rule` named `name`: its doc page under the config of `language`, its messages and its source. */
 function testLanguageRule({ language, name, rule }: LanguageRule): void {
   it(`${name} has its doc page under docs/rules/${language.config}/, with its reason and its source`, () => {
-    const path = join(ROOT, docPath(name));
-    assert.ok(existsSync(path), `${docPath(name)} is missing`);
-    const doc = readFileSync(path, "utf8");
-    assert.match(doc, new RegExp(`^# clean-code/${name}\\n`));
-    assert.match(doc, new RegExp(`\\n- \\*\\*Config:\\*\\* \`${language.config}\`\\n`));
-    assert.match(doc, new RegExp(`\\n- \\*\\*Catalog entry:\\*\\* ${language.entry.source} in `));
-    assertReasonAndSource(doc);
-    assert.match(doc, /\n## What it reports\n/);
-    assert.match(doc, /\n## Examples\n/);
-    assert.match(doc, /\n## Why there is no autofix\n/);
+    const path = join(ROOT, documentPath(name));
+    assert.ok(existsSync(path), `${documentPath(name)} is missing`);
+    const document = readFileSync(path, "utf8");
+    assert.match(document, new RegExp(String.raw`^# clean-code/${name}\n`));
+    assert.match(document, new RegExp(`\\n- \\*\\*Config:\\*\\* \`${language.config}\`\\n`));
+    assert.match(document, new RegExp(String.raw`\n- \*\*Catalog entry:\*\* ${language.entry.source} in `));
+    assertReasonAndSource(document);
+    assert.match(document, /\n## What it reports\n/);
+    assert.match(document, /\n## Examples\n/);
+    assert.match(document, /\n## Why there is no autofix\n/);
     assert.equal(rule.meta.fixable, undefined);
-    assert.equal(rule.meta.docs.url, `https://unpkg.com/${PACKAGE_NAME}/${docPath(name)}`);
+    assert.equal(rule.meta.docs.url, `https://unpkg.com/${PACKAGE_NAME}/${documentPath(name)}`);
   });
 
   it(`${name}: its source is one of the ${language.config} sources`, () => assert.match(rule.meta.docs.source?.title ?? "", language.titles));
@@ -119,8 +121,9 @@ function testReason(name: string, rule: Rule, sourceCatalog: string): void {
   });
 
   it(`${name}: each entry its source names is in the catalog, and names the rule`, () => {
-    for (const entry of (rule.meta.docs.source?.entry ?? "").split(", ")) {
-      const [, rulesPart] = catalogEntry(sourceCatalog, entry).split(/\*\*Rules?:\*\*/);
+    const entries = (rule.meta.docs.source?.entry ?? "").split(", ");
+    for (const entry of entries) {
+      const [, rulesPart] = catalogEntry(sourceCatalog, entry).split(/\*\*Rules?:\*\*/, 2);
       assert.ok(rulesPart?.includes(`\`${name}\``), `${entry} does not name ${name}`);
     }
   });
@@ -130,12 +133,12 @@ function testReason(name: string, rule: Rule, sourceCatalog: string): void {
 function catalogEntry(sourceCatalog: string, entry: string): string {
   const start = sourceCatalog.indexOf(`\n#### ${entry} · `);
   assert.notEqual(start, -1, `the catalog has no entry ${entry}`);
-  return sourceCatalog.slice(start + 1).split(/\n#{2,4} /)[0];
+  return sourceCatalog.slice(start + 1).split(/\n#{2,4} /, 1)[0];
 }
 
-function assertReasonAndSource(doc: string): void {
-  assert.match(doc, /\n- \*\*Source:\*\* \*\S/);
-  assert.match(doc, /\n## Why it matters\n\n[^>#\s]/);
+function assertReasonAndSource(document: string): void {
+  assert.match(document, /\n- \*\*Source:\*\* \*\S/);
+  assert.match(document, /\n## Why it matters\n\n[^>#\s]/);
 }
 
 function assertNamesNoSource(text: string): void {

@@ -4,7 +4,7 @@
  * ESLint and Oxlint.
  */
 import type { Rule, Scope, SourceCode } from "eslint";
-import { asTs, hasUseStrictDirective, isFunction, type TSESTree } from "./ast.ts";
+import { asTs, hasUseStrictDirective, type TSESTree } from "./ast.ts";
 import type { FunctionNode, Node } from "./ast.types.ts";
 import type { ExpressionWrapper, FunctionExit, TrackedFunction } from "./functions.types.ts";
 
@@ -38,8 +38,13 @@ function usageListeners(stack: TrackedFunction[]): Rule.RuleListener {
  * an arrow.
  */
 function markOwnerUsage(stack: TrackedFunction[], usage: "usesThis" | "usesArguments"): void {
-  const owner = [...stack].reverse().find((entry) => entry.fn.type !== "ArrowFunctionExpression");
+  const owner = nearestNonArrow(stack);
   if (owner) owner.usage[usage] = true;
+}
+
+/** The innermost function on `stack` that is not an arrow, since an arrow shares the `this` and `arguments` of its enclosing one. */
+function nearestNonArrow(stack: TrackedFunction[]): TrackedFunction | undefined {
+  return stack.findLast((entry) => entry.fn.type !== "ArrowFunctionExpression");
 }
 
 /** Whether `identifier` reads the `arguments` binding. */
@@ -50,21 +55,25 @@ function isArgumentsReference(identifier: TSESTree.Identifier): boolean {
 /** Listeners that push every function onto `stack` when it is entered, and pop it and call `onExit` when it is left. */
 function functionListeners(stack: TrackedFunction[], onExit: FunctionExit): Rule.RuleListener {
   const listeners: Rule.RuleListener = {};
-  const exit = () => {
-    const entry = stack.pop();
-    if (entry) onExit(entry.fn, entry.usage);
-  };
   for (const type of FUNCTION_TYPES) {
-    listeners[type] = (node: unknown) => stack.push(trackedFunction(asTs<FunctionNode>(node)));
-    listeners[`${type}:exit`] = exit;
+    listeners[type] = (node: unknown) => {
+      stack.push(trackedFunction(asTs<FunctionNode>(node)));
+    };
+    listeners[`${type}:exit`] = () => exitFunction(stack, onExit);
   }
   return listeners;
 }
 
-/** The function `fn` as it is entered: nothing used yet, except an arrow whose body is `this`, which returns `this`. */
-function trackedFunction(fn: FunctionNode): TrackedFunction {
-  const returnsThis = fn.type === "ArrowFunctionExpression" && isThis(fn.body);
-  return { fn, usage: { usesArguments: false, usesThis: false, returnsThis } };
+/** Pops the function that is left, the last one entered, off `stack`, and reports its usage to `onExit`. */
+function exitFunction(stack: TrackedFunction[], onExit: FunctionExit): void {
+  const entry = stack.pop();
+  if (entry) onExit(entry.fn, entry.usage);
+}
+
+/** The function `functionNode` as it is entered: nothing used yet, except an arrow whose body is `this`, which returns `this`. */
+function trackedFunction(functionNode: FunctionNode): TrackedFunction {
+  const isReturningThis = functionNode.type === "ArrowFunctionExpression" && isThis(functionNode.body);
+  return { fn: functionNode, usage: { usesArguments: false, usesThis: false, returnsThis: isReturningThis } };
 }
 
 const TYPE_WRAPPERS = new Set(["TSAsExpression", "TSSatisfiesExpression", "TSNonNullExpression", "TSTypeAssertion", "ParenthesizedExpression"]);
@@ -116,18 +125,18 @@ function isPlainKeyOf(parent: Node | undefined, identifier: TSESTree.Identifier)
   return parent.key === identifier && !parent.computed;
 }
 
-/** The class member or object property `fn` is the value of, if any. */
-export function methodOf(fn: FunctionNode): TSESTree.MethodDefinition | TSESTree.TSAbstractMethodDefinition | TSESTree.Property | TSESTree.PropertyDefinition | null {
-  const parent = fn.parent;
+/** The class member or object property `functionNode` is the value of, if any. */
+export function methodOf(functionNode: FunctionNode): TSESTree.MethodDefinition | TSESTree.TSAbstractMethodDefinition | TSESTree.Property | TSESTree.PropertyDefinition | null {
+  const parent = functionNode.parent;
   if (parent?.type === "MethodDefinition" || parent?.type === "TSAbstractMethodDefinition") return parent;
-  if (isPropertyValueOf(parent, fn)) return parent;
+  if (isPropertyValueOf(parent, functionNode)) return parent;
   return null;
 }
 
-/** Whether `fn` is the value of `parent`, an object property or a class field. */
-function isPropertyValueOf(parent: Node | undefined, fn: FunctionNode): parent is TSESTree.Property | TSESTree.PropertyDefinition {
+/** Whether `functionNode` is the value of `parent`, an object property or a class field. */
+function isPropertyValueOf(parent: Node | undefined, functionNode: FunctionNode): parent is TSESTree.Property | TSESTree.PropertyDefinition {
   if (parent?.type !== "Property" && parent?.type !== "PropertyDefinition") return false;
-  return parent.value === fn;
+  return parent.value === functionNode;
 }
 
 /** The class `member` belongs to, if it is a class member. */
@@ -138,61 +147,61 @@ export function classOf(member: Node): TSESTree.ClassDeclaration | TSESTree.Clas
 }
 
 /**
- * Whether `fn` is exported, where it is declared or later by name (`export { f }`, `export default f`), looking up its
+ * Whether `functionNode` is exported, where it is declared or later by name (`export { f }`, `export default f`), looking up its
  * references through `sourceCode`.
  */
-export function isExported(sourceCode: SourceCode, fn: FunctionNode): boolean {
-  if (isExportedDeclaration(fn)) return true;
-  const variable = nameVariable(sourceCode, fn);
+export function isExported(sourceCode: SourceCode, functionNode: FunctionNode): boolean {
+  if (isExportedDeclaration(functionNode)) return true;
+  const variable = nameVariable(sourceCode, functionNode);
   return (variable?.references ?? []).some((reference) => {
     const parent = (reference.identifier as Node).parent;
     return parent?.type === "ExportSpecifier" || parent?.type === "ExportDefaultDeclaration";
   });
 }
 
-/** Whether `fn` is exported where it is declared (`export function f`, `export const f`, `export default function`). */
-export function isExportedDeclaration(fn: FunctionNode): boolean {
-  const parent = declaringStatement(fn)?.parent;
+/** Whether `functionNode` is exported where it is declared (`export function f`, `export const f`, `export default function`). */
+export function isExportedDeclaration(functionNode: FunctionNode): boolean {
+  const parent = declaringStatement(functionNode)?.parent;
   return parent?.type === "ExportNamedDeclaration" || parent?.type === "ExportDefaultDeclaration";
 }
 
-/** The statement that declares `fn`, a named function: the declaration itself, or the `const` declaration holding it. */
-function declaringStatement(fn: FunctionNode): Node | null {
-  if (fn.type === "FunctionDeclaration") return fn;
-  return constDeclaratorOf(fn)?.parent ?? null;
+/** The statement that declares `functionNode`, a named function: the declaration itself, or the `const` declaration holding it. */
+function declaringStatement(functionNode: FunctionNode): Node | null {
+  if (functionNode.type === "FunctionDeclaration") return functionNode;
+  return constDeclaratorOf(functionNode)?.parent ?? null;
 }
 
-/** The `const` declarator `fn` is the whole initializer of: `const f = () => …`. */
-export function constDeclaratorOf(fn: FunctionNode): TSESTree.VariableDeclarator | null {
-  const declarator = fn.parent;
-  if (declarator?.type !== "VariableDeclarator" || declarator.init !== fn || declarator.id.type !== "Identifier") return null;
+/** The `const` declarator `functionNode` is the whole initializer of: `const f = () => …`. */
+export function constDeclaratorOf(functionNode: FunctionNode): TSESTree.VariableDeclarator | null {
+  const declarator = functionNode.parent;
+  if (declarator?.type !== "VariableDeclarator" || declarator.init !== functionNode || declarator.id.type !== "Identifier") return null;
   const declaration = declarator.parent;
   return declaration?.type === "VariableDeclaration" && declaration.kind === "const" ? declarator : null;
 }
 
-/** The variable `fn` is called by, found through `sourceCode`: a function declaration's name, or the `const` it is assigned to. */
-export function nameVariable(sourceCode: SourceCode, fn: FunctionNode): Scope.Variable | null {
-  const declarator = constDeclaratorOf(fn);
-  const declared = fn.type === "FunctionDeclaration" && fn.id ? sourceCode.getDeclaredVariables(fn as never) : declarator ? sourceCode.getDeclaredVariables(declarator as never) : [];
-  const name = fn.type === "FunctionDeclaration" ? fn.id?.name : (declarator?.id as TSESTree.Identifier | undefined)?.name;
+/** The variable `functionNode` is called by, found through `sourceCode`: a function declaration's name, or the `const` it is assigned to. */
+export function nameVariable(sourceCode: SourceCode, functionNode: FunctionNode): Scope.Variable | null {
+  const declarator = constDeclaratorOf(functionNode);
+  const declared = functionNode.type === "FunctionDeclaration" && functionNode.id ? sourceCode.getDeclaredVariables(functionNode as never) : (declarator ? sourceCode.getDeclaredVariables(declarator as never) : []);
+  const name = functionNode.type === "FunctionDeclaration" ? functionNode.id?.name : (declarator?.id as TSESTree.Identifier | undefined)?.name;
   return declared.find((variable) => variable.name === name) ?? null;
 }
 
 /**
- * The variable the own name of `fn`, a named function expression, binds inside it (`function g() {}` in
+ * The variable the own name of `functionNode`, a named function expression, binds inside it (`function g() {}` in
  * `const f = function g() {}`), found through `sourceCode`.
  */
-export function ownNameVariable(sourceCode: SourceCode, fn: FunctionNode): Scope.Variable | null {
-  if (fn.type !== "FunctionExpression" || !fn.id) return null;
-  const name = fn.id.name;
-  return sourceCode.getDeclaredVariables(fn as never).find((variable) => variable.name === name) ?? null;
+export function ownNameVariable(sourceCode: SourceCode, functionNode: FunctionNode): Scope.Variable | null {
+  if (functionNode.type !== "FunctionExpression" || !functionNode.id) return null;
+  const name = functionNode.id.name;
+  return sourceCode.getDeclaredVariables(functionNode as never).find((variable) => variable.name === name) ?? null;
 }
 
-/** The TypeScript overload signatures (`function f(a: string): void;`) declared next to `fn`, a function declaration. */
-export function overloadSignatures(fn: FunctionNode): TSESTree.TSDeclareFunction[] {
-  if (fn.type !== "FunctionDeclaration" || !fn.id) return [];
-  const name = fn.id.name;
-  const statement: Node = fn.parent?.type === "ExportNamedDeclaration" || fn.parent?.type === "ExportDefaultDeclaration" ? fn.parent : fn;
+/** The TypeScript overload signatures (`function f(a: string): void;`) declared next to `functionNode`, a function declaration. */
+export function overloadSignatures(functionNode: FunctionNode): TSESTree.TSDeclareFunction[] {
+  if (functionNode.type !== "FunctionDeclaration" || !functionNode.id) return [];
+  const name = functionNode.id.name;
+  const statement: Node = functionNode.parent?.type === "ExportNamedDeclaration" || functionNode.parent?.type === "ExportDefaultDeclaration" ? functionNode.parent : functionNode;
   const container = statement.parent;
   const siblings: Node[] = container?.type === "Program" || container?.type === "BlockStatement" || container?.type === "TSModuleBlock" ? container.body : [];
   return siblings
@@ -220,9 +229,10 @@ export function resolveAt(sourceCode: SourceCode, node: Node, name: string): Sco
   return null;
 }
 
-/** Whether the body of `fn` starts with a `"use strict"` directive, which a non-simple parameter list makes a syntax error. */
-export function hasUseStrict(fn: FunctionNode): boolean {
-  return fn.body.type === "BlockStatement" && hasUseStrictDirective(fn.body.body);
+/** Whether the body of `functionNode` starts with a `"use strict"` directive, which a non-simple parameter list makes a syntax error. */
+export function hasUseStrict(functionNode: FunctionNode): boolean {
+  return functionNode.body.type === "BlockStatement" && hasUseStrictDirective(functionNode.body.body);
 }
 
-export { isFunction, type FunctionNode };
+export { isFunction } from "./ast.ts";
+export type { FunctionNode } from "./ast.types.ts";

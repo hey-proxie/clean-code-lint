@@ -3,6 +3,8 @@
   "extends": "@a11ign/toolchain/tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
+    // Node 22.18, the oldest version `engines` names, has all of these.
+    "lib": ["ES2024", "ESNext.Iterator", "ESNext.Collection"],
     "allowImportingTsExtensions": true,
     "types": ["node"]
   },

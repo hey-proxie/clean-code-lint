@@ -11,7 +11,8 @@ function reportStaticWrites(context: Rule.RuleContext, body: Body): void {
   const owner = classOfBody(body);
   const fields = staticFields(body);
   if (fields.size === 0) return;
-  for (const { field, method } of firstWritePerField(staticWrites(body, ownName(owner)), fields)) {
+  const firstWrites = firstWritePerField(staticWrites(body, ownName(owner)), fields);
+  for (const { field, method } of firstWrites) {
     context.report({ node: fields.get(field) as never, messageId: "mutableStatic", data: { field, className: className(owner), method } });
   }
 }
@@ -23,10 +24,10 @@ function staticWrites(body: Body, name: string | null): StaticWrite[] {
 
 /** The writes `member`, when it is a method, makes to the static members of the class `body`, known by `name`. */
 function memberStaticWrites(member: ClassMember, body: Body, name: string | null): StaticWrite[] {
-  const fn = memberFunction(member);
-  if (!fn) return [];
+  const functionNode = memberFunction(member);
+  if (!functionNode) return [];
   const method = memberName(member) ?? "(computed)";
-  const fields = writeTargets(fn).map((target) => staticTarget(target, body, name));
+  const fields = writeTargets(functionNode).map((target) => staticTarget(target, body, name));
   return fields.filter((field): field is string => Boolean(field)).map((field) => ({ field, method }));
 }
 
@@ -61,7 +62,8 @@ function writeTargets(root: Node): Node[] {
 /** The static data fields of the class `body`, by name. */
 function staticFields(body: Body): Map<string, TSESTree.PropertyDefinition> {
   const fields = new Map<string, TSESTree.PropertyDefinition>();
-  for (const member of body.body.filter(isStaticDataField)) {
+  const dataFields = body.body.filter(isStaticDataField);
+  for (const member of dataFields) {
     const name = memberName(member);
     if (name) fields.set(name, member);
   }

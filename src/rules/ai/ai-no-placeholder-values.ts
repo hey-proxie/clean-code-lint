@@ -6,10 +6,10 @@ import type { ModuleSourceNode, Options, StringCheck } from "./ai-no-placeholder
 
 /** The placeholders AI-generated code leaves for a person to fill in, matched against the whole string, ignoring case. */
 const DEFAULT_PATTERNS = [
-  String.raw`^your[-_ ].+[-_ ]here$`,
-  String.raw`^YOUR_[A-Z_]+$`,
-  String.raw`^<(insert|your|enter) .+>$`,
-  String.raw`^(replace[-_ ]?me|changeme|xxx+|placeholder)$`,
+  "^your[-_ ].+[-_ ]here$",
+  "^YOUR_[A-Z_]+$",
+  "^<(insert|your|enter) .+>$",
+  "^(replace[-_ ]?me|changeme|xxx+|placeholder)$",
   String.raw`^sk-(xxx+|\.\.\.)$`,
 ];
 

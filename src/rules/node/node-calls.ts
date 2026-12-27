@@ -55,8 +55,7 @@ export function functionNamed(sourceCode: SourceCode, identifier: TSESTree.Ident
  */
 function boundFunction(definitionNode: Node): FunctionNode | null {
   if (isFunction(definitionNode)) return definitionNode;
-  if (definitionNode.type !== "VariableDeclarator" || definitionNode.parent?.type !== "VariableDeclaration") return null;
-  if (definitionNode.parent.kind !== "const") return null;
+  if (definitionNode.type !== "VariableDeclarator" || definitionNode.parent?.type !== "VariableDeclaration" || definitionNode.parent.kind !== "const") return null;
   return isFunction(definitionNode.init) ? definitionNode.init : null;
 }
 

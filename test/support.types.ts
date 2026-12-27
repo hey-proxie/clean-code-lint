@@ -21,11 +21,11 @@ export interface FixtureSetup {
   /** The `eslint.config.js` to write into the copy. */
   eslintConfig?: string;
   /** Changes the copy further, after `eslintConfig` is written. */
-  prepare?: (dir: string) => void;
+  prepare?: (directory: string) => void;
 }
 
-/** Lints the fixtures copied to `dir`. */
-export type LintRun<T> = (dir: string) => Promise<T> | T;
+/** Lints the fixtures copied to `directory`. */
+export type LintRun<T> = (directory: string) => Promise<T> | T;
 
 /** A temporary directory, and how to remove it. */
 export interface WorkDirectory {

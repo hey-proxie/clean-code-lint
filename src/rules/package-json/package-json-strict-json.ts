@@ -26,7 +26,8 @@ export default definePackageJsonRule({
       if (reason !== null) context.report({ loc: START_OF_FILE, messageId: "broken", data: { reason } });
     },
     JSONObjectExpression(node: JsonValue) {
-      for (const property of repeatedIn(node.properties ?? [])) {
+      const repeated = repeatedIn(node.properties ?? []);
+      for (const property of repeated) {
         context.report({ loc: property.key.loc, messageId: "duplicate", data: { key: keyOf(property) } });
       }
     },

@@ -1,7 +1,7 @@
 import { runRuleTests } from "../../testing/run-rule-tests.ts";
 import rule from "./ai-no-ceremonial-catch.ts";
 
-const tryWith = (handler: string, param = "(error)") => `try {\n  run();\n} catch ${param} {\n  ${handler}\n}`;
+const tryWith = (handler: string, parameter = "(error)") => `try {\n  run();\n} catch ${parameter} {\n  ${handler}\n}`;
 
 runRuleTests("ai-no-ceremonial-catch", rule, {
   valid: [

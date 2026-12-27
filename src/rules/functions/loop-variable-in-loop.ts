@@ -24,7 +24,7 @@ function loopVariables(sourceCode: SourceCode, declaration: TSESTree.VariableDec
     const loop = loopAssigning(later, declarator.id.name);
     const variable = sourceCode.getDeclaredVariables(declarator as never).find((v) => v.name === declarator.id.name);
     if (!loop || !variable || isReadAfter(variable, loop)) return [];
-    return [{ declaration, declarator, loop, variable }];
+    return { declaration, declarator, loop, variable };
   });
 }
 
@@ -67,9 +67,10 @@ function reportLoopVariable(context: Rule.RuleContext, candidate: Candidate, sib
  */
 function canMove(candidate: Candidate, siblings: readonly Node[]): boolean {
   const { declaration, declarator, loop, variable } = candidate;
-  if (declaration.declarations.length !== 1 || declarator.init || declaration.declare) return false;
-  if (siblings[siblings.indexOf(declaration) + 1] !== loop || !assigns(loop.init, declarator.id.name)) return false;
-  const right = loop.init.right;
+  const isSimple = declaration.declarations.length === 1 && !declarator.init && !declaration.declare;
+  const isBeforeLoop = siblings[siblings.indexOf(declaration) + 1] === loop && assigns(loop.init, declarator.id.name);
+  if (!isSimple || !isBeforeLoop) return false;
+  const right = (loop.init as TSESTree.AssignmentExpression).right;
   return variable.references.every((reference) => {
     const identifier = asTs(reference.identifier);
     return within(identifier, loop.range) && !inNestedScope(identifier, loop) && !within(identifier, right.range);
@@ -99,8 +100,8 @@ function moveFix(sourceCode: SourceCode, candidate: Candidate): Rule.ReportFixer
   const { declaration, declarator, loop } = candidate;
   const init = loop.init as TSESTree.AssignmentExpression;
   const next = sourceCode.getTokenAfter(declaration as never) as Token;
-  const sameLine = next.loc.start.line === declaration.loc.end.line;
-  const removed: [number, number] = [declaration.range[0], sameLine ? next.range[0] : declaration.range[1]];
+  const isSameLine = next.loc.start.line === declaration.loc.end.line;
+  const removed: [number, number] = [declaration.range[0], isSameLine ? next.range[0] : declaration.range[1]];
   const annotation = declarator.id.typeAnnotation ? sourceCode.getText(declarator.id.typeAnnotation as never) : "";
   const header = `let ${declarator.id.name}${annotation} = ${sourceCode.getText(init.right as never)}`;
   return (fixer) => [removeRange(fixer, sourceCode, removed), fixer.replaceTextRange(init.range, header)];
@@ -124,7 +125,7 @@ export default defineRule({
       VariableDeclaration(node) {
         const declaration = asTs<TSESTree.VariableDeclaration>(node);
         const siblings = siblingsOf(declaration);
-        if (declaration.kind !== "let" || !siblings) return;
+        if (!siblings || declaration.kind !== "let") return;
         for (const candidate of loopVariables(context.sourceCode, declaration, siblings)) reportLoopVariable(context, candidate, siblings);
       },
     };

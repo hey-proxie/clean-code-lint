@@ -5,6 +5,7 @@
  * - `docs/catalog-unicorn.md` places every rule of the installed `eslint-plugin-unicorn` once, and the rules it puts
  *   under an entry are exactly the ones both linters turn on.
  */
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -53,9 +54,12 @@ function firstCells(text: string): string[] {
   return text.split("\n").filter((line) => line.startsWith("| `unicorn/")).flatMap((line) => unicornNames(tableCells(line)[0]));
 }
 
+/** The rule names in the catalog row `where`. */
+const row = (where: string) => unicornNames(unicornCatalog.split("\n").find((line) => line.startsWith(`| ${where} |`)) ?? "");
+
 /** The names of the plugin's rules in `text`, in order. */
 function unicornNames(text: string): string[] {
-  return [...text.matchAll(/`unicorn\/([a-z\d-]+)`/g)].map(([, name]) => name);
+  return Array.from(text.matchAll(/`unicorn\/([a-z\d-]+)`/g), ([, name]) => name);
 }
 
 function lintNames(code: string): string[] {
@@ -72,7 +76,7 @@ describe("the rules of eslint-plugin-unicorn in recommended", () => {
   });
 
   it("Oxlint: the README's setup reports the same rules as ESLint, in the same files", async () => {
-    const reports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], readmeBlock("oxlint")));
+    const reports = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], readmeBlock("oxlint")));
     assertNoParseErrors(reports);
     assert.deepEqual(unicornReports(reports), expectedAs("unicorn-js"));
   });
@@ -89,11 +93,11 @@ describe("the rules of eslint-plugin-unicorn in recommended", () => {
   });
 
   it("Oxlint: turns off exactly the native copies that are on by default, so nothing is reported twice", () => {
-    const expected = nativeUnicornDefaults().filter((name) => name in UNICORN_SETTINGS).sort();
+    const expected = nativeUnicornDefaults().filter((name) => Object.hasOwn(UNICORN_SETTINGS, name)).toSorted(compareCodeUnits);
     assert.ok(expected.length > 0, "Oxlint listed no native default");
-    assert.deepEqual([...OXLINT_NATIVE_DEFAULTS].sort(), expected);
+    assert.deepEqual([...OXLINT_NATIVE_DEFAULTS].toSorted(compareCodeUnits), expected);
     const off = Object.entries(oxlintRecommended.rules).filter(([, setting]) => setting === "off").map(([name]) => name);
-    assert.deepEqual(off.sort(), expected.map((name) => `unicorn/${name}`));
+    assert.deepEqual(off.toSorted(compareCodeUnits), expected.map((name) => `unicorn/${name}`));
   });
 
   it("both linters turn on the same rules with the same settings, and none is a rule the package has under another name", () => {
@@ -110,9 +114,9 @@ const DEFAULT_PARAMETERS_CASES = {
   "src/may-be-left-out.ts": 'export function label(text?: string): string {\n  const shown = text ?? "none";\n  return shown;\n}\n',
 };
 
-/** The files in `dir` in which the README's setup for the typed config reports `prefer-default-parameters`. */
-async function askedForDefaults(dir: string): Promise<string[]> {
-  const reports = await runEslintWithConfigFile(dir);
+/** The files in `directory` in which the README's setup for the typed config reports `prefer-default-parameters`. */
+async function askedForDefaults(directory: string): Promise<string[]> {
+  const reports = await runEslintWithConfigFile(directory);
   assertNoParseErrors(reports);
   return reports.filter(({ rules }) => rules.includes("unicorn/prefer-default-parameters")).map(({ file }) => file);
 }
@@ -133,7 +137,7 @@ const NODE_26_RULES = [...NODE_24_RULES, ...NEWER_NODE_RULES["26.0.0"]];
 
 /** The rules for newer Node versions that `settings` turns on. */
 function newerRulesIn(settings: Record<string, unknown>): string[] {
-  return Object.keys(settings).filter((name) => !(name in UNICORN_SETTINGS));
+  return Object.keys(settings).filter((name) => !Object.hasOwn(UNICORN_SETTINGS, name));
 }
 
 /** Prints the names of the rules in the `recommended` config of each linter. */
@@ -148,15 +152,15 @@ console.log(JSON.stringify([eslint, recommended.rules].map((rules) => Object.key
 function newerRulesFor(manifest: string): string[][] {
   const work = workDirectory({ "print-rules.mjs": PRINT_RULES, "project/package.json": manifest });
   try {
-    return configuredIn(join(work.dir, "project")).map((names) => names.map((name) => name.split("/")[1]).filter((name) => NODE_26_RULES.some((newer) => newer === name)));
+    return configuredIn(join(work.dir, "project")).map((names) => names.map((name) => name.split("/", 2)[1]).filter((name) => NODE_26_RULES.some((newer) => newer === name)));
   } finally {
     work.dispose();
   }
 }
 
-/** The names `print-rules.mjs` prints when it runs in `dir`. The script is one level up, where this package can be imported by name. */
-function configuredIn(dir: string): string[][] {
-  const run = spawnSync(process.execPath, ["../print-rules.mjs"], { cwd: dir, encoding: "utf8" });
+/** The names `print-rules.mjs` prints when it runs in `directory`. The script is one level up, where this package can be imported by name. */
+function configuredIn(directory: string): string[][] {
+  const run = spawnSync(process.execPath, ["../print-rules.mjs"], { cwd: directory, encoding: "utf8" });
   assert.equal(run.status, 0, run.stderr);
   return JSON.parse(run.stdout);
 }
@@ -194,25 +198,24 @@ describe("the catalog of eslint-plugin-unicorn's rules", () => {
       const section = entries.split("\n### ").find((part) => part.startsWith(`${entry} · `));
       assert.deepEqual(firstCells(section ?? ""), [...names], entry);
     }
-    assert.deepEqual(firstCells(entries).sort(), Object.keys(UNICORN_SETTINGS).sort());
+    assert.deepEqual(firstCells(entries).toSorted(compareCodeUnits), Object.keys(UNICORN_SETTINGS).toSorted(compareCodeUnits));
   });
 
   it("lists under type information exactly the rules recommended-type-checked adds", () => {
     assert.deepEqual(typeChecked, [...UNICORN_TYPE_CHECKED_RULES]);
     const untyped = rulesOf(plugin.configs.recommended);
-    const added = Object.keys(rulesOf(plugin.configs["recommended-type-checked"])).filter((name) => name.startsWith("unicorn/") && !(name in untyped));
+    const added = Object.keys(rulesOf(plugin.configs["recommended-type-checked"])).filter((name) => name.startsWith("unicorn/") && !Object.hasOwn(untyped, name));
     assert.deepEqual(added, UNICORN_TYPE_CHECKED_RULES.map((name) => `unicorn/${name}`));
   });
 
   it("places every rule of the installed plugin exactly once", () => {
     const current = Object.entries(unicorn.rules ?? {}).filter(([, rule]) => !rule.meta?.deprecated).map(([name]) => name);
-    assert.deepEqual([...firstCells(entries), ...typeChecked, ...newer, ...leftOut, ...elsewhere].sort(), current.sort());
+    assert.deepEqual([...firstCells(entries), ...typeChecked, ...newer, ...leftOut, ...elsewhere].toSorted(compareCodeUnits), current.toSorted(compareCodeUnits));
   });
 
   it("puts under Node and the browser exactly the rules node-extended and browser turn on", () => {
-    const row = (where: string) => unicornNames(unicornCatalog.split("\n").find((line) => line.startsWith(`| ${where} |`)) ?? "");
     assert.deepEqual(row("Node"), [...NODE_UNICORN_RULES]);
-    assert.deepEqual(row("Browser"), Object.values(BROWSER_RULES).flat().sort());
+    assert.deepEqual(row("Browser"), Object.values(BROWSER_RULES).flat().toSorted(compareCodeUnits));
   });
 
   it("counts the rules of each entry as they are, as the README does", () => {

@@ -1,12 +1,12 @@
 import type { Rule, SourceCode } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
-import { isDirectiveComment, isDocComment, removeComment } from "../../lib/safe-fix.ts";
+import { isDirectiveComment, isDocumentComment, removeComment } from "../../lib/safe-fix.ts";
 import { commentLines, joinLines, nameWords, proseWords, replaceCommentText, withoutLines } from "../../lib/comment-text.ts";
 import type { Comment } from "../../lib/ast.types.ts";
 import type { KeyForm } from "../../lib/classes.types.ts";
 import type { CommentLine } from "../../lib/comment-text.types.ts";
-import type { DocParts, Documented, MaybeComputed, MaybeIdentified, Named } from "./no-redundant-comments.types.ts";
+import type { DocumentParts, Documented, MaybeComputed, MaybeIdentified, Named } from "./no-redundant-comments.types.ts";
 
 /** Words a comment may add without saying anything the name does not: stop words and accessor verbs (CMT-03). */
 const IGNORED_WORDS = new Set(["the", "a", "an", "this", "of", "for", "to", "returns", "gets", "sets"]);
@@ -23,43 +23,43 @@ const NAMED_BY_ID = new Set(["FunctionDeclaration", "TSDeclareFunction", "ClassD
  * Reports the doc comment of `node` in `context` once, keeping `seen` of those done: as a whole when it only restates the
  * name, else each `@param` tag that does.
  */
-function checkDocComment(context: Rule.RuleContext, seen: Set<Comment>, node: TSESTree.Node): void {
+function checkDocumentComment(context: Rule.RuleContext, seen: Set<Comment>, node: TSESTree.Node): void {
   const sourceCode = context.sourceCode;
-  const comment = docCommentOf(sourceCode, node);
+  const comment = documentCommentOf(sourceCode, node);
   if (!comment || seen.has(comment)) return;
   seen.add(comment);
-  const doc = { comment, parts: docParts(comment), words: declarationWords(node) };
-  if (onlyRestatesName(doc.parts, doc.words)) {
+  const documented: Documented = { comment, parts: documentParts(comment), words: declarationWords(node) };
+  if (onlyRestatesName(documented.parts, documented.words)) {
     context.report({ loc: comment.loc!, messageId: "restatesName", data: { name: shownName(sourceCode, node) }, fix: (fixer) => removeComment(fixer, sourceCode, comment) });
     return;
   }
-  reportRedundantParams(context, doc);
+  reportRedundantParameters(context, documented);
 }
 
 /** The text in `sourceCode` a report names the declaration `node` by: its key, its id, or the whole node. */
 function shownName(sourceCode: SourceCode, node: TSESTree.Node): string {
-  return sourceCode.getText(("key" in node && node.key ? node.key : "id" in node && node.id ? node.id : node) as never);
+  return sourceCode.getText(("key" in node && node.key ? node.key : ("id" in node && node.id ? node.id : node)) as never);
 }
 
 /** Whether a doc comment's `parts`, with no tags, say nothing the `words` of its declaration's name do not. */
-function onlyRestatesName(parts: DocParts, words: string[] | null): boolean {
+function onlyRestatesName(parts: DocumentParts, words: string[] | null): boolean {
   return words !== null && !parts.hasTags && restatesName(parts.description, words);
 }
 
-/** Reports each redundant `@param` tag of `doc` in `context`; the first report carries the fix that drops them all. */
-function reportRedundantParams(context: Rule.RuleContext, doc: Documented): void {
-  const start = doc.comment.loc!.start.line;
-  doc.parts.redundantParams.forEach((param, index) => {
-    const loc = { start: { line: start + param.lines[0], column: 0 }, end: doc.comment.loc!.end };
-    context.report({ loc, messageId: "restatesParam", data: { name: param.name }, ...(index === 0 ? { fix: paramsFix(context.sourceCode, doc) } : {}) });
-  });
+/** Reports each redundant `@param` tag of `documented` in `context`; the first report carries the fix that drops them all. */
+function reportRedundantParameters(context: Rule.RuleContext, documented: Documented): void {
+  const start = documented.comment.loc!.start.line;
+  for (const [index, parameter] of documented.parts.redundantParams.entries()) {
+    const loc = { start: { line: start + parameter.lines[0], column: 0 }, end: documented.comment.loc!.end };
+    context.report({ loc, messageId: "restatesParam", data: { name: parameter.name }, ...(index === 0 ? { fix: parametersFix(context.sourceCode, documented) } : {}) });
+  }
 }
 
-function paramsFix(sourceCode: SourceCode, { comment, parts, words }: Documented) {
+function parametersFix(sourceCode: SourceCode, { comment, parts, words }: Documented) {
   return (fixer: Rule.RuleFixer) => {
-    const drop = new Set(parts.redundantParams.flatMap((param) => param.lines));
+    const drop = new Set(parts.redundantParams.flatMap((parameter) => parameter.lines));
     const value = remainingText(comment, parts.lines, drop);
-    if (onlyRestatesName(docParts({ ...comment, value } as Comment), words)) return removeComment(fixer, sourceCode, comment);
+    if (onlyRestatesName(documentParts({ ...comment, value } as Comment), words)) return removeComment(fixer, sourceCode, comment);
     return replaceCommentText({ fixer, sourceCode }, comment, value);
   };
 }
@@ -100,10 +100,10 @@ function keyName(key: Named, { computed }: KeyForm): string | null {
 }
 
 /** The doc comment in `sourceCode` directly above `node`, if any. */
-function docCommentOf(sourceCode: SourceCode, node: TSESTree.Node): Comment | null {
+function documentCommentOf(sourceCode: SourceCode, node: TSESTree.Node): Comment | null {
   const anchor = anchorOf(node);
   const comment = sourceCode.getCommentsBefore(anchor as never).at(-1);
-  if (!comment || !isDocComment(comment) || isDirectiveComment(comment)) return null;
+  if (!comment || !isDocumentComment(comment) || isDirectiveComment(comment)) return null;
   return comment.loc!.end.line >= anchor.loc.start.line - 1 ? comment : null;
 }
 
@@ -119,32 +119,32 @@ function remainingText(comment: Comment, lines: CommentLine[], drop: Set<number>
   return joinLines(comment, withoutLines(comment, lines, drop));
 }
 
-function docParts(comment: Comment): DocParts {
+function documentParts(comment: Comment): DocumentParts {
   const lines = commentLines(comment);
   const sections = tagSections(lines);
   const firstTag = sections[0]?.[0] ?? lines.length;
-  const redundantParams = sections.flatMap((section) => redundantParam(lines, section));
+  const redundantParameters = sections.flatMap((section) => redundantParameter(lines, section));
   const description = lines.slice(0, firstTag).map((line) => line.content).join("\n");
-  return { lines, description, hasTags: sections.length > 0 || description.includes("@"), redundantParams };
+  return { lines, description, hasTags: sections.length > 0 || description.includes("@"), redundantParams: redundantParameters };
 }
 
 /** The `@param` tag on the `lines` at `section`, as a one-item list when its description is empty or only its name split into words. */
-function redundantParam(lines: CommentLine[], section: number[]): DocParts["redundantParams"] {
+function redundantParameter(lines: CommentLine[], section: number[]): DocumentParts["redundantParams"] {
   const match = PARAM_TAG.exec(lines[section[0]].content.trim());
   if (!match) return [];
   const description = [match[2], ...section.slice(1).map((index) => lines[index].content)].join(" ");
   const words = contentWords(description);
-  const repeats = words.length === 0 || words.join(" ") === nameWords(match[1]).join(" ");
-  return repeats ? [{ name: match[1], lines: section }] : [];
+  const doesRepeat = words.length === 0 || words.join(" ") === nameWords(match[1]).join(" ");
+  return doesRepeat ? [{ name: match[1], lines: section }] : [];
 }
 
 /** The tags among a doc comment's `lines`, each as the indexes of its lines: the line it starts on and the lines continuing it. */
 function tagSections(lines: CommentLine[]): number[][] {
   const sections: number[][] = [];
-  lines.forEach((line, index) => {
+  for (const [index, line] of lines.entries()) {
     if (line.content.trimStart().startsWith("@")) sections.push([index]);
     else if (sections.length > 0 && line.content.trim() !== "") sections.at(-1)!.push(index);
-  });
+  }
   return sections;
 }
 
@@ -192,7 +192,7 @@ export default defineRule({
   },
   create(context) {
     const seen = new Set<Comment>();
-    const check = (listenerNode: unknown) => checkDocComment(context, seen, asTs(listenerNode));
+    const check = (listenerNode: unknown) => checkDocumentComment(context, seen, asTs(listenerNode));
     return Object.fromEntries(DECLARATIONS.map((type) => [type, check]));
   },
 });

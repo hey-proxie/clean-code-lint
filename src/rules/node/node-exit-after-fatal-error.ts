@@ -42,7 +42,7 @@ class FatalErrorHandlers {
 
   /** Notes every function `node` sits in as ending the process, when `node` ends it. */
   noteEnding(node: Node): void {
-    if (endsProcess(node)) for (const fn of enclosingFunctions(node)) this.#ending.add(fn);
+    if (endsProcess(node)) for (const functionNode of enclosingFunctions(node)) this.#ending.add(functionNode);
   }
 
   /** The arguments that passed a handler which never ends the process. */
@@ -70,7 +70,9 @@ export default defineNodeRule({
       CallExpression: (node) => handlers.noteCall(context.sourceCode, asTs<TSESTree.CallExpression>(node)),
       AssignmentExpression: noteEnding,
       ThrowStatement: noteEnding,
-      "Program:exit": () => handlers.keepingRunning().forEach((argument) => context.report({ node: argument as never, messageId: "keepsRunning" })),
+      "Program:exit"() {
+        for (const argument of handlers.keepingRunning()) context.report({ node: argument as never, messageId: "keepsRunning" });
+      },
     };
   },
 });

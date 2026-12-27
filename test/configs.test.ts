@@ -7,6 +7,7 @@
  * - `jsdoc` turns on `eslint-plugin-jsdoc`'s rules one by one and its own `jsdoc-` rule, which no other config has; Oxlint runs the
  *   two third-party rules it has natively, and the `jsdoc-` rule through `jsPlugins`.
  */
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import type { Linter } from "eslint";
@@ -38,7 +39,8 @@ function severity(setting: unknown): unknown {
 
 describe("the configs", () => {
   it("every rule in every config is an error", () => {
-    for (const { name, rule, setting } of ruleSettings().filter((entry) => severity(entry.setting) !== "off")) {
+    const enabled = ruleSettings().filter((entry) => severity(entry.setting) !== "off");
+    for (const { name, rule, setting } of enabled) {
       assert.equal(severity(setting), "error", `${name}: ${rule}`);
     }
   });
@@ -56,19 +58,20 @@ describe("the configs", () => {
     const recommended = rulesOf(plugin.configs.recommended);
     const oxlint = { ...oxlintRecommended.rules, ...oxlintRecommended.overrides[0].rules };
     for (const name of TYPE_CHECKED_RULES) {
-      assert.ok(!(`clean-code/${name}` in recommended), name);
-      assert.ok(!(`clean-code/${name}` in oxlint), name);
+      assert.ok(!Object.hasOwn(recommended, `clean-code/${name}`), name);
+      assert.ok(!Object.hasOwn(oxlint, `clean-code/${name}`), name);
     }
   });
 
   it("ai turns on exactly the ai- rules, and they are in no other config", () => {
     const ai = Object.keys(plugin.configs.ai[0].rules ?? {});
-    assert.deepEqual(ai.sort(), AI_RULES.map((name) => `${PLUGIN_PREFIX}/${name}`).sort());
-    assert.deepEqual(Object.keys(rules).filter(isAiRule).sort(), [...AI_RULES].sort());
+    assert.deepEqual(ai.toSorted(compareCodeUnits), AI_RULES.map((name) => `${PLUGIN_PREFIX}/${name}`).toSorted(compareCodeUnits));
+    assert.deepEqual(Object.keys(rules).filter(isAiRule).toSorted(compareCodeUnits), [...AI_RULES].toSorted(compareCodeUnits));
     const others = [
       "recommended", "recommended-type-checked", "typescript", "typescript-extended", "typescript-extended-type-checked", "node", "node-extended", "react", "react-extended", "jsdoc",
     ] as const;
-    for (const config of others.map((name) => plugin.configs[name])) {
+    const configs = others.map((name) => plugin.configs[name]);
+    for (const config of configs) {
       assert.deepEqual(Object.keys(rulesOf(config)).filter((name) => name.includes(`/${AI_RULE_PREFIX}`)), []);
     }
     const oxlint = {
@@ -88,7 +91,7 @@ describe("the configs", () => {
     const configured = plugin.configs.typescript.filter((entry) => entry.rules);
     assert.deepEqual(configured.map((entry) => entry.files), [["**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}"]]);
     assert.deepEqual(rulesOf(plugin.configs.typescript), { eqeqeq: ["error", "always"], ...Object.fromEntries(TYPESCRIPT_RULES.map((name) => [`${PLUGIN_PREFIX}/${name}`, "error"])) });
-    assert.deepEqual(Object.keys(rules).filter(isTypescriptRule).sort(), [...TYPESCRIPT_RULES].sort());
+    assert.deepEqual(Object.keys(rules).filter(isTypescriptRule).toSorted(compareCodeUnits), [...TYPESCRIPT_RULES].toSorted(compareCodeUnits));
     for (const recommended of [rulesOf(plugin.configs.recommended), rulesOf(plugin.configs["recommended-type-checked"]), oxlintRecommended.rules]) assert.partialDeepStrictEqual(recommended, rulesOf(plugin.configs.typescript));
     const others = [plugin.configs.ai, plugin.configs.node, plugin.configs["node-extended"], plugin.configs.react, plugin.configs["react-extended"], plugin.configs.jsdoc].map(rulesOf);
     const oxlintOthers = [oxlintAi.rules, oxlintNode.rules, oxlintNodeExtended.rules, oxlintRulesOf(oxlintReact), oxlintRulesOf(oxlintReactExtended), oxlintJsdoc.rules];
@@ -160,8 +163,9 @@ describe("the configs", () => {
   });
 
   it("node turns on exactly the node- rules, and they are in no other config of either linter", () => {
-    assert.deepEqual(Object.keys(rulesOf(plugin.configs.node)).sort(), NODE_RULES.map((name) => `${PLUGIN_PREFIX}/${name}`).sort());
-    assert.deepEqual(Object.keys(rules).filter(isNodeRule).sort(), [...NODE_RULES].sort());
+    const ruleNames = Object.keys(rulesOf(plugin.configs.node));
+    assert.deepEqual(ruleNames.toSorted(compareCodeUnits), NODE_RULES.map((name) => `${PLUGIN_PREFIX}/${name}`).toSorted(compareCodeUnits));
+    assert.deepEqual(Object.keys(rules).filter(isNodeRule).toSorted(compareCodeUnits), [...NODE_RULES].toSorted(compareCodeUnits));
     const others = [plugin.configs.recommended, plugin.configs["recommended-type-checked"], plugin.configs.ai, plugin.configs.typescript, plugin.configs["typescript-extended"], plugin.configs["typescript-extended-type-checked"], plugin.configs["node-extended"], plugin.configs.react, plugin.configs["react-extended"], plugin.configs.jsdoc].map(rulesOf);
     const oxlintOthers = [{ ...oxlintRecommended.rules, ...oxlintRecommended.overrides[0].rules }, oxlintAi.rules, oxlintTypescript.rules, oxlintRulesOf(oxlintTypescriptExtended), oxlintNodeExtended.rules, oxlintRulesOf(oxlintReact), oxlintRulesOf(oxlintReactExtended), oxlintJsdoc.rules];
     for (const configured of [...others, ...oxlintOthers]) {
@@ -204,8 +208,9 @@ describe("the configs", () => {
   it("react turns on exactly the react- rules, on .jsx and .tsx files only, and they are in no other config of either linter", () => {
     const configured = plugin.configs.react.filter((entry) => entry.rules);
     assert.deepEqual(configured.map((entry) => entry.files), [["**/*.{jsx,tsx}"]]);
-    assert.deepEqual(Object.keys(rulesOf(plugin.configs.react)).sort(), REACT_RULES.map((name) => `${PLUGIN_PREFIX}/${name}`).sort());
-    assert.deepEqual(Object.keys(rules).filter(isReactRule).sort(), [...REACT_RULES].sort());
+    const ruleNames = Object.keys(rulesOf(plugin.configs.react));
+    assert.deepEqual(ruleNames.toSorted(compareCodeUnits), REACT_RULES.map((name) => `${PLUGIN_PREFIX}/${name}`).toSorted(compareCodeUnits));
+    assert.deepEqual(Object.keys(rules).filter(isReactRule).toSorted(compareCodeUnits), [...REACT_RULES].toSorted(compareCodeUnits));
     const others = [plugin.configs.recommended, plugin.configs["recommended-type-checked"], plugin.configs.ai, plugin.configs.typescript, plugin.configs["typescript-extended"], plugin.configs["typescript-extended-type-checked"], plugin.configs.node, plugin.configs["node-extended"], plugin.configs["react-extended"], plugin.configs.jsdoc].map(rulesOf);
     const oxlintOthers = [{ ...oxlintRecommended.rules, ...oxlintRecommended.overrides[0].rules }, oxlintAi.rules, oxlintTypescript.rules, oxlintRulesOf(oxlintTypescriptExtended), oxlintNode.rules, oxlintNodeExtended.rules, oxlintRulesOf(oxlintReactExtended), oxlintJsdoc.rules];
     for (const rulesConfigured of [...others, ...oxlintOthers]) {
@@ -263,7 +268,8 @@ describe("the configs", () => {
 
   it("jsdoc's rules are in no other config of either linter, and it overrides no rule of recommended", () => {
     const jsdocRules = [...[...JSDOC_RULES, ...JSDOC_TS_RULES].map((name) => `jsdoc/${name}`), ...JSDOC_SYNTAX_RULES.map((name) => `${PLUGIN_PREFIX}/${name}`)];
-    assert.deepEqual(Object.keys(rulesOf(plugin.configs.jsdoc)).sort(), [...jsdocRules].sort());
+    const ruleNames = Object.keys(rulesOf(plugin.configs.jsdoc));
+    assert.deepEqual(ruleNames.toSorted(compareCodeUnits), [...jsdocRules].toSorted(compareCodeUnits));
     const others = [
       "recommended", "recommended-type-checked", "ai", "typescript", "typescript-extended", "typescript-extended-type-checked", "node", "node-extended", "react", "react-extended",
     ] as const;
@@ -287,7 +293,7 @@ describe("the configs", () => {
   it("the Oxlint config has the same custom rules as ESLint's recommended", () => {
     const eslint = Object.keys(rulesOf(plugin.configs.recommended)).filter((name) => name.startsWith("clean-code/"));
     const oxlint = Object.keys({ ...oxlintRecommended.rules, ...oxlintRecommended.overrides[0].rules }).filter((name) => name.startsWith("clean-code/"));
-    assert.deepEqual(oxlint.sort(), eslint.sort());
+    assert.deepEqual(oxlint.toSorted(compareCodeUnits), eslint.toSorted(compareCodeUnits));
     assert.equal(eslint.length, SYNTAX_RULES.length + TEST_FILE_RULES.length + TYPESCRIPT_RULES.length);
   });
 });

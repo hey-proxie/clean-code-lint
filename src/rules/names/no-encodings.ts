@@ -19,7 +19,7 @@ const INTERFACE_MESSAGE = {
 };
 
 function memberCollectors(members: Member[]): Rule.RuleListener {
-  const collectMember = (node: unknown) => members.push(asTs<Member>(node));
+  const collectMember = (node: unknown) => { members.push(asTs<Member>(node)); };
   return {
     PropertyDefinition: collectMember,
     MethodDefinition: collectMember,
@@ -41,10 +41,10 @@ function allCandidates(file: LintedFile, members: Member[], parameterProperties:
 function variableCandidate(variable: VariableT, file: LintedFile): Candidate | null {
   const first = asTs<TSESTree.Identifier>(variable.defs[0].name);
   if (isInParameterProperty(first)) return null;
-  const encoding = variable.defs.some(isInterfaceDef) ? interfaceEncoding(variable.name) : memberEncoding(variable.name);
+  const encoding = variable.defs.some(isInterfaceDefinition) ? interfaceEncoding(variable.name) : memberEncoding(variable.name);
   if (!encoding) return null;
-  const fixable = isEsModuleFile(file.sourceCode) && canRenameVariable(variable, encoding, file.filename);
-  return nameCandidate(first, encoding, fixable ? (fixer) => renameAll(fixer, variableIdentifiers(variable), { from: variable.name, to: encoding.suggestion }) : null);
+  const isFixable = isEsModuleFile(file.sourceCode) && canRenameVariable(variable, encoding, file.filename);
+  return nameCandidate(first, encoding, isFixable ? (fixer) => renameAll(fixer, variableIdentifiers(variable), { from: variable.name, to: encoding.suggestion }) : null);
 }
 
 function isInParameterProperty(identifier: Node): boolean {
@@ -63,27 +63,26 @@ function memberEncoding(name: string): Encoding | null {
   return { messageId: prefix === "m_" ? "memberPrefix" : "hungarian", prefix, suggestion: lowerFirstWord(name.slice(prefix.length)) };
 }
 
-function isInterfaceDef(def: VariableT["defs"][number]): boolean {
-  return asTs(def.node).type === "TSInterfaceDeclaration";
+function isInterfaceDefinition(definition: VariableT["defs"][number]): boolean {
+  return asTs(definition.node).type === "TSInterfaceDeclaration";
 }
 
 function canRenameVariable(variable: VariableT, encoding: Encoding, filename: string): boolean {
-  const forInterface = encoding.messageId === "interfacePrefix";
-  const defNames = variable.defs.map((def) => asTs(def.name));
-  if (!variable.defs.every((def) => isRenamableDef(def, { forInterface }))) return false;
-  if (defNames.some((name) => isAmbient(name, filename) || isExportedDeclaration(name))) return false;
+  const isForInterface = encoding.messageId === "interfacePrefix";
+  const definitionNames = variable.defs.map((definition) => asTs(definition.name));
+  if (variable.defs.some((definition) => !isRenamableDefinition(definition, { forInterface: isForInterface })) || definitionNames.some((name) => isAmbient(name, filename) || isExportedDeclaration(name))) return false;
   const identifiers = variableIdentifiers(variable);
   if (identifiers.some((identifier) => isShorthand(identifier) || isInImportOrExport(identifier) || receivesNamedFunction(identifier))) return false;
   const newName = encoding.suggestion;
   return isBindableName(newName) && !isEncoded(newName) && isNameFree(variable.scope, newName) && !usesEval(variable.scope);
 }
 
-/** Whether the rename may change the declaration `def`: a local variable or a plain identifier parameter, or, `forInterface` (for `I`), an interface. */
-function isRenamableDef(def: VariableT["defs"][number], { forInterface }: RenameTarget): boolean {
-  const name = asTs(def.name);
-  if (forInterface) return isInterfaceDef(def);
-  if (def.type === "Variable") return true;
-  if (def.type !== "Parameter") return false;
+/** Whether the rename may change the declaration `definition`: a local variable or a plain identifier parameter, or, `forInterface` (for `I`), an interface. */
+function isRenamableDefinition(definition: VariableT["defs"][number], { forInterface }: RenameTarget): boolean {
+  const name = asTs(definition.name);
+  if (forInterface) return isInterfaceDefinition(definition);
+  if (definition.type === "Variable") return true;
+  if (definition.type !== "Parameter") return false;
   const owner = name.parent as MaybeWithParameters | undefined;
   return owner?.params?.includes(name) ?? false;
 }
@@ -104,8 +103,8 @@ function memberCandidate(member: Member, file: LintedFile): Candidate | null {
   if (!key) return null;
   const encoding = memberEncoding(key.name);
   if (!encoding) return null;
-  const fixable = /^[A-Za-z_$][\w$]*$/.test(encoding.suggestion) && !isEncoded(encoding.suggestion) && canRenameMember(member, file);
-  return nameCandidate(key, encoding, fixable ? privateRename(member as TSESTree.PropertyDefinition, encoding, file) : null);
+  const isFixable = /^[A-Za-z_$][\w$]*$/.test(encoding.suggestion) && !isEncoded(encoding.suggestion) && canRenameMember(member, file);
+  return nameCandidate(key, encoding, isFixable ? privateRename(member as TSESTree.PropertyDefinition, encoding, file) : null);
 }
 
 /** The key of `member` when it is not computed and is a name or a `#private` name. */
@@ -172,10 +171,9 @@ function parameterPropertyCandidate(node: TSESTree.TSParameterProperty): Candida
  */
 function reportAll(context: Rule.RuleContext, all: Candidate[]): void {
   const byStart = new Map(all.map((candidate) => [candidate.node.range[0], candidate]));
-  const candidates = [...byStart.values()];
   const counts = new Map<string, number>();
-  for (const candidate of candidates) if (candidate.rename) counts.set(candidate.newName, (counts.get(candidate.newName) ?? 0) + 1);
-  for (const candidate of candidates) {
+  for (const candidate of byStart.values()) if (candidate.rename) counts.set(candidate.newName, (counts.get(candidate.newName) ?? 0) + 1);
+  for (const candidate of byStart.values()) {
     const rename = counts.get(candidate.newName) === 1 ? candidate.rename : null;
     context.report({ node: candidate.node as never, messageId: candidate.messageId, data: candidate.data, ...(rename ? { fix: rename } : {}) });
   }
@@ -205,8 +203,8 @@ const noEncodings = defineRule({
     const parameterProperties: TSESTree.TSParameterProperty[] = [];
     return {
       ...memberCollectors(members),
-      PrivateIdentifier: (node: unknown) => file.privates.push(asTs<TSESTree.PrivateIdentifier>(node)),
-      TSParameterProperty: (node: unknown) => parameterProperties.push(asTs<TSESTree.TSParameterProperty>(node)),
+      PrivateIdentifier: (node: unknown) => { file.privates.push(asTs<TSESTree.PrivateIdentifier>(node)); },
+      TSParameterProperty: (node: unknown) => { parameterProperties.push(asTs<TSESTree.TSParameterProperty>(node)); },
       "Program:exit": () => reportAll(context, allCandidates(file, members, parameterProperties)),
     } as Rule.RuleListener;
   },

@@ -8,10 +8,10 @@ const DEFAULT_LOGGER_NAMES = ["log", "logger", "logError", "warn", "error"];
 /** What `clause`, when it only logs through `console` or `loggerNames`, does with the error: `rethrow` or `swallow` it; `null` when it does more than log. */
 function ceremonyOf(clause: TSESTree.CatchClause, loggerNames: Set<string>): "rethrow" | "swallow" | null {
   const statements = clause.body.body;
-  const rethrows = rethrowsParam(statements.at(-1), clause.param);
-  const logs = rethrows ? statements.slice(0, -1) : statements;
-  if (logs.length === 0 || !logs.every((statement) => isLoggingCall(statement, loggerNames))) return null;
-  return rethrows ? "rethrow" : "swallow";
+  const isRethrowing = rethrowsParameter(statements.at(-1), clause.param);
+  const logs = isRethrowing ? statements.slice(0, -1) : statements;
+  if (logs.length === 0 || logs.some((statement) => !isLoggingCall(statement, loggerNames))) return null;
+  return isRethrowing ? "rethrow" : "swallow";
 }
 
 /** Whether `statement` is only a call on `console`, or on a callee whose last name is in `loggerNames`, awaited or not. */
@@ -33,9 +33,9 @@ function calleeNames(callee: TSESTree.Node): string[] | null {
   return object && [...object, callee.property.name];
 }
 
-/** Whether `statement` is `throw <param>`, rethrowing the error the clause caught in `param`. */
-function rethrowsParam(statement: TSESTree.Statement | undefined, param: TSESTree.CatchClause["param"]): boolean {
-  return statement?.type === "ThrowStatement" && param?.type === "Identifier" && statement.argument.type === "Identifier" && statement.argument.name === param.name;
+/** Whether `statement` is `throw <parameter>`, rethrowing the error the clause caught in `parameter`. */
+function rethrowsParameter(statement: TSESTree.Statement | undefined, parameter: TSESTree.CatchClause["param"]): boolean {
+  return statement?.type === "ThrowStatement" && parameter?.type === "Identifier" && statement.argument.type === "Identifier" && statement.argument.name === parameter.name;
 }
 
 export default defineAiRule<[Options]>({

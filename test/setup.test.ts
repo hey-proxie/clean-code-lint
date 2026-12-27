@@ -7,6 +7,7 @@
  * the way an installed project does, and reports one built-in rule (`max-params`) and one custom rule
  * (`return-boolean-directly`) in a file of each language.
  */
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { assertNoParseErrors, readmeBlock, runEslint, runEslintWithConfigFile, runOxlint, workDirectory } from "./support.ts";
@@ -27,10 +28,10 @@ const packageName = "@hey-proxie/clean-code-lint";
 const CONFIG_FILES = new Set(["eslint.config.js", "oxlint.config.ts"]);
 
 function assertRecommendedReportsEveryLanguage(reports: Report[]): void {
-  assert.deepEqual(sourceReports(reports).map((report) => report.file).sort(), Object.keys(FILES).sort());
+  assert.deepEqual(sourceReports(reports).map((report) => report.file).toSorted(compareCodeUnits), Object.keys(FILES).toSorted(compareCodeUnits));
   for (const report of sourceReports(reports)) {
     for (const rule of EXPECTED) assert.ok(report.rules.includes(rule), `${report.file}: ${rule} not reported; got ${report.rules.join(", ")}`);
-    assert.ok(!report.rules.some((rule) => rule.startsWith("fatal")), `${report.file}: ${report.rules.join(", ")}`);
+    assert.ok(report.rules.every((rule) => !rule.startsWith("fatal")), `${report.file}: ${report.rules.join(", ")}`);
   }
 }
 
@@ -61,6 +62,16 @@ ${Array.from({ length: 25 }, () => "  assert.equal(1 + 1, 2);\n").join("")}});
 const CHANGED_RULES = ["max-params", "clean-code/no-flag-argument", "clean-code/stepdown-order"];
 
 /** Which of CHANGED_RULES the one source file got in `reports`, each as `rule (error)` or `rule (warning)`. */
+/** The rules the README block `block` changes, as Oxlint reports them in `directory`. */
+function oxlintChangedRules(directory: string, block: string): string[] {
+  return changedRulesReported(runOxlint(directory, [], readmeBlock(block)));
+}
+
+/** The max-lines-per-function reports Oxlint gives `directory` with the README block `block`. */
+function oxlintMaxLinesReports(directory: string, block: string): string[] {
+  return maxLinesPerFunctionReports(runOxlint(directory, [], readmeBlock(block)));
+}
+
 function changedRulesReported(reports: Report[]): string[] {
   const [report] = sourceReports(reports);
   return CHANGED_RULES.filter((rule) => report.rules.includes(rule)).map((rule) => `${rule} (${report.warnings.includes(rule) ? "warning" : "error"})`);
@@ -94,7 +105,8 @@ describe("the README setup", () => {
   });
 
   it("ESLint: a CommonJS file is parsed as a script, so sloppy-mode code in it is not a parse error", async () => {
-    const plugin = (await import(packageName)).default as LoadedPlugin;
+    const loaded = await import(packageName);
+    const plugin = loaded.default as LoadedPlugin;
     const work = workDirectory({ "legacy.cjs": "var package = 1;\nmodule.exports = { value: package + 010 };\n" });
     try {
       const eslintReports = await runEslint(work.dir, plugin.configs.recommended, ["**/*.cjs"]);
@@ -144,7 +156,7 @@ describe("the README setup", () => {
     const oxlintWork = workDirectory({ "long.test.ts": LONG_TEST_FILE });
     try {
       assert.deepEqual(maxLinesPerFunctionReports(await runEslintWithConfigFile(eslintWork.dir)), []);
-      assert.deepEqual(maxLinesPerFunctionReports(runOxlint(oxlintWork.dir, [], readmeBlock("oxlint-changed"))), []);
+      assert.deepEqual(oxlintMaxLinesReports(oxlintWork.dir, "oxlint-changed"), []);
     } finally {
       eslintWork.dispose();
       oxlintWork.dispose();
@@ -155,8 +167,8 @@ describe("the README setup", () => {
     const before = workDirectory({ "changed.ts": CHANGED_FILE });
     const after = workDirectory({ "changed.ts": CHANGED_FILE });
     try {
-      assert.deepEqual(changedRulesReported(runOxlint(before.dir, [], readmeBlock("oxlint"))), ALL_ERRORS);
-      assert.deepEqual(changedRulesReported(runOxlint(after.dir, [], readmeBlock("oxlint-changed"))), AFTER_CHANGE);
+      assert.deepEqual(oxlintChangedRules(before.dir, "oxlint"), ALL_ERRORS);
+      assert.deepEqual(oxlintChangedRules(after.dir, "oxlint-changed"), AFTER_CHANGE);
     } finally {
       before.dispose();
       after.dispose();

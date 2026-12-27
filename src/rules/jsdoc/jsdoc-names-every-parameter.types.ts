@@ -23,7 +23,7 @@ export interface Parameter {
 }
 
 /** What a doc comment names: the text of its Markdown code spans, and the parameter names of its `@param` tags that have a description. */
-export interface DocNames {
+export interface DocumentNames {
   spans: Set<string>;
   tags: string[];
 }

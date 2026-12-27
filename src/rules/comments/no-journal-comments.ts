@@ -51,7 +51,7 @@ function journalEntries(lines: Line[]): number[][] {
 /** Each dated line of `lines`, with the lines that continue its entry. */
 function datedEntries(lines: Line[]): number[][] {
   const collector = new EntryCollector();
-  lines.forEach((line, index) => collector.add(line, index));
+  for (const [index, line] of lines.entries()) collector.add(line, index);
   return collector.entries;
 }
 
@@ -65,7 +65,7 @@ class EntryCollector {
     if (DATED_LINE.test(text)) {
       this.entries.push([index]);
       this.openIndent = line.indent;
-    } else if (this.openIndent !== null && text !== "" && line.indent > this.openIndent) {
+    } else if (text !== "" && this.openIndent !== null && line.indent > this.openIndent) {
       this.entries.at(-1)!.push(index);
     } else {
       this.openIndent = null;
@@ -78,7 +78,7 @@ class EntryCollector {
  * that names a change log.
  */
 function isUnderJournalHeader(lines: Line[], firstDated: number): boolean {
-  const header = lines.slice(0, firstDated).map((line) => line.content.trim()).filter(Boolean).at(-1);
+  const header = lines.slice(0, firstDated).map((line) => line.content.trim()).findLast(Boolean);
   return header === undefined || JOURNAL_HEADER.test(header);
 }
 
@@ -108,7 +108,10 @@ function runLines(run: Comment[]) {
 function journalFix(sourceCode: SourceCode, group: Comment[], entries: Set<number>): Rule.ReportFixer {
   if (group[0].type !== "Block") return (fixer) => keepInRun({ fixer, sourceCode }, group, (_, index) => !entries.has(index));
   const comment = group[0];
-  return (fixer) => replaceCommentText({ fixer, sourceCode }, comment, joinLines(comment, withoutLines(comment, commentLines(comment), entries)));
+  return (fixer) => {
+    const remaining = joinLines(comment, withoutLines(comment, commentLines(comment), entries));
+    return replaceCommentText({ fixer, sourceCode }, comment, remaining);
+  };
 }
 
 export default defineRule<[number]>({

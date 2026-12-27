@@ -45,7 +45,7 @@ function defaultName(declaration: TSESTree.ExportDefaultDeclaration["declaration
 
 function declaredNames(declaration: TSESTree.NamedExportDeclarations): string[] {
   const ids = declaration.type === "VariableDeclaration" ? declaration.declarations.map((variable) => variable.id) : ["id" in declaration ? declaration.id : null];
-  return ids.flatMap((id) => (id?.type === "Identifier" ? [id.name] : []));
+  return ids.flatMap((id) => (id?.type === "Identifier" ? id.name : []));
 }
 
 function exportedName(exported: TSESTree.Identifier | TSESTree.StringLiteral): string {
@@ -54,9 +54,9 @@ function exportedName(exported: TSESTree.Identifier | TSESTree.StringLiteral): s
 
 /** Whether a module of `body` with `exports` has one function, class or value that it is there for, so the file can be named after it. */
 function hasOneMainExport(body: TSESTree.ProgramStatement[], exports: OwnExport[]): boolean {
-  const passesOn = body.some((statement) => statement.type === "ExportAllDeclaration" || (statement.type === "ExportNamedDeclaration" && statement.source));
+  const doesPassOn = body.some((statement) => statement.type === "ExportAllDeclaration" || (statement.type === "ExportNamedDeclaration" && statement.source));
   const values = exports.filter((exported) => !exported.isType);
-  return !passesOn && values.length === 1 && !SAYS_NOTHING_OF_THE_MODULE.test(values[0].name);
+  return !doesPassOn && values.length === 1 && !SAYS_NOTHING_OF_THE_MODULE.test(values[0].name);
 }
 
 export default defineRule<Options>({

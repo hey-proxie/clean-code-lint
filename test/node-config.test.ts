@@ -83,14 +83,14 @@ describe("the node config", () => {
   });
 
   it("Oxlint: the README's node setup reports the same four rules as ESLint, in the same files", async () => {
-    const reports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], readmeBlock("oxlint-node")));
+    const reports = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], readmeBlock("oxlint-node")));
     assertNoParseErrors(reports);
     assert.deepEqual(nodeReports(reports), NODE_EXPECTED);
   });
 
   it("ESLint: each node- report is an error, with no fix and no suggestion", async () => {
-    await onFixtures(FIXTURES, async (dir) => {
-      const results = await new ESLint({ cwd: dir }).lintFiles(["src/*.ts"]);
+    await onFixtures(FIXTURES, async (directory) => {
+      const results = await new ESLint({ cwd: directory }).lintFiles(["src/*.ts"]);
       const messages = results.flatMap((result) => result.messages).filter((message) => message.ruleId?.startsWith("clean-code/node-"));
       assert.equal(messages.length, 4);
       assertErrorsWithoutFixOrSuggestion(messages);
@@ -101,7 +101,7 @@ describe("the node config", () => {
 
   it("ESLint and Oxlint: a project on recommended alone gets no node report", async () => {
     const eslintReports = await onFixtures(FIXTURES, runEslintWithConfigFile, { eslintConfig: readmeBlock("eslint") });
-    const oxlintReports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], readmeBlock("oxlint")));
+    const oxlintReports = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], readmeBlock("oxlint")));
     assert.deepEqual(nodeReports(eslintReports), {});
     assert.deepEqual(nodeReports(oxlintReports), {});
     assert.equal(eslintReports.filter((report) => report.file.startsWith("src/")).length, 6, "ESLint did not lint every fixture, so this check could not fail");
@@ -126,14 +126,14 @@ describe("the node-extended config", () => {
   });
 
   it("Oxlint: node/handle-callback-err reports the same callbacks natively, and no-process-exit and no-sync stay off", async () => {
-    const reports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], readmeBlock("oxlint-node-extended")));
+    const reports = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], readmeBlock("oxlint-node-extended")));
     assertNoParseErrors(reports);
     assert.deepEqual(nodeReports(reports), extendedExpected("node/handle-callback-err", "unicorn-js"));
   });
 
   it("Oxlint: nodeExtended alone runs no rule of this plugin, and its ^(err|error)$ pattern is what reports the callback named error", async () => {
-    const alone = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], OXLINT_EXTENDED_ALONE));
-    const byDefault = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], OXLINT_DEFAULT_PATTERN));
+    const alone = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], OXLINT_EXTENDED_ALONE));
+    const byDefault = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], OXLINT_DEFAULT_PATTERN));
     assert.deepEqual(nodeReports(alone)["src/callback.ts"], ["node/handle-callback-err", "node/handle-callback-err"]);
     assert.deepEqual(nodeReports(byDefault), { "src/callback.ts": ["node/handle-callback-err"] });
     assert.deepEqual(alone.flatMap((report) => report.rules).filter((rule) => rule.startsWith("clean-code/")), []);

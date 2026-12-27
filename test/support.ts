@@ -3,6 +3,7 @@
  * files copied into `test/work/`, inside this package, so `@hey-proxie/clean-code-lint/…` resolves to the built package
  * the way it does in a project that installed it.
  */
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -20,23 +21,23 @@ const SOURCE_PATTERNS = ["**/*.{js,jsx,ts,tsx}"];
 export const OXLINT_CONFIG = `import { recommended } from "@hey-proxie/clean-code-lint/oxlint";\n\nexport default { extends: [recommended] };\n`;
 
 /**
- * Runs Oxlint with `config` (by default this package's `recommended`) and any `extraArgs` on every source file in `dir`, and
+ * Runs Oxlint with `config` (by default this package's `recommended`) and any `extraArguments` on every source file in `directory`, and
  * returns what it reported per file.
  */
-export function runOxlint(dir: string, extraArgs: string[] = [], config = OXLINT_CONFIG): Report[] {
-  writeFileSync(join(dir, "oxlint.config.ts"), config);
-  const args = ["-c", "oxlint.config.ts", "--no-ignore", "--format", "json", ...extraArgs, ...oxlintSourceFiles(dir)];
-  const result = spawnSync(OXLINT, args, { cwd: dir, encoding: "utf8" });
+export function runOxlint(directory: string, extraArguments: string[] = [], config = OXLINT_CONFIG): Report[] {
+  writeFileSync(join(directory, "oxlint.config.ts"), config);
+  const commandArguments = ["-c", "oxlint.config.ts", "--no-ignore", "--format", "json", ...extraArguments, ...oxlintSourceFiles(directory)];
+  const result = spawnSync(OXLINT, commandArguments, { cwd: directory, encoding: "utf8" });
   if (result.error) throw result.error;
   return reportsByFile(parseOxlintOutput(result).diagnostics);
 }
 
 /**
- * The source files in `dir`, named one by one: given a directory, Oxlint skips what the repository's `.gitignore` ignores,
+ * The source files in `directory`, named one by one: given a directory, Oxlint skips what the repository's `.gitignore` ignores,
  * `test/work/` included, even with `--no-ignore`.
  */
-function oxlintSourceFiles(dir: string): string[] {
-  return Object.keys(readTree(dir)).filter((name) => /\.[cm]?[jt]sx?$/.test(name) && name !== "oxlint.config.ts");
+function oxlintSourceFiles(directory: string): string[] {
+  return Object.keys(readTree(directory)).filter((name) => /\.[cm]?[jt]sx?$/.test(name) && name !== "oxlint.config.ts");
 }
 
 function parseOxlintOutput(result: SpawnSyncReturns<string>): OxlintOutput {
@@ -50,7 +51,7 @@ function parseOxlintOutput(result: SpawnSyncReturns<string>): OxlintOutput {
 function reportsByFile(diagnostics: OxlintDiagnostic[]): Report[] {
   const byFile = new Map<string, Report>();
   for (const diagnostic of diagnostics) addToReport(byFile, diagnostic);
-  return [...byFile.values()];
+  return byFile.values().toArray();
 }
 
 function addToReport(byFile: Map<string, Report>, diagnostic: OxlintDiagnostic): void {
@@ -61,11 +62,12 @@ function addToReport(byFile: Map<string, Report>, diagnostic: OxlintDiagnostic):
   byFile.set(diagnostic.filename, report);
 }
 
-export function readTree(dir: string): Record<string, string> {
+export function readTree(directory: string): Record<string, string> {
   const files: Record<string, string> = {};
-  for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true }).filter((found) => found.isFile())) {
+  const entries = readdirSync(directory, { recursive: true, withFileTypes: true }).filter((found) => found.isFile());
+  for (const entry of entries) {
     const path = join(entry.parentPath, entry.name);
-    files[relative(dir, path)] = readFileSync(path, "utf8");
+    files[relative(directory, path)] = readFileSync(path, "utf8");
   }
   return files;
 }
@@ -83,29 +85,29 @@ function oxlintRuleName(code: string): string {
   return `${plugin}/${rule}`;
 }
 
-/** Runs ESLint with `config` on every source file in `dir`, or on the files matching `patterns`. */
-export async function runEslint(dir: string, config: Linter.Config[], patterns = SOURCE_PATTERNS): Promise<Report[]> {
-  const eslint = new ESLint({ cwd: dir, overrideConfigFile: true, overrideConfig: config });
-  return toReports(dir, await eslint.lintFiles(patterns));
+/** Runs ESLint with `config` on every source file in `directory`, or on the files matching `patterns`. */
+export async function runEslint(directory: string, config: Linter.Config[], patterns = SOURCE_PATTERNS): Promise<Report[]> {
+  const eslint = new ESLint({ cwd: directory, overrideConfigFile: true, overrideConfig: config });
+  return toReports(directory, await eslint.lintFiles(patterns));
 }
 
-/** Runs ESLint with `config` on every source file in `dir`, and writes every fix it makes, as `npx eslint --fix .` would. */
-export async function fixWithEslint(dir: string, config: Linter.Config[]): Promise<Report[]> {
-  const results = await new ESLint({ cwd: dir, overrideConfigFile: true, overrideConfig: config, fix: true }).lintFiles(SOURCE_PATTERNS);
+/** Runs ESLint with `config` on every source file in `directory`, and writes every fix it makes, as `npx eslint --fix .` would. */
+export async function fixWithEslint(directory: string, config: Linter.Config[]): Promise<Report[]> {
+  const results = await new ESLint({ cwd: directory, overrideConfigFile: true, overrideConfig: config, fix: true }).lintFiles(SOURCE_PATTERNS);
   await ESLint.outputFixes(results);
-  return toReports(dir, results);
+  return toReports(directory, results);
 }
 
-/** Runs ESLint on every source file in `dir` with the `eslint.config.js` found there, as `npx eslint .` would. */
-export async function runEslintWithConfigFile(dir: string): Promise<Report[]> {
-  return toReports(dir, await new ESLint({ cwd: dir }).lintFiles(SOURCE_PATTERNS));
+/** Runs ESLint on every source file in `directory` with the `eslint.config.js` found there, as `npx eslint .` would. */
+export async function runEslintWithConfigFile(directory: string): Promise<Report[]> {
+  return toReports(directory, await new ESLint({ cwd: directory }).lintFiles(SOURCE_PATTERNS));
 }
 
-function toReports(dir: string, results: ESLint.LintResult[]): Report[] {
+function toReports(directory: string, results: ESLint.LintResult[]): Report[] {
   return results.map((result) => {
     const rules = result.messages.map((message) => message.ruleId ?? `fatal: ${message.message}`);
     const warnings = result.messages.filter((message) => message.severity === 1).map((message) => message.ruleId ?? "");
-    return { file: relative(dir, result.filePath), rules, warnings };
+    return { file: relative(directory, result.filePath), rules, warnings };
   });
 }
 
@@ -117,9 +119,9 @@ export function readmeBlock(name: string): string {
   return match[1];
 }
 
-/** Runs `lint` on a fresh copy of `fixtureDir`, changed as `setup` says, and removes the copy afterwards. */
-export async function onFixtures<T>(fixtureDir: string, lint: LintRun<T>, setup: FixtureSetup = {}): Promise<T> {
-  const work = copyFixtures(fixtureDir);
+/** Runs `lint` on a fresh copy of `fixtureDirectory`, changed as `setup` says, and removes the copy afterwards. */
+export async function onFixtures<T>(fixtureDirectory: string, lint: LintRun<T>, setup: FixtureSetup = {}): Promise<T> {
+  const work = copyFixtures(fixtureDirectory);
   try {
     prepareFixtures(work.dir, setup);
     return await lint(work.dir);
@@ -128,37 +130,37 @@ export async function onFixtures<T>(fixtureDir: string, lint: LintRun<T>, setup:
   }
 }
 
-function prepareFixtures(dir: string, { eslintConfig, prepare }: FixtureSetup): void {
-  if (eslintConfig) writeFileSync(join(dir, "eslint.config.js"), eslintConfig);
-  prepare?.(dir);
+function prepareFixtures(directory: string, { eslintConfig, prepare }: FixtureSetup): void {
+  if (eslintConfig) writeFileSync(join(directory, "eslint.config.js"), eslintConfig);
+  prepare?.(directory);
 }
 
-/** A copy of `fixtureDir` under `test/work/`, removed by `dispose`. */
-export function copyFixtures(fixtureDir: string): WorkDirectory {
+/** A copy of `fixtureDirectory` under `test/work/`, removed by `dispose`. */
+export function copyFixtures(fixtureDirectory: string): WorkDirectory {
   const work = workDirectory({});
-  cpSync(fixtureDir, work.dir, { recursive: true });
+  cpSync(fixtureDirectory, work.dir, { recursive: true });
   return work;
 }
 
 /** A fresh directory under `test/work/` holding `files`, removed by `dispose`. */
 export function workDirectory(files: Record<string, string>): WorkDirectory {
   mkdirSync(WORK, { recursive: true });
-  const dir = mkdtempSync(join(WORK, "case-"));
+  const directory = mkdtempSync(join(WORK, "case-"));
   for (const [name, text] of Object.entries(files)) {
-    mkdirSync(join(dir, name, ".."), { recursive: true });
-    writeFileSync(join(dir, name), text);
+    mkdirSync(join(directory, name, ".."), { recursive: true });
+    writeFileSync(join(directory, name), text);
   }
-  return { dir, dispose: () => rmSync(dir, { recursive: true, force: true }) };
+  return { dir: directory, dispose: () => rmSync(directory, { recursive: true, force: true }) };
 }
 
 /** The rules matching `related` that each file in `reports` got, sorted, leaving out the files that got none. */
 export function relatedReports(reports: Report[], related: RegExp): Record<string, string[]> {
-  const byFile = reports.map((report) => [report.file, report.rules.filter((rule) => related.test(rule)).sort()] as const);
-  return Object.fromEntries(byFile.filter(([, rules]) => rules.length > 0).sort(([a], [b]) => a.localeCompare(b)));
+  const byFile = reports.map((report) => [report.file, report.rules.filter((rule) => related.test(rule)).toSorted(compareCodeUnits)] as const);
+  return Object.fromEntries(byFile.filter(([, rules]) => rules.length > 0).toSorted(([a], [b]) => a.localeCompare(b)));
 }
 
 export function assertNoParseErrors(reports: Report[]): void {
-  for (const report of reports) assert.ok(!report.rules.some((rule) => rule.startsWith("fatal")), `${report.file}: ${report.rules.join(", ")}`);
+  for (const report of reports) assert.ok(report.rules.every((rule) => !rule.startsWith("fatal")), `${report.file}: ${report.rules.join(", ")}`);
 }
 
 /** Asserts that each of `messages` is an error that offers neither a fix nor a suggestion. */

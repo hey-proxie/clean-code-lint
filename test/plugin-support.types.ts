@@ -5,7 +5,7 @@ export interface RegisteredSource {
   section: string;
 }
 
-export interface RegisteredDocs {
+export interface RegisteredDocumentation {
   description: string;
   url: string;
   requiresTypeChecking: boolean;
@@ -16,7 +16,7 @@ export interface RegisteredDocs {
 export interface RegisteredMeta {
   fixable?: string;
   messages: Record<string, string>;
-  docs: RegisteredDocs;
+  docs: RegisteredDocumentation;
 }
 
 /** A rule of the plugin, as its tests read it. */

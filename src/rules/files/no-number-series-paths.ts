@@ -16,13 +16,13 @@ const NUMBERED_KIND = /^(?:v\d+|h[1-6])$/;
 
 /** The series marker in `name` (`m2` in `gh-ledger-m2.ts`), looking at each part between its dots, or `null` when it has none. */
 function seriesMarker(name: string): string | null {
-  const parts = name.replace(VERSION_OR_DATE, "").split(".");
+  const parts = name.replaceAll(VERSION_OR_DATE, "").split(".");
   return parts.map(markerAtEnd).find((marker) => marker !== null) ?? null;
 }
 
 /** The series marker `part` ends in, or `null` when it ends in none or in a term with digits (`sha256`, `utf-8`, `v2`). */
 function markerAtEnd(part: string): string | null {
-  const [last = "", previous = ""] = words(part).reverse();
+  const [last = "", previous = ""] = words(part).toReversed();
   if (!SERIES_MARKER.test(last)) return null;
   const isTerm = [last, previous + last].some((word) => isNumberedTerm(word) || NUMBERED_KIND.test(word));
   return isTerm ? null : last;

@@ -65,16 +65,16 @@ function noiseOf(name: string | null, annotated: Node): Noise | null {
 function nameNoise(name: string, annotated: Node): NoiseReport | null {
   const parts = words(name);
   if (endsInNoiseVariable(parts)) return { messageId: "variableWord", data: { name } };
-  const suffix = parts.length > 1 ? TYPE_SUFFIX[parts[parts.length - 1]] : undefined;
+  const suffix = parts.length > 1 ? TYPE_SUFFIX[parts.at(-1)!] : undefined;
   const type = annotationOf(annotated);
   if (!suffix || !type) return null;
-  const repeats = type.type === suffix.keyword || (type.type === "TSTypeReference" && type.typeName.type === "Identifier" && type.typeName.name === suffix.wrapper);
-  return repeats ? { messageId: "typeSuffix", data: { name, suffix: suffix.suffix } } : null;
+  const isRepeatingType = type.type === suffix.keyword || (type.type === "TSTypeReference" && type.typeName.type === "Identifier" && type.typeName.name === suffix.wrapper);
+  return isRepeatingType ? { messageId: "typeSuffix", data: { name, suffix: suffix.suffix } } : null;
 }
 
 /** Whether `variable` is the last of a name's word `parts`, with another word before it. */
 function endsInNoiseVariable(parts: string[]): boolean {
-  return parts.length > 1 && parts[parts.length - 1] === "variable";
+  return parts.length > 1 && parts.at(-1) === "variable";
 }
 
 function annotationOf(node: Node): TSESTree.TypeNode | null {
@@ -96,8 +96,8 @@ function reportClassNoise(context: Rule.RuleContext, id: TSESTree.Identifier | n
 
 function reportVariableNoise(context: Rule.RuleContext): void {
   for (const variable of declaredVariables(context.sourceCode)) {
-    const def = variable.defs[0];
-    if (VARIABLE_DEFS.has(def.type)) reportNoise(context, asTs(def.name), noiseOf(variable.name, asTs(def.name)));
+    const definition = variable.defs[0];
+    if (VARIABLE_DEFS.has(definition.type)) reportNoise(context, asTs(definition.name), noiseOf(variable.name, asTs(definition.name)));
   }
 }
 
