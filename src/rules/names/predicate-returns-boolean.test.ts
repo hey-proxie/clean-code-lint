@@ -19,6 +19,7 @@ runTypedRuleTests("predicate-returns-boolean", rule, {
     { name: "not a predicate name: `has` is not followed by a new word", code: "function hash(text: string): number { return text.length; }" },
     { name: "not a predicate name: `can` is not followed by a new word", code: "function canonical(): string { return 'x'; }" },
     { name: "not a predicate name: `should` is not followed by a new word", code: "function shoulder(): number { return 1; }" },
+    { name: "a member whose name the object's type declares", code: "type Host = { canPush(to: string): boolean | null };\nconst host: Host = { canPush: (to) => (to === '' ? null : true) };\nconst other = { canPush(to: string) { return to === '' ? null : true; } } satisfies Partial<Host>;" },
   ],
   invalid: [
     {
@@ -40,6 +41,11 @@ runTypedRuleTests("predicate-returns-boolean", rule, {
       name: "an async predicate that resolves to a number",
       code: "async function canRetry(attempts: number) { return 3 - attempts; }",
       errors: [{ messageId: "notBoolean", data: { name: "canRetry", type: "Promise<number>" } }],
+    },
+    {
+      name: "a member the object's type does not declare",
+      code: "type Host = { name: string; [key: string]: unknown };\nconst host: Host = { name: 'x', canPush: () => 'yes' };",
+      errors: [{ messageId: "notBoolean", data: { name: "canPush", type: "string" } }],
     },
     {
       name: "a method, a getter, an arrow and an object member",

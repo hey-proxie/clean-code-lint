@@ -26,6 +26,7 @@ It does not report:
 
 - a word that only ends in the letters: `dataOffset`, `userSubset`, `bitmap`, `checklist`.
 - a function, which is named for what it does (`loadAccountList`).
+- a boolean named as a question (`isList`, `hasIdMap`): the word is what is asked about, not what the value is.
 - a value typed `any` or `unknown`, or an unconstrained type parameter. A constrained one is judged by its constraint.
 
 ## Examples

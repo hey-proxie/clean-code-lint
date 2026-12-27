@@ -10,6 +10,9 @@ import type { Container, NameCheck } from "./no-container-in-name.types.ts";
 /** `accountList`, `idMap`, `SEEN_SET`: the container word as the last camel-case or snake-case word of the name. */
 const CONTAINER_SUFFIX = /(?:[a-z0-9](List|Array|Map|Set)|_(LIST|ARRAY|MAP|SET))$/;
 
+/** `isList`, `hasIdMap`: a name that asks whether something is a container, so the word says what is asked about and not what the value is. */
+const QUESTION_NAME = /^(?:is|has|can|should)[A-Z]/;
+
 /** The library types each word may name. `WeakMap` and `WeakSet` are maps and sets too. */
 const LIBRARY_CONTAINERS: Record<"Map" | "Set", string[]> = {
   Map: ["Map", "ReadonlyMap", "WeakMap"],
@@ -78,7 +81,12 @@ function containerWord(name: string): Container | null {
 function falseContainerType(services: TypeServices, identifier: Node, word: Container): ts.Type | null {
   const type = judgedType(services, identifier);
   if (!type || unionMembers(type).every((member) => isContainer(services.checker, member, word))) return null;
-  return type;
+  return isAnsweredQuestion(services.checker, identifier, type) ? null : type;
+}
+
+/** Whether `identifier` is named as a question and its `type`, as `checker` sees it, is the yes or no that answers it: `isList: boolean`. */
+function isAnsweredQuestion(checker: ts.TypeChecker, identifier: Node, type: ts.Type): boolean {
+  return identifier.type === "Identifier" && QUESTION_NAME.test(identifier.name) && checker.isTypeAssignableTo(type, checker.getBooleanType());
 }
 
 /**
