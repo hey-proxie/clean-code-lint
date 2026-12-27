@@ -22,8 +22,8 @@ function conditionChecker(context: Rule.RuleContext, services: TypeServices | nu
   const commandWrite = commandWriteFinder(sourceCode);
   return (test) => {
     const call = conditionCall(test);
-    const fn = call && resolveCallee(sourceCode, services, call);
-    const write = fn && commandWrite(fn);
+    const functionNode = call && resolveCallee(sourceCode, services, call);
+    const write = functionNode && commandWrite(functionNode);
     if (call && write) reportCommandAsQuery(context, call, write);
   };
 }
@@ -67,9 +67,10 @@ function typedMethod(services: TypeServices, callee: TSESTree.MemberExpression):
   const object = services.esTreeNodeToTSNodeMap.get(callee.object);
   const sourceFile = object.getSourceFile();
   const declarations = propertyDeclarations(services.program.getTypeChecker(), object, callee.property.name);
-  for (const declaration of declarations.filter((candidate) => candidate.getSourceFile() === sourceFile)) {
-    const fn = functionOfDeclaration(services.tsNodeToESTreeNodeMap.get(declaration));
-    if (fn) return fn;
+  const sameFile = declarations.filter((candidate) => candidate.getSourceFile() === sourceFile);
+  for (const declaration of sameFile) {
+    const functionNode = functionOfDeclaration(services.tsNodeToESTreeNodeMap.get(declaration));
+    if (functionNode) return functionNode;
   }
   return null;
 }
@@ -93,9 +94,9 @@ function functionOfDeclaration(node: Node | undefined): FunctionNode | null {
 /** The outer write of a function that answers a boolean, or null, judged by the scopes of `sourceCode`; each verdict is worked out once. */
 function commandWriteFinder(sourceCode: SourceCode): CommandWriteFinder {
   const verdicts = new WeakMap<FunctionNode, Node | null>();
-  return (fn) => {
-    if (!verdicts.has(fn)) verdicts.set(fn, returnedValues(fn).some(isBooleanAnswer) ? outerWrite(sourceCode, fn) : null);
-    return verdicts.get(fn) ?? null;
+  return (functionNode) => {
+    if (!verdicts.has(functionNode)) verdicts.set(functionNode, returnedValues(functionNode).some(isBooleanAnswer) ? outerWrite(sourceCode, functionNode) : null);
+    return verdicts.get(functionNode) ?? null;
   };
 }
 
@@ -106,14 +107,14 @@ function isBooleanAnswer(value: TSESTree.Expression | null): boolean {
   return expression.type === "BinaryExpression" && COMPARISON.has(expression.operator);
 }
 
-/** The first write in `fn` (including the functions nested in it) to state outside `fn`, judged through the scopes of `sourceCode`. */
-function outerWrite(sourceCode: SourceCode, fn: FunctionNode): Node | null {
+/** The first write in `functionNode` (including the functions nested in it) to state outside `functionNode`, judged through the scopes of `sourceCode`. */
+function outerWrite(sourceCode: SourceCode, functionNode: FunctionNode): Node | null {
   let found: Node | null = null;
   walkIntoFunctions(
-    fn,
+    functionNode,
     (node) => {
       const target = found ? null : writeTarget(node);
-      if (target && changesOuterState(sourceCode, target, fn)) found = target;
+      if (target && changesOuterState(sourceCode, target, functionNode)) found = target;
     },
   );
   return found;
@@ -126,11 +127,11 @@ function writeTarget(node: Node): Node | null {
 }
 
 /**
- * Whether writing to `target` from inside `fn` changes state outside `fn`, by the scopes of `sourceCode`: a member of `this`,
+ * Whether writing to `target` from inside `functionNode` changes state outside `functionNode`, by the scopes of `sourceCode`: a member of `this`,
  * of a parameter or of an outer variable, or an outer variable itself. Writing to a local variable, or to a member of a local,
  * does not.
  */
-function changesOuterState(sourceCode: SourceCode, target: Node, fn: FunctionNode): boolean {
+function changesOuterState(sourceCode: SourceCode, target: Node, functionNode: FunctionNode): boolean {
   const unwrapped = unwrapTs(target);
   const root = rootOf(unwrapped);
   if (root.type === "ThisExpression") return true;
@@ -138,9 +139,9 @@ function changesOuterState(sourceCode: SourceCode, target: Node, fn: FunctionNod
   const variable = findVariable(sourceCode.getScope(root as never), root.name);
   const definition = variable?.defs[0];
   if (!definition) return true;
-  const declaredInside = isInside(definition.name as Node, fn);
-  if (unwrapped.type === "MemberExpression") return !declaredInside || definition.type === "Parameter";
-  return !declaredInside;
+  const isDeclaredInside = isInside(definition.name as Node, functionNode);
+  if (unwrapped.type === "MemberExpression") return !isDeclaredInside || definition.type === "Parameter";
+  return !isDeclaredInside;
 }
 
 function findVariable(scope: Scope.Scope | null, name: string): Scope.Variable | null {
@@ -151,9 +152,9 @@ function findVariable(scope: Scope.Scope | null, name: string): Scope.Variable |
   return null;
 }
 
-function isInside(node: Node | MaybeRanged, fn: FunctionNode): boolean {
+function isInside(node: Node | MaybeRanged, functionNode: FunctionNode): boolean {
   const range = node.range;
-  return Boolean(range) && range![0] >= fn.range[0] && range![1] <= fn.range[1];
+  return Boolean(range) && range![0] >= functionNode.range[0] && range![1] <= functionNode.range[1];
 }
 
 /** The identifier or `this` that `expression`, a member chain such as `a.b[c].d`, starts from. */
@@ -199,8 +200,8 @@ export default defineRule<[Options]>({
   ],
   defaultOptions: [{ checkMethodCalls: false }],
   create(context) {
-    const checkMethodCalls = Boolean((context.options[0] as Options | undefined)?.checkMethodCalls);
-    const check = conditionChecker(context, checkMethodCalls ? typeServices(context.sourceCode) : null);
+    const shouldCheckMethodCalls = Boolean((context.options[0] as Options | undefined)?.checkMethodCalls);
+    const check = conditionChecker(context, shouldCheckMethodCalls ? typeServices(context.sourceCode) : null);
     return {
       IfStatement: (node) => check(asTs<TSESTree.IfStatement>(node).test),
       WhileStatement: (node) => check(asTs<TSESTree.WhileStatement>(node).test),

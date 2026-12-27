@@ -1,11 +1,18 @@
 import { runRuleTests } from "../../testing/run-rule-tests.ts";
 import rule from "./no-position-markers.ts";
 
+const HORIZONTAL = "\u{2500}";
+const SIDE = "\u{2502}";
+const TOP_LEFT = "\u{250c}";
+const TOP_RIGHT = "\u{2510}";
+const BOTTOM_LEFT = "\u{2514}";
+const BOTTOM_RIGHT = "\u{2518}";
+
 runRuleTests("no-position-markers", rule, {
   valid: [
     { name: "a run between two other characters is part of a token, so `*=====/` is never joined into `*/`", code: "/* a *=====/ b */\nexport const h = 9;" },
     { name: "review: an ASCII box diagram", code: "// +--------+     +--------+\n// | parser | --> | linter |\n// +--------+     +--------+\nexport const pipeline = 2;" },
-    { name: "review: a box-drawing diagram", code: "// \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n// \u2502 node \u2502\n// \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n// |=======|\nexport const box = 1;" },
+    { name: "review: a box-drawing diagram", code: `// ${TOP_LEFT}${HORIZONTAL.repeat(6)}${TOP_RIGHT}\n// ${SIDE} node ${SIDE}\n// ${BOTTOM_LEFT}${HORIZONTAL.repeat(6)}${BOTTOM_RIGHT}\n// |=======|\nexport const box = 1;` },
     { name: "review: a run inside a base64 token", code: "// data: eyJ2/////ZXJzaW9uIjozfQ==\nexport const map = 1;" },
     { name: "review: an inline source map is a directive", code: "export const a = 1;\n//# sourceMappingURL=data:application/json;base64,eyJ2/////ZXJz\n" },
     { name: "review: a sourceURL and an old-style source map are directives", code: "export const a = 1;\n//# sourceURL=a-----b.js\n//@ sourceMappingURL=x=====y.map\n" },

@@ -15,7 +15,7 @@ function fieldName(field: FieldLike | TSESTree.TSParameterProperty): string {
     return parameter.type === "Identifier" ? parameter.name : "(parameter)";
   }
   if (field.computed) return "(computed)";
-  return field.key.type === "Identifier" ? field.key.name : field.key.type === "Literal" ? String(field.key.value) : "(field)";
+  return field.key.type === "Identifier" ? field.key.name : (field.key.type === "Literal" ? String(field.key.value) : "(field)");
 }
 
 export default defineRule({

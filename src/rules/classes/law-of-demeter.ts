@@ -29,8 +29,9 @@ function innerMethodCall(call: TSESTree.CallExpression): InnerCall | null {
 }
 
 function unwrap(node: Node): Node {
-  if (node.type === "TSNonNullExpression" || node.type === "ChainExpression") return unwrap(node.expression);
-  return node;
+  let current = node;
+  while (current.type === "TSNonNullExpression" || current.type === "ChainExpression") current = current.expression;
+  return current;
 }
 
 function isObjectResult(services: TypeServices, type: ts.Type): boolean {

@@ -38,7 +38,7 @@ function concreteOverrides(services: TypeServices, base: ts.Type, members: TSEST
     const method = memberName(member);
     if (method === null) return [];
     const overridden = overriddenConcrete(services, base, method);
-    return overridden ? [{ member, method, overridden }] : [];
+    return overridden ? { member, method, overridden } : [];
   });
 }
 

@@ -12,10 +12,10 @@ function reportAroundTry(context: Rule.RuleContext, body: TSESTree.BlockStatemen
   const statements = body.body.filter((statement) => !isNotCode(statement));
   const first = statements.findIndex((statement) => statement.type === "TryStatement");
   if (first === -1) return;
-  statements.forEach((statement, index) => {
+  for (const [index, statement] of statements.entries()) {
     if (index < first && !isDeclarationOnly(statement)) context.report({ node: statement as never, messageId: "beforeTry" });
     else if (index > first && !runsNothing(statement)) context.report({ node: statement as never, messageId: "afterTry" });
-  });
+  }
 }
 
 /**

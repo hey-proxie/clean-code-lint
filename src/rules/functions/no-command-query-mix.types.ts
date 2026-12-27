@@ -14,7 +14,7 @@ export interface TypeServices {
 
 export type ConditionCheck = (test: Node) => void;
 
-export type CommandWriteFinder = (fn: FunctionNode) => Node | null;
+export type CommandWriteFinder = (functionNode: FunctionNode) => Node | null;
 
 /** A node that may know its place in the text. */
 export interface MaybeRanged {

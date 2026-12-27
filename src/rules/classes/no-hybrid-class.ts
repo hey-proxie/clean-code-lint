@@ -21,7 +21,7 @@ import type { Body } from "./no-hybrid-class.types.ts";
  */
 function declaredPublicFields(body: Body): string[] {
   const fields = body.body.filter(isPublicDataField).map((member) => memberName(member));
-  const parameters = parameterProperties(body).filter((param) => !param.readonly && !isHidden(param)).map((param) => parameterPropertyName(param));
+  const parameters = parameterProperties(body).filter((parameter) => !parameter.readonly && !isHidden(parameter)).map((parameter) => parameterPropertyName(parameter));
   return [...fields, ...parameters].filter((name): name is string => Boolean(name));
 }
 
@@ -42,7 +42,7 @@ function isPublicData(member: TSESTree.PropertyDefinition): boolean {
 function undeclaredConstructorFields(body: Body): string[] {
   const constructor = constructorOf(body);
   if (!constructor) return [];
-  const declared = new Set([...body.body.map((member) => memberName(member)), ...parameterProperties(body).map((param) => parameterPropertyName(param))]);
+  const declared = new Set([...body.body.map((member) => memberName(member)), ...parameterProperties(body).map((parameter) => parameterPropertyName(parameter))]);
   const names = new Set<string>();
   walk(constructor.body, (node) => {
     const name = node.type === "AssignmentExpression" ? thisMemberName(node.left) : null;
@@ -60,8 +60,8 @@ function behaviourMethod(body: Body): string | null {
 function isBehaviourMethod(member: TSESTree.ClassElement): boolean {
   if (member.type === "StaticBlock" || member.type === "TSIndexSignature" || member.static) return false;
   if (member.type === "MethodDefinition" && member.kind !== "method") return false;
-  const fn = memberFunction(member);
-  return fn ? !returnsOnlyThis(fn) : false;
+  const functionNode = memberFunction(member);
+  return functionNode !== null && !returnsOnlyThis(functionNode);
 }
 
 export default defineRule({

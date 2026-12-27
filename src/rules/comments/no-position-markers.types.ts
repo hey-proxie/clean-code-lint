@@ -16,7 +16,7 @@ export interface Banner {
 
 /** How a banner is looked for: in a doc comment or not, and from what length. */
 export interface BannerOptions {
-  doc: boolean;
+  isDocument: boolean;
   length: number;
 }
 
@@ -28,7 +28,7 @@ export type RunDescription = {
 
 /** Whether a comment is a doc comment. */
 export interface CommentForm {
-  doc: boolean;
+  isDocument: boolean;
 }
 
 /** The lines of a comment, and whether the star that opens a doc comment was moved into the first. */

@@ -80,8 +80,7 @@ function canMove(sourceCode: SourceCode, body: TSESTree.ClassBody, moved: Field[
   if (moved.some((field) => field.computed)) return false;
   const name = className(body);
   return body.body.every((member) => {
-    if (member.type === "StaticBlock" || member.type === "AccessorProperty") return false;
-    if (((member as Decoratable).decorators ?? []).length > 0) return false;
+    if (member.type === "StaticBlock" || member.type === "AccessorProperty" || ((member as Decoratable).decorators ?? []).length > 0) return false;
     return !isField(member) || !refersToClass(sourceCode, member, name);
   });
 }

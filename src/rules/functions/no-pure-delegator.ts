@@ -1,7 +1,7 @@
 import type { Rule, Scope, SourceCode } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
 import { asTs, isModule, type TSESTree } from "../../lib/ast.ts";
-import { isDirectiveComment, isDocComment, removeRange } from "../../lib/safe-fix.ts";
+import { isDirectiveComment, isDocComment as isDocumentComment, removeRange } from "../../lib/safe-fix.ts";
 import { directCall, hasOtherDeclarations, hasSpread, isDirectEval, isExported, nameVariable, overloadSignatures, resolveAt } from "../../lib/functions.ts";
 import type { Comment, Node } from "../../lib/ast.types.ts";
 import type { CalledByName, DelegatedCall, Delegation, FoundDelegator, Parameter } from "./no-pure-delegator.types.ts";
@@ -26,8 +26,8 @@ class DelegatorScan {
     if (isDirectEval(call)) this.hasDirectEval = true;
   }
 
-  noteFunction(fn: TSESTree.FunctionDeclaration): void {
-    const delegator = findDelegator(this.context.sourceCode, fn);
+  noteFunction(functionNode: TSESTree.FunctionDeclaration): void {
+    const delegator = findDelegator(this.context.sourceCode, functionNode);
     if (delegator) this.found.push(delegator);
   }
 
@@ -45,17 +45,17 @@ class DelegatorScan {
 }
 
 /**
- * `fn` as a pure delegator, its names resolved in `sourceCode`: not exported, its body one call by name that passes its own
+ * `functionNode` as a pure delegator, its names resolved in `sourceCode`: not exported, its body one call by name that passes its own
  * parameters to another function of this file.
  */
-function findDelegator(sourceCode: SourceCode, fn: TSESTree.FunctionDeclaration): FoundDelegator | null {
-  if (!fn.id || isExported(sourceCode, fn)) return null;
-  const delegated = delegatedCall(fn);
-  if (!delegated || !callsByName(delegated.call) || !passesOwnParameters(fn.params, delegated.call)) return null;
-  const self = nameVariable(sourceCode, fn);
+function findDelegator(sourceCode: SourceCode, functionNode: TSESTree.FunctionDeclaration): FoundDelegator | null {
+  if (!functionNode.id || isExported(sourceCode, functionNode)) return null;
+  const delegated = delegatedCall(functionNode);
+  if (!delegated || !callsByName(delegated.call) || !passesOwnParameters(functionNode.params, delegated.call)) return null;
+  const self = nameVariable(sourceCode, functionNode);
   const target = resolveAt(sourceCode, delegated.call, delegated.call.callee.name);
   if (!self || !isOtherDeclaredFunction(target, self)) return null;
-  return { delegation: { fn, ...delegated, target }, self };
+  return { delegation: { fn: functionNode, ...delegated, target }, self };
 }
 
 /** Whether `call` is a plain, non-optional call of a name: `g(…)`, not `g?.(…)` or `o.g(…)`. */
@@ -68,22 +68,22 @@ function isOtherDeclaredFunction(target: Scope.Variable | null, self: Scope.Vari
   return target !== null && target !== self && declaredFunction(target) !== null;
 }
 
-/** The call the body of the delegator `fn` consists of, `return g(…)` or `g(…);`, and whether it returns the result. */
-function delegatedCall(fn: TSESTree.FunctionDeclaration): DelegatedCall | null {
-  if (fn.body.body.length !== 1) return null;
-  const statement = fn.body.body[0];
+/** The call the body of the delegator `functionNode` consists of, `return g(…)` or `g(…);`, and whether it returns the result. */
+function delegatedCall(functionNode: TSESTree.FunctionDeclaration): DelegatedCall | null {
+  if (functionNode.body.body.length !== 1) return null;
+  const statement = functionNode.body.body[0];
   if (statement.type === "ReturnStatement" && statement.argument?.type === "CallExpression") return { call: statement.argument, returns: true };
   if (statement.type === "ExpressionStatement" && statement.expression.type === "CallExpression") return { call: statement.expression, returns: false };
   return null;
 }
 
-/** Whether `call` passes the function's own `params`, unchanged and in order, and nothing else. */
-function passesOwnParameters(params: Parameter[], call: TSESTree.CallExpression): boolean {
-  if (params.length !== call.arguments.length) return false;
-  return params.every((parameter, index) => {
+/** Whether `call` passes the function's own `parameters`, unchanged and in order, and nothing else. */
+function passesOwnParameters(parameters: Parameter[], call: TSESTree.CallExpression): boolean {
+  if (parameters.length !== call.arguments.length) return false;
+  return parameters.every((parameter, index) => {
     const name = parameterName(parameter);
-    const argument = call.arguments[index];
     if (!name || name === "this") return false;
+    const argument = call.arguments[index];
     if (parameter.type === "RestElement") return argument.type === "SpreadElement" && argument.argument.type === "Identifier" && argument.argument.name === name;
     return argument.type === "Identifier" && argument.name === name;
   });
@@ -115,10 +115,10 @@ function isConstFunction(declarator: TSESTree.VariableDeclarator): boolean {
 
 function fixFor(sourceCode: SourceCode, delegation: Delegation, self: Scope.Variable): Rule.ReportFixer | null {
   if (!canFix(sourceCode, delegation, self)) return null;
-  const { fn, target } = delegation;
-  const start = docCommentOf(sourceCode, fn)?.range![0] ?? fn.range[0];
+  const { fn: functionNode, target } = delegation;
+  const start = documentCommentOf(sourceCode, functionNode)?.range![0] ?? functionNode.range[0];
   return (fixer) => [
-    removeRange(fixer, sourceCode, [start, fn.range[1]]),
+    removeRange(fixer, sourceCode, [start, functionNode.range[1]]),
     ...self.references.map((reference) => fixer.replaceText(reference.identifier as never, target.name)),
   ];
 }
@@ -133,55 +133,55 @@ function canFix(sourceCode: SourceCode, delegation: Delegation, self: Scope.Vari
 }
 
 /**
- * Whether the delegator `fn` itself can go: a plain function with plain parameters, not generic in itself or its `call`, not
+ * Whether the delegator `functionNode` itself can go: a plain function with plain parameters, not generic in itself or its `call`, not
  * overloaded, and neither a script global nor next to a directive in `sourceCode`.
  */
-function canRemoveDelegator(sourceCode: SourceCode, { fn, call }: Delegation): boolean {
-  if (isAsyncOrGenerator(fn) || isGeneric(fn, call)) return false;
-  const plain = fn.params.every((parameter) => parameter.type === "Identifier" && parameter.name !== "this" && parameter.name !== "arguments");
-  if (!plain || overloadSignatures(fn).length > 0) return false;
-  if (!isModule(sourceCode) && fn.parent?.type === "Program") return false;
-  return !touchesDirective(sourceCode, fn);
+function canRemoveDelegator(sourceCode: SourceCode, { fn: functionNode, call }: Delegation): boolean {
+  if (isAsyncOrGenerator(functionNode) || isGeneric(functionNode, call)) return false;
+  const isPlain = functionNode.params.every((parameter) => parameter.type === "Identifier" && parameter.name !== "this" && parameter.name !== "arguments");
+  if (!isPlain || overloadSignatures(functionNode).length > 0) return false;
+  if (!isModule(sourceCode) && functionNode.parent?.type === "Program") return false;
+  return !touchesDirective(sourceCode, functionNode);
 }
 
-function isAsyncOrGenerator(fn: TSESTree.FunctionDeclaration): boolean {
-  return fn.async || fn.generator;
+function isAsyncOrGenerator(functionNode: TSESTree.FunctionDeclaration): boolean {
+  return functionNode.async || functionNode.generator;
 }
 
-/** Whether the delegator `fn` declares type parameters or its `call` passes type arguments, which calling the target directly would lose. */
-function isGeneric(fn: TSESTree.FunctionDeclaration, call: TSESTree.CallExpression): boolean {
-  return Boolean(fn.typeParameters || call.typeArguments);
+/** Whether the delegator `functionNode` declares type parameters or its `call` passes type arguments, which calling the target directly would lose. */
+function isGeneric(functionNode: TSESTree.FunctionDeclaration, call: TSESTree.CallExpression): boolean {
+  return Boolean(functionNode.typeParameters || call.typeArguments);
 }
 
-/** Whether any comment of `sourceCode` inside or directly above the delegator `fn` is a directive, which no fix may remove or move. */
-function touchesDirective(sourceCode: SourceCode, fn: TSESTree.FunctionDeclaration): boolean {
-  const inside = sourceCode.getAllComments().filter((comment) => comment.range![0] >= fn.range[0] && comment.range![1] <= fn.range[1]) as Comment[];
-  const above = (sourceCode.getCommentsBefore(fn as never) as Comment[]).at(-1);
+/** Whether any comment of `sourceCode` inside or directly above the delegator `functionNode` is a directive, which no fix may remove or move. */
+function touchesDirective(sourceCode: SourceCode, functionNode: TSESTree.FunctionDeclaration): boolean {
+  const inside = sourceCode.getAllComments().filter((comment) => comment.range![0] >= functionNode.range[0] && comment.range![1] <= functionNode.range[1]) as Comment[];
+  const above = (sourceCode.getCommentsBefore(functionNode as never) as Comment[]).at(-1);
   return [...inside, ...(above ? [above] : [])].some(isDirectiveComment);
 }
 
 /** Whether `target` is a hoisted function declaration that is never reassigned, so calling it directly reads the same function. */
 function isStableTarget(target: Scope.Variable): boolean {
-  return target.defs[0].type === "FunctionName" && !target.references.some((reference) => reference.isWrite());
+  return target.defs[0].type === "FunctionName" && target.references.every((reference) => !reference.isWrite());
 }
 
 /**
- * Whether `reference` to the delegator `fn` can call `target` instead and do the same thing: a plain call where `target`
- * resolves the same in `sourceCode`, standing as a statement of its own unless `fn` `returns` the call's result.
+ * Whether `reference` to the delegator `functionNode` can call `target` instead and do the same thing: a plain call where `target`
+ * resolves the same in `sourceCode`, standing as a statement of its own unless `functionNode` `returns` the call's result.
  */
-function canRedirect(sourceCode: SourceCode, { fn, returns, target }: Delegation, reference: Scope.Reference): boolean {
+function canRedirect(sourceCode: SourceCode, { fn: functionNode, returns, target }: Delegation, reference: Scope.Reference): boolean {
   const site = directCall(reference.identifier as Node);
-  if (!site || !isPlainCall(site, fn)) return false;
-  const annotated = fn.params.some((parameter) => parameter.type === "Identifier" && parameter.typeAnnotation);
-  if (annotated && site.arguments.some((argument) => isContextuallyTyped(argument))) return false;
+  if (!site || !isPlainCall(site, functionNode)) return false;
+  const isAnnotated = functionNode.params.some((parameter) => parameter.type === "Identifier" && parameter.typeAnnotation);
+  if (isAnnotated && site.arguments.some((argument) => isContextuallyTyped(argument))) return false;
   if (resolveAt(sourceCode, site, target.name) !== target) return false;
   const statement = site.parent?.type === "ChainExpression" ? site.parent.parent : site.parent;
   return returns || statement?.type === "ExpressionStatement";
 }
 
-/** Whether the call `site` passes one plain argument per parameter of the delegator `fn`, with no spread and no type arguments. */
-function isPlainCall(site: TSESTree.CallExpression, fn: TSESTree.FunctionDeclaration): boolean {
-  return !hasSpread(site) && site.arguments.length === fn.params.length && !site.typeArguments;
+/** Whether the call `site` passes one plain argument per parameter of the delegator `functionNode`, with no spread and no type arguments. */
+function isPlainCall(site: TSESTree.CallExpression, functionNode: TSESTree.FunctionDeclaration): boolean {
+  return !hasSpread(site) && site.arguments.length === functionNode.params.length && !site.typeArguments;
 }
 
 /**
@@ -208,12 +208,12 @@ function valueBranches(argument: Node): Node[] {
   }
 }
 
-/** The doc comment directly above `fn` in `sourceCode`, which goes with it; `null` when there is none. */
-function docCommentOf(sourceCode: SourceCode, fn: Node): Comment | null {
-  const before = sourceCode.getCommentsBefore(fn as never) as Comment[];
+/** The doc comment directly above `functionNode` in `sourceCode`, which goes with it; `null` when there is none. */
+function documentCommentOf(sourceCode: SourceCode, functionNode: Node): Comment | null {
+  const before = sourceCode.getCommentsBefore(functionNode as never) as Comment[];
   const last = before.at(-1);
-  if (!last || !isDocComment(last) || isDirectiveComment(last)) return null;
-  return sourceCode.text.slice(last.range![1], fn.range[0]).trim() === "" ? last : null;
+  if (!last || !isDocumentComment(last) || isDirectiveComment(last)) return null;
+  return sourceCode.text.slice(last.range![1], functionNode.range[0]).trim() === "" ? last : null;
 }
 
 export default defineRule({

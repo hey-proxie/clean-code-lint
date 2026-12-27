@@ -1,6 +1,6 @@
 import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-import { isDirectiveComment, isDocComment } from "../../lib/safe-fix.ts";
+import { isDirectiveComment, isDocComment as isDocumentComment } from "../../lib/safe-fix.ts";
 import { commentLines, joinLines, replaceCommentText, sourceComments, withoutLines } from "../../lib/comment-text.ts";
 import type { Comment } from "../../lib/ast.types.ts";
 import type { CommentLine } from "../../lib/comment-text.types.ts";
@@ -10,7 +10,7 @@ const DEFAULT_LENGTH = 5;
 const RUN_CHARACTERS = new Set(["/", "*", "-", "=", "#"]);
 
 /** Box-drawing characters (U+2500 to U+257F): the line is part of a diagram. */
-const BOX_DRAWING = /[\u2500-\u257f]/;
+const BOX_DRAWING = /[\u{2500}-\u{257f}]/u;
 const DIAGRAM_EDGE = new Set(["+", "|"]);
 
 function reportBanner(context: Rule.RuleContext, comment: Comment, length: number): void {
@@ -28,27 +28,27 @@ function reportBanner(context: Rule.RuleContext, comment: Comment, length: numbe
 /** The banner runs of `comment` at least `length` long, or null when it has none. */
 function findBanner(comment: Comment, length: number): Banner | null {
   const { lines, movedStar } = linesOf(comment);
-  const doc = isDocComment(comment);
-  const runs = lines.map((_, index) => bannerRunsOnLine(lines, index, { doc, length }));
+  const isDocument = isDocumentComment(comment);
+  const runs = lines.map((_, index) => bannerRunsOnLine(lines, index, { isDocument, length }));
   return runs.some((found) => found.length > 0) ? { comment, lines, runs, movedStar } : null;
 }
 
 /**
- * The banner runs at least `length` long on line `index` of `lines`. In a doc comment (`doc`), a Markdown rule is not a
+ * The banner runs at least `length` long on line `index` of `lines`. In a doc comment (`isDocument`), a Markdown rule is not a
  * banner, and neither is a run inside a Markdown code span (`` `/****** Section ******\/` ``): that quotes code, as a doc
  * comment about banners does.
  */
-function bannerRunsOnLine(lines: CommentLine[], index: number, { doc, length }: BannerOptions): Run[] {
-  if (!doc) return runsIn(lines[index].content, length);
-  if (isMarkdownRule(lines, index, { doc })) return [];
+function bannerRunsOnLine(lines: CommentLine[], index: number, { isDocument, length }: BannerOptions): Run[] {
+  if (!isDocument) return runsIn(lines[index].content, length);
+  if (isMarkdownRule(lines, index, { isDocument })) return [];
   const text = lines[index].content;
   const spans = codeSpans(text);
-  return runsIn(text, length).filter((run) => !spans.some((span) => span.start < run.start && run.end <= span.end));
+  return runsIn(text, length).filter((run) => spans.every((span) => span.start >= run.start || run.end > span.end));
 }
 
 /** The Markdown code spans of the line `text`: from each opening backtick to its closing one. An unclosed backtick opens none. */
 function codeSpans(text: string): Run[] {
-  const ticks = [...text.matchAll(/`/g)].map((match) => match.index);
+  const ticks = Array.from(text.matchAll(/`/g), (match) => match.index);
   const spans: Run[] = [];
   for (let index = 0; index + 1 < ticks.length; index += 2) spans.push({ start: ticks[index], end: ticks[index + 1] });
   return spans;
@@ -70,7 +70,7 @@ function withoutBanner({ comment, lines, runs, movedStar }: Banner): string {
     const place = { first: index === 0, last: index === lines.length - 1, block: comment.type === "Block", movedStar };
     return runs[index].length === 0 ? line : rewriteLine(line, runs[index], place);
   });
-  const emptied = new Set(rewritten.flatMap((line, index) => (runs[index].length > 0 && line.content === "" ? [index] : [])));
+  const emptied = new Set(rewritten.flatMap((line, index) => (runs[index].length > 0 && line.content === "" ? index : [])));
   return joinLines(comment, withoutLines(comment, rewritten, emptied));
 }
 
@@ -132,13 +132,13 @@ function isDiagramLine(text: string): boolean {
 }
 
 /**
- * Whether line `index` of `lines`, in a doc comment (`doc`), is only a run under a line of text (a Markdown heading
+ * Whether line `index` of `lines`, in a doc comment (`isDocument`), is only a run under a line of text (a Markdown heading
  * underline), or a Markdown table rule.
  */
-function isMarkdownRule(lines: CommentLine[], index: number, { doc }: CommentForm): boolean {
+function isMarkdownRule(lines: CommentLine[], index: number, { isDocument }: CommentForm): boolean {
   const text = lines[index].content.trim();
   const above = index > 0 ? lines[index - 1].content.trim() : "";
-  if (!doc || above === "" || /^(.)\1*$/u.test(above)) return false;
+  if (!isDocument || above === "" || /^(.)\1*$/u.test(above)) return false;
   return /^(.)\1*$/u.test(text) || (text.includes("|") && above.includes("|") && /^[\s|:-]+$/.test(text));
 }
 
@@ -149,9 +149,9 @@ function isMarkdownRule(lines: CommentLine[], index: number, { doc }: CommentFor
 function linesOf(comment: Comment): CommentBody {
   const lines = commentLines(comment);
   const first = lines[0];
-  const movedStar = comment.type === "Block" && !isDocComment(comment) && first.content.startsWith("*");
-  if (movedStar) lines[0] = { prefix: `${first.prefix}*`, content: first.content.slice(1) };
-  return { lines, movedStar };
+  const isStarMoved = comment.type === "Block" && !isDocumentComment(comment) && first.content.startsWith("*");
+  if (isStarMoved) lines[0] = { prefix: `${first.prefix}*`, content: first.content.slice(1) };
+  return { lines, movedStar: isStarMoved };
 }
 
 /**
@@ -162,8 +162,8 @@ function rewriteLine(line: CommentLine, runs: Run[], place: LinePlace): CommentL
   const content = withoutRuns(line.content, runs);
   if (content.trim() === "") return { ...line, content: "" };
   const prefix = place.first && runs[0].start === 0 ? openingPrefix(line.prefix, place) : line.prefix;
-  const runsToClose = place.block && place.last && runs.at(-1)!.end >= line.content.trimEnd().length;
-  return { prefix, content: runsToClose ? withTrailingSpace(content) : content };
+  const doesRunToClose = place.block && place.last && runs.at(-1)!.end >= line.content.trimEnd().length;
+  return { prefix, content: doesRunToClose ? withTrailingSpace(content) : content };
 }
 
 /** The opening delimiter in `prefix`, without the `*` that `place` says was moved into the decoration, and one space after it. */
@@ -178,15 +178,20 @@ function withTrailingSpace(text: string): string {
 
 /** `content` with each of `runs` and the blank space around it removed, keeping one space between text on both sides. */
 function withoutRuns(content: string, runs: Run[]): string {
-  return runs.reduceRight((text, run) => {
-    let left = run.start;
-    let right = run.end;
-    while (left > 0 && /[ \t]/.test(text[left - 1])) left -= 1;
-    while (right < text.length && /[ \t]/.test(text[right])) right += 1;
-    const before = text.slice(0, left);
-    const after = text.slice(right);
-    return before + (before.trim() !== "" && after.trim() !== "" ? " " : "") + after;
-  }, content);
+  let text = content;
+  for (const run of runs.toReversed()) text = withoutRun(text, run);
+  return text;
+}
+
+/** `text` with `run` and the blank space around it removed, keeping one space between text on both sides. */
+function withoutRun(text: string, run: Run): string {
+  let left = run.start;
+  let right = run.end;
+  while (left > 0 && /[ \t]/.test(text[left - 1])) left -= 1;
+  while (right < text.length && /[ \t]/.test(text[right])) right += 1;
+  const before = text.slice(0, left);
+  const after = text.slice(right);
+  return before + (before.trim() === "" || after.trim() === "" ? "" : " ") + after;
 }
 
 export default defineRule<[number]>({

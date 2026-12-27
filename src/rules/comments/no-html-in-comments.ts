@@ -16,7 +16,7 @@ const DECODED: Record<string, string> = { "&lt;": "<", "&gt;": ">", "&amp;": "&"
 const JSX_ELEMENT = /<\p{Lu}[\w.]*[\s/>]/u;
 
 /** Every tag-shaped text in `value`, formatting or not, to tell whether decoding an entity made a new one. */
-const tagCount = (value: string) => [...value.matchAll(TAG)].length;
+const tagCount = (value: string) => value.matchAll(TAG).toArray().length;
 
 function reportHtml(context: Rule.RuleContext, comment: Comment): void {
   const found = htmlIn(comment.value);
@@ -34,19 +34,15 @@ function reportHtml(context: Rule.RuleContext, comment: Comment): void {
 /** The HTML formatting tags and the entities of `value`, outside its code and its JSX examples, in order. */
 function htmlIn(value: string): RegExpExecArray[] {
   const code = codeRanges(value);
-  const outside = (match: RegExpExecArray) => !code.some(([start, end]) => match.index >= start && match.index < end) && !onJsxLine(value, match.index);
-  const tags = formattingTags([...value.matchAll(TAG)].filter(outside));
-  const entities = [...value.matchAll(ENTITY)].filter(outside);
-  return [...tags, ...entities].sort((left, right) => left.index - right.index);
+  const isOutside = (match: RegExpExecArray) => code.every(([start, end]) => match.index < start || match.index >= end) && !onJsxLine(value, match.index);
+  const tags = formattingTags(value.matchAll(TAG).toArray().filter(isOutside));
+  const entities = value.matchAll(ENTITY).toArray().filter(isOutside);
+  return [...tags, ...entities].toSorted((left, right) => left.index - right.index);
 }
 
 /** The parts of a comment's `value` that show code, not formatting: an `@example` section, a fenced block and a backtick span. */
 function codeRanges(value: string): [number, number][] {
-  const ranges: [number, number][] = [];
-  for (const match of value.matchAll(/@example\b[\s\S]*?(?=\n[ \t]*\*?[ \t]*@\w|$)|```[\s\S]*?(?:```|$)|`[^`\n]+`/g)) {
-    ranges.push([match.index, match.index + match[0].length]);
-  }
-  return ranges;
+  return Array.from(value.matchAll(/@example\b[\s\S]*?(?=\n[ \t]*\*?[ \t]*@\w|$)|```[\s\S]*?(?:```|$)|`[^`\n]+`/g), (match): [number, number] => [match.index, match.index + match[0].length]);
 }
 
 function onJsxLine(value: string, index: number): boolean {
@@ -87,14 +83,15 @@ function closeTag(pairing: TagPairing, name: string, tag: RegExpExecArray): void
 /** The text of `comment` with the tags in `found` removed and its entities decoded, one level, with the blank space left at line ends trimmed. */
 function plainText(comment: Comment, found: RegExpExecArray[]): string {
   let value = comment.value;
-  for (const match of [...found].reverse()) {
+  for (const match of found.toReversed()) {
     value = value.slice(0, match.index) + replacement(value, match) + value.slice(match.index + match[0].length);
   }
   const lineBreak = lineBreakOf(comment);
   const lines = value.split(lineBreak);
   const original = comment.value.split(lineBreak);
   const last = lines.length - 1;
-  return lines.map((line, index) => (line !== original[index] && !(comment.type === "Block" && index === last) ? line.trimEnd() : line)).join(lineBreak);
+  const isBlockEnd = (index: number) => index === last && comment.type === "Block";
+  return lines.map((line, index) => (line === original[index] || isBlockEnd(index) ? line : line.trimEnd())).join(lineBreak);
 }
 
 function replacement(value: string, match: RegExpExecArray): string {
@@ -127,7 +124,8 @@ export default defineRule({
   create(context) {
     return {
       Program() {
-        for (const comment of sourceComments(context.sourceCode).filter((candidate) => !isDirectiveComment(candidate))) reportHtml(context, comment);
+        const comments = sourceComments(context.sourceCode).filter((candidate) => !isDirectiveComment(candidate));
+        for (const comment of comments) reportHtml(context, comment);
       },
     };
   },
