@@ -24,6 +24,7 @@ runTypedRuleTests("no-container-in-name", rule, {
     { name: "`any` and `unknown` carry no type to check", code: "function f(itemList: any, otherList: unknown) { return [itemList, otherList]; }" },
     { name: "an unconstrained type parameter carries no type to check", code: "function g<T>(itemList: T) { return itemList; }" },
     { name: "a type parameter constrained to an array", code: "function h<T extends string[]>(itemList: T) { return itemList; }" },
+    { name: "a boolean named as a question about a container", code: "function f(value: unknown, isStringList?: boolean) { const isMap = value instanceof Map; return [isMap, isStringList]; }" },
   ],
   invalid: [
     {
@@ -56,6 +57,19 @@ runTypedRuleTests("no-container-in-name", rule, {
         { messageId: "falseContainer", data: { name: "rowArray", word: "Array", type: "number" } },
         { messageId: "falseContainer", data: { name: "keyMap", word: "Map", type: "number" } },
       ],
+    },
+    {
+      name: "a question whose value is not a yes or no",
+      code: "declare const isList: string | undefined; declare const hasIdMap: boolean | string;",
+      errors: [
+        { messageId: "falseContainer", data: { name: "isList", word: "List", type: "string" } },
+        { messageId: "falseContainer", data: { name: "hasIdMap", word: "Map", type: "string | boolean" } },
+      ],
+    },
+    {
+      name: "a boolean whose name asks nothing",
+      code: "const issueList = true;",
+      errors: [{ messageId: "falseContainer", data: { name: "issueList", word: "List", type: "true" } }],
     },
     {
       name: "a union that is only partly the container",

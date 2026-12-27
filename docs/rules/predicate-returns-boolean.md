@@ -20,6 +20,7 @@ It does not report:
 
 - a setter: `set isOpen(value)` is named for its property.
 - a function that returns `never` or `any`.
+- a member of an object whose type already declares that name (`const host: CodeHost = { canPush: ... }`): the type chose the name, so that is where to change it.
 - a name where the prefix is not followed by a new word: `island`, `hash`, `canonical`, `shoulder`.
 
 ## Examples

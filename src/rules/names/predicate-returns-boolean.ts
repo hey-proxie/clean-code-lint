@@ -32,7 +32,7 @@ export default defineRule({
 
 function checkFunction(context: Rule.RuleContext, services: TypeServices, fn: FunctionNode): void {
   const name = functionName(fn);
-  if (!name || !PREDICATE_NAME.test(name) || isSetter(fn)) return;
+  if (!name || !PREDICATE_NAME.test(name) || isNamedElsewhere(services, fn, name)) return;
   const returnType = returnTypeOf(services, fn);
   if (!returnType || isBooleanResult(services.checker, returnType)) return;
   context.report({
@@ -47,10 +47,26 @@ function returnTypeOf(services: TypeServices, fn: FunctionNode): ts.Type | null 
   return signature ? services.checker.getReturnTypeOfSignature(signature) : null;
 }
 
+/** Whether `name`, the name of `node`, was chosen for something other than what this function returns, as its types are read through `services`. */
+function isNamedElsewhere(services: TypeServices, node: FunctionNode, name: string): boolean {
+  return isSetter(node) || isNamedByContract(services, node, name);
+}
+
 /** Whether `node` is a setter: a setter's name is the property's, not a question the function answers. */
 function isSetter(node: FunctionNode): boolean {
   const parent = node.parent;
   return (parent?.type === "MethodDefinition" || parent?.type === "Property") && parent.kind === "set";
+}
+
+/**
+ * Whether `node` is a member of an object whose type, read through `services`, already declares a member called `name`. The type chose the name, so the
+ * object cannot give it another.
+ */
+function isNamedByContract(services: TypeServices, node: FunctionNode, name: string): boolean {
+  const property = node.parent;
+  if (property?.type !== "Property" || property.parent.type !== "ObjectExpression") return false;
+  const contract = services.checker.getContextualType(services.tsNode(property.parent) as ts.Expression);
+  return contract?.getProperty(name) !== undefined;
 }
 
 /**
