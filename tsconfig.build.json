@@ -4,6 +4,8 @@
   "compilerOptions": {
     "rootDir": "src",
     "noEmit": true,
+    // The same library as `tsconfig.json`: what Node 22.18 has.
+    "lib": ["ES2024", "ESNext.Iterator", "ESNext.Collection"],
     "allowImportingTsExtensions": true
   },
   "include": ["src"],
