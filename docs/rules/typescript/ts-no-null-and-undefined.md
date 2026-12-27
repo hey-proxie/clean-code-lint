@@ -20,6 +20,7 @@ It does not report:
 
 - a type with only one of the two;
 - a `null` further inside the type, as in `labels?: (string | null)[]`;
+- an optional method that answers `null`, as in `read?(url: string): string | null`, where the `?` is about the method and not its answer;
 - a second empty value that comes from a named type, which only type information shows.
 
 ## Examples

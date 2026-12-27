@@ -10,11 +10,15 @@ function partsOf(union: TSESTree.TSUnionType): TSESTree.TypeNode[] {
 const hasNull = (parts: readonly TSESTree.TypeNode[]): boolean => parts.some(({ type }) => type === "TSNullKeyword");
 const hasUndefined = (parts: readonly TSESTree.TypeNode[]): boolean => parts.some(({ type }) => type === "TSUndefinedKeyword");
 
-/** Whether `union` is the whole type of a parameter, a field or a property marked `?`, which adds `undefined` to it. */
+/**
+ * Whether `union` is the whole type of a parameter, a field or a property marked `?`, which adds `undefined` to it. The `?` of a method, `read?(): string | null`, says
+ * that the method may be missing and adds nothing to what it answers.
+ */
 function isTypeOfOptional(union: TSESTree.TSUnionType): boolean {
   const annotation = union.parent;
   if (annotation.type !== "TSTypeAnnotation") return false;
   const owner = annotation.parent;
+  if (owner.type === "TSMethodSignature") return false;
   return "optional" in owner && owner.optional === true;
 }
 
