@@ -6,7 +6,7 @@ export type Named = { type: string; name?: string; value?: unknown };
 /** A doc comment being checked, its parts, and the words of the declaration it documents (`null` when it has no name to compare). */
 export interface Documented {
   comment: Comment;
-  parts: DocParts;
+  parts: DocumentParts;
   words: string[] | null;
 }
 
@@ -20,7 +20,7 @@ export interface MaybeComputed {
   computed?: boolean;
 }
 
-export interface DocParts {
+export interface DocumentParts {
   lines: CommentLine[];
   /** The text before the first tag. */
   description: string;

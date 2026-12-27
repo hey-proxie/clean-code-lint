@@ -41,8 +41,8 @@ function checkSwitch(context: Rule.RuleContext, firstSwitches: FirstSwitches, st
   const seen = switchesOf(firstSwitches, owner.body);
   const key = `${owner.isStatic ? "static " : ""}${member}`;
   const first = seen.get(key);
-  if (!first) seen.set(key, statement);
-  else context.report({ node: statement as never, messageId: "secondSwitch", data: { className: className(classOfBody(owner.body)), member, firstLine: String(first.loc.start.line) } });
+  if (first) context.report({ node: statement as never, messageId: "secondSwitch", data: { className: className(classOfBody(owner.body)), member, firstLine: String(first.loc.start.line) } });
+  else seen.set(key, statement);
 }
 
 /** The `this` member that the `switch` `statement` tests, when it holds a type code. */

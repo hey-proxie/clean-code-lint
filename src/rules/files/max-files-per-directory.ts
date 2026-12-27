@@ -1,6 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { basename, dirname, relative } from "node:path";
 import type { Rule } from "eslint";
+import { compareCodeUnits } from "../../lib/code-unit-order.ts";
 import { defineRule } from "../../lib/define-rule.ts";
 import type { Options } from "./max-files-per-directory.types.ts";
 
@@ -14,7 +15,7 @@ const BESIDE_A_CODE_FILE = /(?:\.(?:test|spec|stories|types|config|d)|[-.]fixtur
 /** The names of the code files directly in `directory`, in order: none when it does not exist, as for code linted from standard input. One that cannot be read is an error. */
 function codeFilesIn(directory: string): string[] {
   if (!existsSync(directory)) return [];
-  return readdirSync(directory).filter((name) => CODE_FILE.test(name) && !BESIDE_A_CODE_FILE.test(name)).sort();
+  return readdirSync(directory).filter((name) => CODE_FILE.test(name) && !BESIDE_A_CODE_FILE.test(name)).toSorted(compareCodeUnits);
 }
 
 /**

@@ -31,7 +31,7 @@ function checkClassBody(context: Rule.RuleContext, body: Body): void {
   const fields = privateFields(body);
   if (fields.length === 0) return;
   const returned = gettersOnly(body);
-  if (!returned || !fields.every((field) => returned.has(field))) return;
+  if (!returned || fields.some((field) => !returned.has(field))) return;
   const owner = classOfBody(body);
   context.report({
     node: (owner.id ?? owner) as never,
@@ -42,8 +42,8 @@ function checkClassBody(context: Rule.RuleContext, body: Body): void {
 
 function privateFields(body: Body): string[] {
   const names = body.body.filter(isPrivateField).map(memberName);
-  for (const param of parameterProperties(body)) {
-    if (param.accessibility === "private") names.push(parameterPropertyName(param));
+  for (const parameter of parameterProperties(body)) {
+    if (parameter.accessibility === "private") names.push(parameterPropertyName(parameter));
   }
   return names.filter((name): name is string => name !== null);
 }
@@ -51,7 +51,8 @@ function privateFields(body: Body): string[] {
 /** The fields the instance members in the class `body` return through trivial getters, or null when it has any other method. */
 function gettersOnly(body: Body): Set<string> | null {
   const returned = new Set<string>();
-  for (const member of body.body.filter(isInstanceMember)) {
+  const instanceMembers = body.body.filter(isInstanceMember);
+  for (const member of instanceMembers) {
     const field = trivialGetterField(member);
     if (field) returned.add(field);
     else if (isOtherMethod(member)) return null;
@@ -74,13 +75,13 @@ function isOtherMethod(member: ClassMember): boolean {
 /** Whether `member` is a trivial setter: a `set` accessor, or a one-parameter method, whose body is `this.x = parameter;`. */
 function isTrivialSetter(member: ClassMember): boolean {
   if (!isMethodOrAccessor(member, "set")) return false;
-  const fn = member.value;
-  const param = fn.params[0];
-  if (fn.type !== "FunctionExpression" || fn.params.length !== 1 || param.type !== "Identifier") return false;
-  const statement = onlyStatement(fn);
+  const functionNode = member.value;
+  const parameter = functionNode.params[0];
+  if (functionNode.type !== "FunctionExpression" || functionNode.params.length !== 1 || parameter.type !== "Identifier") return false;
+  const statement = onlyStatement(functionNode);
   if (statement?.type !== "ExpressionStatement" || statement.expression.type !== "AssignmentExpression") return false;
   const assignment = statement.expression;
-  return assignment.operator === "=" && thisMemberName(assignment.left) !== null && assignment.right.type === "Identifier" && assignment.right.name === param.name;
+  return assignment.operator === "=" && thisMemberName(assignment.left) !== null && assignment.right.type === "Identifier" && assignment.right.name === parameter.name;
 }
 
 /** Whether `member` is a plain method, or an accessor of the kind `accessor`. */
@@ -88,16 +89,16 @@ function isMethodOrAccessor(member: ClassMember, accessor: "get" | "set"): membe
   return member.type === "MethodDefinition" && [accessor, "method"].includes(member.kind);
 }
 
-/** The only statement of the block body of `fn`. */
-function onlyStatement(fn: FunctionNode): TSESTree.Statement | null {
-  return fn.body?.type === "BlockStatement" && fn.body.body.length === 1 ? fn.body.body[0] : null;
+/** The only statement of the block body of `functionNode`. */
+function onlyStatement(functionNode: FunctionNode): TSESTree.Statement | null {
+  return functionNode.body?.type === "BlockStatement" && functionNode.body.body.length === 1 ? functionNode.body.body[0] : null;
 }
 
 /** The field `member` returns as a trivial getter: a `get` accessor, or a method with no parameters, whose body is `return this.x;`. */
 function trivialGetterField(member: ClassMember): string | null {
   if (!isMethodOrAccessor(member, "get")) return null;
-  const fn = member.value;
-  if (fn.type !== "FunctionExpression" || fn.params.length > 0) return null;
-  const statement = onlyStatement(fn);
+  const functionNode = member.value;
+  if (functionNode.type !== "FunctionExpression" || functionNode.params.length > 0) return null;
+  const statement = onlyStatement(functionNode);
   return statement?.type === "ReturnStatement" ? thisMemberName(statement.argument) : null;
 }

@@ -11,7 +11,7 @@ const DATE = String.raw`(?:\d{4}-\d{1,2}-\d{1,2}|\d{1,2}-\p{L}{3,9}-\d{2,4}|\d{1
 
 /** `Added by`, `Created by` or `Modified by`, a person, then the end of the line or a date. */
 const BYLINE = new RegExp(String.raw`\b(?:[Aa]dded|[Cc]reated|[Mm]odified)[ \t]+by[ \t]+${PERSON}[ \t]*(?:[,;:(-]?[ \t]*(?:on[ \t]+)?${DATE}\)?[ \t]*)?\.?[ \t]*$`, "u");
-const LEADING_BYLINE = new RegExp(String.raw`^${BYLINE.source}`, "u");
+const LEADING_BYLINE = new RegExp(`^${BYLINE.source}`, "u");
 const AUTHOR_TAG = /(?:^|\s)@author\b/;
 
 /** Whether a line of `comment` is a byline. Directive comments (`eslint-disable`, `@ts-…`) are never reported. */
@@ -55,7 +55,8 @@ export default defineRule({
   create(context) {
     return {
       Program() {
-        for (const comment of sourceComments(context.sourceCode).filter(hasByline)) reportByline(context, comment);
+        const bylines = sourceComments(context.sourceCode).filter(hasByline);
+        for (const comment of bylines) reportByline(context, comment);
       },
     };
   },

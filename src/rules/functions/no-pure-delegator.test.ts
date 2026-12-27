@@ -110,7 +110,7 @@ runRuleTests("no-pure-delegator", rule, {
     { name: "no fix: a call with more arguments", code: `${targetFunction}function f(a, b) { return g(a, b); }\nf(1, 2, 3);`, errors: 1, output: null },
     { name: "no fix: a spread argument", code: `${targetFunction}function f(a, b) { return g(a, b); }\nf(...[1, 2]);`, errors: 1, output: null },
     { name: "no fix: `new`", code: `${targetFunction}function f(a, b) { return g(a, b); }\nnew f(1, 2);`, errors: 1, output: null },
-    { name: "no fix: a tagged template", code: `${targetFunction}function f(a, b) { return g(a, b); }\n` + "f`x${1}`;", errors: 1, output: null },
+    { name: "no fix: a tagged template", code: `${targetFunction}function f(a, b) { return g(a, b); }\nf\`x\${1}\`;`, errors: 1, output: null },
     { name: "no fix: passed as a value", code: `${targetFunction}function f(a, b) { return g(a, b); }\n[1].map(f);`, errors: 1, output: null },
     {
       name: "no fix: a parameter named `arguments` (sloppy mode)",

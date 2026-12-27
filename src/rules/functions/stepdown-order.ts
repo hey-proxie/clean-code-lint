@@ -19,10 +19,10 @@ function checkClass(context: Rule.RuleContext, body: TSESTree.ClassBody, referen
 /** The method implementations among a class's `members`, keyed by `static:name`, with their index among them. */
 function methodIndexes(members: ClassMember[]): Map<string, number> {
   const methods = new Map<string, number>();
-  members.forEach((member, index) => {
+  for (const [index, member] of members.entries()) {
     const name = memberName(member);
     if (name && isMethodImplementation(member)) methods.set(`${member.static}:${name}`, index);
-  });
+  }
   return methods;
 }
 
@@ -91,7 +91,7 @@ function rebindsThis(node: Node, parent: Node): boolean {
 /** The method that `expression`, a `this.x`, `this.#x` or `ClassName.x` inside `member`, names: its name and whether it is static. */
 function methodReference(expression: TSESTree.MemberExpression, member: ClassMember): MethodReference | null {
   if (expression.computed) return null;
-  const name = expression.property.type === "PrivateIdentifier" ? `#${expression.property.name}` : expression.property.type === "Identifier" ? expression.property.name : null;
+  const name = expression.property.type === "PrivateIdentifier" ? `#${expression.property.name}` : (expression.property.type === "Identifier" ? expression.property.name : null);
   if (!name) return null;
   if (expression.object.type === "ThisExpression") return { name, isStatic: member.type === "StaticBlock" || member.static };
   return { name, isStatic: true };
@@ -117,7 +117,7 @@ function firstCaller(edges: Map<number, Set<number>>, callee: number): number | 
 
 /** The functions that call `callee` in `edges`, leaving out recursion and mutual recursion. */
 function callersOf(edges: Map<number, Set<number>>, callee: number): number[] {
-  return [...edges.keys()].filter((caller) => caller !== callee && edges.get(caller)!.has(callee) && !reaches(edges, callee, caller));
+  return edges.keys().filter((caller) => caller !== callee && edges.get(caller)!.has(callee) && !reaches(edges, callee, caller)).toArray();
 }
 
 /** Cycles in the "calls" graph `edges` are recursion; `from` reaches `to` when following calls from `from` leads to `to`. */
@@ -142,7 +142,9 @@ function reachableFrom(edges: Map<number, Set<number>>, from: number): Set<numbe
 /** The first of `callers` by `position` (source order by default). */
 function earliest(callers: number[], position: PositionOf = (index) => index): number | null {
   if (callers.length === 0) return null;
-  return callers.reduce((first, caller) => (position(caller) < position(first) ? caller : first));
+  let first = callers[0];
+  for (const caller of callers.slice(1)) if (position(caller) < position(first)) first = caller;
+  return first;
 }
 
 function checkList(context: Rule.RuleContext, container: StatementList): void {
@@ -190,18 +192,21 @@ function isExport(statement: Node): statement is TSESTree.ExportNamedDeclaration
 /** A list's `statements` as units: overload signatures belong to the implementation after them. */
 function unitsOf(statements: readonly Node[]): Unit[] {
   const units: Unit[] = [];
-  statements.forEach((_statement, index) => {
-    const start = unitStart(statements, index);
-    units.splice(units.length - (index - start), index - start);
-    units.push({ start, index });
-  });
+  for (const index of statements.keys()) addUnit(units, statements, index);
   return units;
+}
+
+/** Adds to `units` the unit of the statement at `index` in `statements`, taking the overload signatures before it out of the unit before. */
+function addUnit(units: Unit[], statements: readonly Node[], index: number): void {
+  const start = unitStart(statements, index);
+  units.splice(units.length - (index - start), index - start);
+  units.push({ start, index });
 }
 
 /** Where the unit ending at `index` of `statements` starts: at its first overload signature when it is a function implementation. */
 function unitStart(statements: readonly Node[], index: number): number {
   const name = declaredName(statements[index]);
-  return unwrap(statements[index]).type === "FunctionDeclaration" && name ? overloadStart(statements, index, name) : index;
+  return name && unwrap(statements[index]).type === "FunctionDeclaration" ? overloadStart(statements, index, name) : index;
 }
 
 function declaredName(statement: Node): string | null {
@@ -232,14 +237,14 @@ function movableBlock(list: List, unit: Unit): Block | null {
 /** Whether the catalog's conditions for moving `unit` within `list` hold: strict code, directly in a body, no duplicate name, no decorator. */
 function canMove(list: List, unit: Unit): boolean {
   const { sourceCode, statements, container, graph } = list;
-  const inBody = container.type === "Program" || (container.type === "BlockStatement" && isFunction(container.parent));
-  if (!inBody || !isStrict(sourceCode, container)) return false;
+  const isInBody = container.type === "Program" || (container.type === "BlockStatement" && isFunction(container.parent));
+  if (!isInBody || !isStrict(sourceCode, container)) return false;
   const group = new Set(statements.slice(unit.start, unit.index + 1).map(unwrap));
   const name = declaredName(statements[unit.index]);
   const variable = graph.variables.get(unit.index);
-  if (variable && variable.defs.some((def) => !group.has(asTs(def.node)))) return false;
+  if (variable && variable.defs.some((definition) => !group.has(asTs(definition.node)))) return false;
   if (statements.some((statement) => !group.has(unwrap(statement)) && declaredName(statement) === name)) return false;
-  return ![...group].some((node) => ((node as Decoratable).decorators ?? []).length > 0);
+  return [...group].every((node) => ((node as Decoratable).decorators ?? []).length === 0);
 }
 
 function isStrict(sourceCode: SourceCode, node: Node): boolean {
@@ -264,7 +269,7 @@ function listFix(list: List, units: Unit[]): Rule.ReportFixer | null {
   const groups = settled && groupsAfterAnchors(settled.order, settled.moved);
   const inserts = groups && insertions(list, groups, blocks);
   if (!settled || !inserts) return null;
-  const removed = [...settled.moved].map((unit) => blocks.get(unit)!).sort((a, b) => a.range[0] - b.range[0]);
+  const removed = [...settled.moved].map((unit) => blocks.get(unit)!).toSorted((a, b) => a.range[0] - b.range[0]);
   return moveFix(list.sourceCode, removed, inserts);
 }
 
@@ -368,10 +373,10 @@ function callerName(statement: Node): string {
 /** Who calls whom among the functions declared directly in the list of statements `siblings`. */
 function listGraph(siblings: Siblings): ListGraph {
   const graph: ListGraph = { edges: new Map(), variables: new Map() };
-  siblings.statements.forEach((statement, callee) => {
+  for (const [callee, statement] of siblings.statements.entries()) {
     const declaration = unwrap(statement);
     if (declaration.type === "FunctionDeclaration" || declaration.type === "VariableDeclaration") addDeclaration(siblings, graph, callee);
-  });
+  }
   return graph;
 }
 
@@ -398,7 +403,7 @@ function siblingCallers({ statements, container }: Siblings, declared: Scope.Var
     const identifier = asTs(reference.identifier);
     const sibling = childOf(identifier, container);
     const caller = sibling ? statements.indexOf(sibling as Statement) : -1;
-    return caller !== -1 && caller !== callee && isCallFromFunction(statements[caller], identifier) ? [caller] : [];
+    return caller !== -1 && caller !== callee && isCallFromFunction(statements[caller], identifier) ? caller : [];
   });
 }
 
@@ -437,7 +442,9 @@ export default defineRule({
       "Program, BlockStatement, StaticBlock, SwitchCase, TSModuleBlock": (node: unknown) => checkList(context, asTs<StatementList>(node)),
       ClassBody: (node: unknown) => void classes.push(asTs(node)),
       MemberExpression: (node: unknown) => collectReference(references, asTs<TSESTree.MemberExpression>(node)),
-      "Program:exit": () => classes.forEach((body) => checkClass(context, body, references)),
+      "Program:exit": () => {
+        for (const body of classes) checkClass(context, body, references);
+      },
     } as Rule.RuleListener;
   },
 });

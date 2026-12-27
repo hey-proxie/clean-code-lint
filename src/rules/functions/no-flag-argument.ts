@@ -6,12 +6,12 @@ import type { FunctionNode, Node } from "../../lib/ast.types.ts";
 import type { FunctionUsage } from "../../lib/functions.types.ts";
 import type { Flag, FlaggedParameter, Method, Parameter, SignatureEdit } from "./no-flag-argument.types.ts";
 
-/** The flags of `fn` the rule reports, read through `sourceCode`, each carrying the `usage` of `fn`. */
-function flaggedParameters(sourceCode: SourceCode, fn: FunctionNode, usage: FunctionUsage): FlaggedParameter[] {
-  return fn.params
+/** The flags of `functionNode` the rule reports, read through `sourceCode`, each carrying the `usage` of `functionNode`. */
+function flaggedParameters(sourceCode: SourceCode, functionNode: FunctionNode, usage: FunctionUsage): FlaggedParameter[] {
+  return functionNode.params
     .map((parameter) => flagOf(sourceCode, parameter))
     .filter((flag): flag is Flag => flag !== null)
-    .map((flag) => ({ fn, flag, usage }))
+    .map((flag) => ({ fn: functionNode, flag, usage }))
     .filter((found) => !isExempt(found));
 }
 
@@ -65,35 +65,35 @@ function isExempt(found: FlaggedParameter): boolean {
   return isSignatureSetElsewhere(found.fn, member) || isSetter(found, member);
 }
 
-/** Whether the signature of `fn` is set by someone else: it is a callback, or its `member` overrides or implements one. */
-function isSignatureSetElsewhere(fn: FunctionNode, member: Method | null): boolean {
-  if (isInlineCallback(fn)) return true;
+/** Whether the signature of `functionNode` is set by someone else: it is a callback, or its `member` overrides or implements one. */
+function isSignatureSetElsewhere(functionNode: FunctionNode, member: Method | null): boolean {
+  if (isInlineCallback(functionNode)) return true;
   if (!member) return false;
   if ("override" in member && member.override) return true;
   return (classOf(member)?.implements?.length ?? 0) > 0;
 }
 
-/** Whether `fn` is a callback written directly as a call argument or a JSX attribute. */
-function isInlineCallback(fn: FunctionNode): boolean {
-  const parent = fn.parent;
-  if (isCallArgument(fn)) return true;
+/** Whether `functionNode` is a callback written directly as a call argument or a JSX attribute. */
+function isInlineCallback(functionNode: FunctionNode): boolean {
+  const parent = functionNode.parent;
+  if (isCallArgument(functionNode)) return true;
   return parent?.type === "JSXExpressionContainer" && parent.parent?.type === "JSXAttribute";
 }
 
-function isCallArgument(fn: FunctionNode): boolean {
-  const parent = fn.parent;
+function isCallArgument(functionNode: FunctionNode): boolean {
+  const parent = functionNode.parent;
   const isCall = parent?.type === "CallExpression" || parent?.type === "NewExpression";
-  return isCall && parent.arguments.includes(fn as never);
+  return isCall && parent.arguments.includes(functionNode as never);
 }
 
 /**
- * The setter exception and its kin, for the method `member` that `fn` is: a `setFlag(boolean)` method with `flag` last, a
+ * The setter exception and its kin, for the method `member` that `functionNode` is: a `setFlag(boolean)` method with `flag` last, a
  * `set` accessor, and a fluent setter whose `usage` shows it returns `this`.
  */
-function isSetter({ fn, flag, usage }: FlaggedParameter, member: Method | null): boolean {
+function isSetter({ fn: functionNode, flag, usage }: FlaggedParameter, member: Method | null): boolean {
   if (!member) return false;
   if (isSetAccessor(member)) return true;
-  if (/^set[A-Z]/.test(methodName(member) ?? "") && fn.params.at(-1) === flag.parameter) return true;
+  if (/^set[A-Z]/.test(methodName(member) ?? "") && functionNode.params.at(-1) === flag.parameter) return true;
   return usage.returnsThis;
 }
 
@@ -107,11 +107,11 @@ function methodName(member: Method): string | null {
   return member.key.type === "Identifier" && !member.computed ? member.key.name : null;
 }
 
-function reportFlag(context: Rule.RuleContext, { fn, flag }: FlaggedParameter, fix: Rule.ReportFixer | null): void {
+function reportFlag(context: Rule.RuleContext, { fn: functionNode, flag }: FlaggedParameter, fix: Rule.ReportFixer | null): void {
   context.report({
     node: flag.parameter as never,
     messageId: "flagArgument",
-    data: { name: flag.name, function: functionName(fn) ?? "(anonymous)" },
+    data: { name: flag.name, function: functionName(functionNode) ?? "(anonymous)" },
     ...(fix ? { fix } : {}),
   });
 }
@@ -131,21 +131,21 @@ function fixFor(sourceCode: SourceCode, found: FlaggedParameter): Rule.ReportFix
 }
 
 /**
- * Whether `fn` itself meets the fix's conditions: a plain, unexported function of the ES module in `sourceCode`, with
+ * Whether `functionNode` itself meets the fix's conditions: a plain, unexported function of the ES module in `sourceCode`, with
  * `flag` last and, by its `usage`, no use of `arguments`.
  */
-function canRewriteFunction(sourceCode: SourceCode, { fn, flag, usage }: FlaggedParameter): boolean {
-  if (!isModule(sourceCode) || methodOf(fn) || flag.parameter.type === "TSParameterProperty") return false;
-  if (fn.type !== "FunctionDeclaration" && !constDeclaratorOf(fn)) return false;
-  if (isExported(sourceCode, fn) || usage.usesArguments || hasUseStrict(fn)) return false;
-  if (flag.name === "__proto__") return false;
-  const isLast = fn.params.indexOf(flag.parameter) === fn.params.length - 1;
-  return isLast && !fn.params.some((parameter) => parameter.type === "Identifier" && parameter.name === "this");
+function canRewriteFunction(sourceCode: SourceCode, { fn: functionNode, flag, usage }: FlaggedParameter): boolean {
+  if (!isModule(sourceCode) || methodOf(functionNode) || flag.parameter.type === "TSParameterProperty") return false;
+  if (functionNode.type !== "FunctionDeclaration" && !constDeclaratorOf(functionNode)) return false;
+  const isUnsafe = isExported(sourceCode, functionNode) || usage.usesArguments || hasUseStrict(functionNode);
+  if (isUnsafe || flag.name === "__proto__") return false;
+  const isLast = functionNode.params.indexOf(flag.parameter) === functionNode.params.length - 1;
+  return isLast && functionNode.params.every((parameter) => parameter.type !== "Identifier" || parameter.name !== "this");
 }
 
-/** Every call of `fn` in `sourceCode`, or `null` when a reference is not a direct call without spread arguments. */
-function callsOf(sourceCode: SourceCode, fn: FunctionNode): TSESTree.CallExpression[] | null {
-  const variables = [nameVariable(sourceCode, fn), ownNameVariable(sourceCode, fn)].filter((variable): variable is Scope.Variable => variable !== null);
+/** Every call of `functionNode` in `sourceCode`, or `null` when a reference is not a direct call without spread arguments. */
+function callsOf(sourceCode: SourceCode, functionNode: FunctionNode): TSESTree.CallExpression[] | null {
+  const variables = [nameVariable(sourceCode, functionNode), ownNameVariable(sourceCode, functionNode)].filter((variable): variable is Scope.Variable => variable !== null);
   if (variables.length === 0 || variables.some(hasOtherDeclarations)) return null;
   const references = variables.flatMap((variable) => variable.references).map((reference) => reference.identifier as Node);
   const calls = references.filter((identifier) => !isDeclaringName(identifier)).map((identifier) => directCall(identifier));
@@ -167,10 +167,10 @@ function leavesOutRequiredFlag(flag: Flag, calls: TSESTree.CallExpression[], ind
   return flag.required && calls.some((call) => call.arguments.length <= index);
 }
 
-/** The new parameter for the flag `name` in each overload signature of `fn`, typed from `sourceCode`, or `null` when one cannot be rewritten. */
-function signatureEdits(sourceCode: SourceCode, fn: FunctionNode, name: string): Array<SignatureEdit> | null {
-  const index = fn.params.length - 1;
-  const signatures = overloadSignatures(fn)
+/** The new parameter for the flag `name` in each overload signature of `functionNode`, typed from `sourceCode`, or `null` when one cannot be rewritten. */
+function signatureEdits(sourceCode: SourceCode, functionNode: FunctionNode, name: string): Array<SignatureEdit> | null {
+  const index = functionNode.params.length - 1;
+  const signatures = overloadSignatures(functionNode)
     .filter((signature) => index < signature.params.length)
     .map((signature) => ({ parameter: signature.params[index], text: signatureParameter(sourceCode, signature.params[index], name) }));
   return signatures.some((signature) => signature.text === null) ? null : signatures;
@@ -184,8 +184,8 @@ function signatureEdits(sourceCode: SourceCode, fn: FunctionNode, name: string):
 function signatureParameter(sourceCode: SourceCode, parameter: Parameter | undefined, name: string): string | null {
   if (parameter?.type !== "Identifier" || !parameter.typeAnnotation) return null;
   const optional = parameter.optional ? "?" : "";
-  const taken = isOptionsNameTaken(parameter);
-  return `${taken ? `${name}Options` : "options"}${optional}: { ${name}${optional}: ${sourceCode.getText(parameter.typeAnnotation.typeAnnotation as never)} }`;
+  const isTaken = isOptionsNameTaken(parameter);
+  return `${isTaken ? `${name}Options` : "options"}${optional}: { ${name}${optional}: ${sourceCode.getText(parameter.typeAnnotation.typeAnnotation as never)} }`;
 }
 
 /** Whether another parameter of the signature `parameter` belongs to is already named `options`. */
@@ -208,8 +208,8 @@ function optionsParameter(flag: Flag): string {
 function argumentFix(fixer: Rule.RuleFixer, argument: TSESTree.Expression | undefined, name: string): Rule.Fix[] {
   if (!argument) return [];
   if (argument.type === "Identifier" && argument.name === name) return [fixer.replaceText(argument as never, `{ ${name} }`)];
-  const sequence = argument.type === "SequenceExpression";
-  return [fixer.insertTextBefore(argument as never, `{ ${name}: ${sequence ? "(" : ""}`), fixer.insertTextAfter(argument as never, `${sequence ? ")" : ""} }`)];
+  const isSequence = argument.type === "SequenceExpression";
+  return [fixer.insertTextBefore(argument as never, `{ ${name}: ${isSequence ? "(" : ""}`), fixer.insertTextAfter(argument as never, `${isSequence ? ")" : ""} }`)];
 }
 
 /**
@@ -235,11 +235,11 @@ export default defineRule({
     const flagged: FlaggedParameter[] = [];
     let hasDirectEval = false;
     return {
-      ...trackFunctionUsage((fn, usage) => flagged.push(...flaggedParameters(sourceCode, fn, usage))),
+      ...trackFunctionUsage((functionNode, usage) => { flagged.push(...flaggedParameters(sourceCode, functionNode, usage)); }),
       CallExpression(node) {
         if (isDirectEval(node as TSESTree.CallExpression)) hasDirectEval = true;
       },
-      "Program:exit": () => flagged.forEach((found) => reportFlag(context, found, hasDirectEval ? null : fixFor(sourceCode, found))),
+      "Program:exit": () => { for (const found of flagged) reportFlag(context, found, hasDirectEval ? null : fixFor(sourceCode, found)); },
     };
   },
 });

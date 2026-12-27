@@ -8,7 +8,7 @@ const VAGUE_WORDS = ["util", "utils", "utility", "utilities", "helper", "helpers
 
 /** What `name` is called without its extensions: `utils` for `utils.test.ts`. */
 function stem(name: string): string {
-  return name.split(".")[0].toLowerCase();
+  return name.split(".", 1)[0].toLowerCase();
 }
 
 export default defineRule<Options>({

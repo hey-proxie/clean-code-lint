@@ -5,7 +5,7 @@ const errors = [{ messageId: "unrelated" }];
 const parseLedger = "export function parseLedger() {}";
 
 const allowed = (filename: string, code: string) => ({ name: `allows ${filename} with ${code}`, code, filename });
-const reported = (filename: string, code: string) => ({ name: `reports ${filename} with ${code}`, code, filename, output: null, errors });
+const reported = (code: string) => ({ name: `reports src/table.ts with ${code}`, code, filename: "src/table.ts", output: null, errors });
 
 runRuleTests("filename-matches-module", rule, {
   valid: [
@@ -28,9 +28,9 @@ runRuleTests("filename-matches-module", rule, {
     ...[
       parseLedger, "export class Ledger {}", "export const ledger = 1;", "const ledger = 1;\nexport { ledger };", "const ledger = 1;\nexport default ledger;",
       "export default function parseLedger() {}", "const table = 1;\nexport { table as ledger };", 'const ledger = 1;\nexport { ledger as "big ledger" };',
-    ].map((code) => reported("src/table.ts", code)),
+    ].map((code) => reported(code)),
     { name: "names the file and its first three exports", code: "export const a = 1, b = 2, c = 3, d = 4;", filename: "src/table.ts", options: [{ severalExports: true }], output: null, errors: [{ messageId: "unrelated", data: { name: "table.ts", exports: "`a`, `b`, `c`" } }] },
-    ...["export { type Row, parseLedger };", "export { parseLedger };\nexport type { Row };"].map((list) => reported("src/table.ts", `interface Row {}\nfunction parseLedger() {}\n${list}`)),
+    ...["export { type Row, parseLedger };", "export { parseLedger };\nexport type { Row };"].map((list) => reported(`interface Row {}\nfunction parseLedger() {}\n${list}`)),
     { name: "a type beside the one main export", code: "export interface Row {}\nexport function parseLedger() {}", filename: "src/table.ts", output: null, errors: [{ messageId: "unrelated", data: { name: "table.ts", exports: "`Row`, `parseLedger`" } }] },
     { name: "a short word is not a form of a longer one", code: "export const forest = 1;", filename: "src/for.ts", output: null, errors },
     { name: "two words that share three letters", code: "export const parent = 1;", filename: "src/park.ts", output: null, errors },
