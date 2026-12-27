@@ -6,7 +6,7 @@ This catalog is the specification for the part of `recommended` that comes from 
 
 `eslint-plugin-unicorn` 81.0.2 has 386 rules, and this catalog places every one: 262 are always on in `recommended`, 1 is on only [with type information](#with-type-information), 10 are on [for newer Node versions](#for-newer-node-versions), 59 are [left out, with the reason](#left-out), and 54 [belong to another language or runtime](#for-other-configs). A test fails when a new version of the plugin adds a rule that is not placed here.
 
-Every rule is set to `error` with its default options, except the three under [Settings](#settings). The plugin's own fixes apply under `--fix`. This package's promise that a fix keeps behaviour unchanged covers its own rules; it does not cover these, so read the diff after a fix.
+Every rule is set to `error` with its default options, except the three under [Settings](#settings) and the one that is off in test files (EXT-05). The plugin's own fixes apply under `--fix`. This package's promise that a fix keeps behaviour unchanged covers its own rules; it does not cover these, so read the diff after a fix.
 
 ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its native copy, which has only some of the rules, so there the same plugin loads through `jsPlugins` as `unicorn-js/<name>`, with every rule.
 
@@ -170,7 +170,7 @@ ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its nativ
 | `unicorn/no-array-splice` | Prefer `Array#toSpliced()` over `Array#splice()`. |
 | `unicorn/no-error-property-assignment` | Disallow assigning to built-in error properties. |
 | `unicorn/no-exports-in-scripts` | Disallow exports in scripts. |
-| `unicorn/no-global-object-property-assignment` | Disallow assigning properties on the global object. |
+| `unicorn/no-global-object-property-assignment` | Disallow assigning properties on the global object. Off in test files, as [its page](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-global-object-property-assignment.md) advises: a test swaps a global, such as `fetch`, for a stand-in and puts it back. |
 | `unicorn/no-immediate-mutation` | Disallow immediate mutation after assignment and initialization immediately after declaration. |
 | `unicorn/no-loop-iterable-mutation` | Disallow mutating a loop iterable during iteration. |
 | `unicorn/no-return-array-push` | Disallow using the return value of `Array#push()` and `Array#unshift()`. |

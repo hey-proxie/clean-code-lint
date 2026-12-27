@@ -22,7 +22,7 @@ import {
 } from "./configs.ts";
 import { PACKAGE_NAME } from "./lib/define-rule.ts";
 import { oldestNodeOf } from "./lib/node-version.ts";
-import { BROWSER_RULES, NODE_UNICORN_RULES, OXLINT_NATIVE_DEFAULTS, OXLINT_NATIVE_BROWSER_DEFAULTS, unicornSettings } from "./unicorn-rules.ts";
+import { BROWSER_RULES, NODE_UNICORN_RULES, OXLINT_NATIVE_DEFAULTS, OXLINT_NATIVE_BROWSER_DEFAULTS, UNICORN_TEST_FILE_OFF, unicornSettings } from "./unicorn-rules.ts";
 
 /**
  * HRM-01 under Oxlint: its `no-unused-vars` covers JavaScript and TypeScript. Its fixes are suggestions, which
@@ -53,7 +53,7 @@ export const recommended = {
     ...pluginSettings("unicorn-js", unicornSettings(oldestNode)),
     ...nativeCopiesOff(OXLINT_NATIVE_DEFAULTS),
   },
-  overrides: [{ files: TEST_FILES, rules: { ...TEST_FILE_OFF, ...prefixed(TEST_FILE_RULES) } }],
+  overrides: [{ files: TEST_FILES, rules: { ...TEST_FILE_OFF, ...pluginSettings("unicorn-js", UNICORN_TEST_FILE_OFF), ...prefixed(TEST_FILE_RULES) } }],
 };
 
 /** The setting that turns off Oxlint's native copy of each of the rules `names`. */

@@ -51,7 +51,7 @@ import {
 } from "./configs.ts";
 import { PACKAGE_JSON_FILES, PACKAGE_JSON_RULES, PACKAGE_JSON_SYNTAX_RULES } from "./package-json-rules.ts";
 import { oldestNodeOf } from "./lib/node-version.ts";
-import { BROWSER_RULES, NODE_UNICORN_RULES, UNICORN_TYPE_CHECKED_RULES, unicornSettings } from "./unicorn-rules.ts";
+import { BROWSER_RULES, NODE_UNICORN_RULES, UNICORN_TEST_FILE_OFF, UNICORN_TYPE_CHECKED_RULES, unicornSettings } from "./unicorn-rules.ts";
 import type { ConfigName, WithConfigs } from "./index.types.ts";
 
 /** The rules of `docs/catalog.md`, on every file, with the test rules on test files. */
@@ -97,7 +97,13 @@ const unicornEntry: Linter.Config = {
   rules: pluginSettings("unicorn", unicornSettings(oldestNode)) as Linter.RulesRecord,
 };
 
-const recommended: Linter.Config[] = [...core, ...typescript, unicornEntry];
+const unicornTestEntry: Linter.Config = {
+  name: `${PLUGIN_PREFIX}/recommended/unicorn-tests`,
+  files: TEST_FILES,
+  rules: pluginSettings("unicorn", UNICORN_TEST_FILE_OFF) as Linter.RulesRecord,
+};
+
+const recommended: Linter.Config[] = [...core, ...typescript, unicornEntry, unicornTestEntry];
 
 /** `recommended`, and the rules of this plugin and of `eslint-plugin-unicorn` that need the project service's type information. */
 const recommendedTypeChecked: Linter.Config[] = [

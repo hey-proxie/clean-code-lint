@@ -426,6 +426,12 @@ export const OXLINT_NATIVE_DEFAULTS = [
 /** The same for `BROWSER_RULES`. */
 export const OXLINT_NATIVE_BROWSER_DEFAULTS = ["no-invalid-remove-event-listener"] as const;
 
+/**
+ * EXT-05's one exception in test files: a test swaps a global, such as `fetch`, for a stand-in and puts it back. The rule's own page
+ * says to turn it off for test files rather than on each line.
+ */
+export const UNICORN_TEST_FILE_OFF = { "no-global-object-property-assignment": "off" } as const;
+
 /** The setting of every rule in `UNICORN_RULES`, by its name without the prefix: `"error"`, with its options where it has any. */
 export const UNICORN_SETTINGS: Record<string, unknown> = {
   ...Object.fromEntries(Object.values(UNICORN_RULES).flat().map((name) => [name, "error"])),
