@@ -173,5 +173,3 @@ function assertErrorWithoutFixOrSuggestion(message: Linter.LintMessage): void {
   assert.equal(message.fix, undefined, `${message.ruleId} has a fix`);
   assert.equal(message.suggestions, undefined, `${message.ruleId} has a suggestion`);
 }
-
-
