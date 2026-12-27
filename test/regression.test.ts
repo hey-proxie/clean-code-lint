@@ -40,7 +40,7 @@ function leadingSemicolons(text: string): number {
 
 /** Runs the module text `code` with its `export`s dropped, then `expression`, and returns the JSON of the result. */
 function evaluate(code: string, expression: string): string {
-  const script = code.replace(/^export\s+/gm, "");
+  const script = code.replaceAll(/^export\s+/gm, "");
   return JSON.stringify(vm.runInNewContext(`${script}\n;(${expression})`, {}));
 }
 

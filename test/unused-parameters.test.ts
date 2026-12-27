@@ -3,6 +3,7 @@
  * TypeScript and Oxlint, each loading the BUILT package by its name. Only parameters are exempt, and a `_` parameter that is
  * read is reported, because its prefix then says something untrue.
  */
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
@@ -30,13 +31,13 @@ const CASES: Record<string, string> = {
 };
 
 /** The files that get an unused-variable report: the same in all three setups, for both languages. */
-const EXPECTED = ["plain", "used", "variable", "destructured", "caught"].flatMap((name) => [`${name}.js`, `${name}.ts`]).sort();
+const EXPECTED = ["plain", "used", "variable", "destructured", "caught"].flatMap((name) => [`${name}.js`, `${name}.ts`]).toSorted(compareCodeUnits);
 
 /** The files of `CASES` that `lint` reports an unused-variable rule in, sorted. */
 async function reportedFiles(lint: LintRun<Record<string, string[]>>): Promise<string[]> {
   const work = workDirectory(CASES);
   try {
-    return Object.entries(await lint(work.dir)).filter(([, rules]) => rules.length > 0).map(([file]) => file).sort();
+    return Object.entries(await lint(work.dir)).filter(([, rules]) => rules.length > 0).map(([file]) => file).toSorted(compareCodeUnits);
   } finally {
     work.dispose();
   }
@@ -44,15 +45,15 @@ async function reportedFiles(lint: LintRun<Record<string, string[]>>): Promise<s
 
 describe("TS-09: a parameter prefixed with _ is unused on purpose", () => {
   it("ESLint (JavaScript and TypeScript): only the unprefixed parameter, the used _ parameter, and non-parameters are reported", async () => {
-    const files = await reportedFiles(async (dir) => {
-      writeFileSync(join(dir, "eslint.config.js"), readmeBlock("eslint"));
-      return relatedReports(await runEslintWithConfigFile(dir), UNUSED);
+    const files = await reportedFiles(async (directory) => {
+      writeFileSync(join(directory, "eslint.config.js"), readmeBlock("eslint"));
+      return relatedReports(await runEslintWithConfigFile(directory), UNUSED);
     });
     assert.deepEqual(files, EXPECTED);
   });
 
   it("Oxlint: the same files are reported", async () => {
-    const files = await reportedFiles((dir) => relatedReports(runOxlint(dir, [], readmeBlock("oxlint")), UNUSED));
+    const files = await reportedFiles((directory) => relatedReports(runOxlint(directory, [], readmeBlock("oxlint")), UNUSED));
     assert.deepEqual(files, EXPECTED);
   });
 

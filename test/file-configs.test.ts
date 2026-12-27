@@ -2,6 +2,7 @@
  * The opt-in `css`, `json` and `html` configs, under ESLint (Oxlint does not lint these files): what each reports, that the README's
  * setup block works as written, what a missing plugin says, and their catalog, which places every rule of the three plugins once.
  */
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -19,7 +20,7 @@ const GOOD_PAGE = '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">
 
 /** The rules reported for a good page with `body` in it. */
 function reportedInPage(body: string): Array<string | null> {
-  return reported("page.html", GOOD_PAGE.replace("BODY", body));
+  return reported("page.html", GOOD_PAGE.replace("BODY", () => body));
 }
 
 /** The rule of each report on `text`, as the file `file`, with every config of the README's setup on. */
@@ -27,7 +28,7 @@ function reported(file: string, text: string): Array<string | null> {
   const { recommended, css: cssConfig, json: jsonConfig, html: htmlConfig } = plugin.configs;
   const messages = new Linter().verify(text, [...recommended, ...cssConfig, ...jsonConfig, ...htmlConfig], file);
   assert.deepEqual(messages.filter((message) => message.fatal || message.ruleId === null), []);
-  return messages.map((message) => message.ruleId).sort();
+  return messages.map((message) => message.ruleId).toSorted((first, second) => compareCodeUnits(String(first), String(second)));
 }
 
 describe("the css config", () => {
@@ -79,7 +80,7 @@ describe("the html config", () => {
     assert.deepEqual(reportedInPage('<img src="a.png">'), ["html/require-img-alt"]);
     assert.deepEqual(reportedInPage("<button>Send</button>"), ["html/require-button-type"]);
     const policy = '<meta http-equiv="Content-Security-Policy" content="frame-ancestors none">';
-    assert.deepEqual(reported("page.html", GOOD_PAGE.replace("<title>", `${policy}<title>`).replace("BODY", "")), ["unicorn/no-ineffective-csp-directives"]);
+    assert.deepEqual(reported("page.html", GOOD_PAGE.replace("<title>", () => `${policy}<title>`).replace("BODY", "")), ["unicorn/no-ineffective-csp-directives"]);
   });
 });
 
@@ -133,14 +134,14 @@ describe("the css, json and html configs together", () => {
   });
 });
 
-/** The rules ESLint reports for the project in `dir`, with the config file beside it. */
-function lintProject(dir: string): string[] {
+/** The rules ESLint reports for the project in `directory`, with the config file beside it. */
+function lintProject(directory: string): string[] {
   const script = `
 import { ESLint } from "eslint";
 const results = await new ESLint({ cwd: process.argv.at(-1) + "/project", overrideConfigFile: process.argv.at(-1) + "/eslint.config.mjs", ignore: false }).lintFiles(["."]);
 console.log(JSON.stringify(results.flatMap((result) => result.messages.map((message) => message.ruleId))));
 `;
-  const run = spawnSync(process.execPath, ["--input-type=module", "-e", script, "script", dir], { cwd: ROOT, encoding: "utf8" });
+  const run = spawnSync(process.execPath, ["--input-type=module", "-e", script, "script", directory], { cwd: ROOT, encoding: "utf8" });
   assert.equal(run.status, 0, run.stderr);
   return JSON.parse(run.stdout);
 }
@@ -159,7 +160,9 @@ describe("the catalog of the css, json and html configs", () => {
   it("lists under each entry the rules the configs turn on, and the README counts them", () => {
     for (const [entry, names] of Object.entries(ENTRIES)) assert.deepEqual(catalogRules(entry), [...names], entry);
     const configured = [plugin.configs.css, plugin.configs.json, plugin.configs.html].flatMap((config) => Object.keys(rulesOf(config)));
-    assert.deepEqual([...new Set(configured)].sort(), [...new Set(Object.values(ENTRIES).flat())].sort());
+    const configuredNames = [...new Set(configured)];
+    const entryNames = [...new Set(Object.values(ENTRIES).flat())];
+    assert.deepEqual(configuredNames.toSorted(compareCodeUnits), entryNames.toSorted(compareCodeUnits));
     const counts = readme.split("\n").filter((line) => /^\| (CSS|JSN|HTM)-\d/.test(line)).map((line) => [tableCells(line)[0], tableCells(line)[2]]);
     assert.deepEqual(counts, Object.entries(ENTRIES).map(([entry, names]) => [entry, String(names.length)]));
   });
@@ -168,7 +171,7 @@ describe("the catalog of the css, json and html configs", () => {
     const installed = Object.entries({ css, json, html }).flatMap(([prefix, peer]) => currentRules(peer).map((name) => `${prefix}/${name}`));
     const leftOut = ruleRows(filesCatalog.slice(filesCatalog.indexOf("\n## Left out")));
     const placed = [...Object.values(ENTRIES).flat(), ...leftOut].filter((name) => !name.startsWith("unicorn/"));
-    assert.deepEqual(placed.sort(), installed.sort());
+    assert.deepEqual(placed.toSorted(compareCodeUnits), installed.toSorted(compareCodeUnits));
   });
 });
 
