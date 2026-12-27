@@ -3,6 +3,7 @@
  * entry of `docs/catalog-browser.md` in `test/fixtures/browser/`, and nothing in `clean.ts`; and the catalog and the README list
  * exactly the rules both linters turn on.
  */
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
@@ -49,7 +50,7 @@ describe("the browser config", () => {
   });
 
   it("Oxlint: the README's setup reports the same rules as ESLint, in the same files", async () => {
-    const reports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], readmeBlock("oxlint-browser")));
+    const reports = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], readmeBlock("oxlint-browser")));
     assertNoParseErrors(reports);
     assert.deepEqual(relatedReports(reports, BROWSER_RELATED), expectedAs("unicorn-js"));
   });
@@ -64,14 +65,14 @@ describe("the browser config", () => {
     assert.deepEqual(eslint, Object.fromEntries(NAMES.map((name) => [`unicorn/${name}`, "error"])));
     assert.deepEqual(Object.keys(oxlintBrowser.rules).filter((name) => name.startsWith("unicorn-js/")), NAMES.map((name) => `unicorn-js/${name}`));
     const others = rulesOf(plugin.configs["recommended-type-checked"]);
-    assert.deepEqual(Object.keys(eslint).filter((name) => name in others), []);
+    assert.deepEqual(Object.keys(eslint).filter((name) => Object.hasOwn(others, name)), []);
   });
 
   it("Oxlint: turns off exactly the native copies that are on by default, so nothing is reported twice", () => {
-    const expected = nativeUnicornDefaults().filter((name) => NAMES.includes(name)).sort();
-    assert.deepEqual([...OXLINT_NATIVE_BROWSER_DEFAULTS].sort(), expected);
+    const expected = nativeUnicornDefaults().filter((name) => NAMES.includes(name)).toSorted(compareCodeUnits);
+    assert.deepEqual([...OXLINT_NATIVE_BROWSER_DEFAULTS].toSorted(compareCodeUnits), expected);
     const off = Object.entries(oxlintBrowser.rules).filter(([, setting]) => setting === "off").map(([name]) => name);
-    assert.deepEqual(off.sort(), expected.map((name) => `unicorn/${name}`));
+    assert.deepEqual(off.toSorted(compareCodeUnits), expected.map((name) => `unicorn/${name}`));
   });
 
   it("the catalog lists the rules of each entry, and the README counts them", () => {

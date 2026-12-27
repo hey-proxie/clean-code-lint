@@ -3,6 +3,7 @@
  * and under Oxlint, on the files in `test/fixtures/ai/`, which hold one case for each scenario. Each linter loads the BUILT
  * package by its name, the way an installed project does.
  */
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -28,8 +29,8 @@ const EXPECTED: Record<string, string[]> = {
 
 /** The `ai-` rules each file in `reports` got, sorted, leaving out the files that got none. */
 function aiReports(reports: Report[]): Record<string, string[]> {
-  const byFile = reports.map((report) => [report.file, report.rules.filter((rule) => rule.startsWith(AI_PREFIX)).sort()] as const);
-  return Object.fromEntries(byFile.filter(([, rules]) => rules.length > 0).sort(([a], [b]) => a.localeCompare(b)));
+  const byFile = reports.map((report) => [report.file, report.rules.filter((rule) => rule.startsWith(AI_PREFIX)).toSorted(compareCodeUnits)] as const);
+  return Object.fromEntries(byFile.filter(([, rules]) => rules.length > 0).toSorted(([a], [b]) => a.localeCompare(b)));
 }
 
 /**
@@ -43,8 +44,8 @@ async function onAiFixtures<T>(lint: LintRun<T>, eslintConfig?: string): Promise
   return onFixtures(FIXTURES, lint, { eslintConfig, prepare: addTestFile });
 }
 
-function addTestFile(dir: string): void {
-  writeFileSync(join(dir, "src", "invoices.test.ts"), TEST_FILE);
+function addTestFile(directory: string): void {
+  writeFileSync(join(directory, "src", "invoices.test.ts"), TEST_FILE);
 }
 
 describe("the ai config", () => {
@@ -55,14 +56,14 @@ describe("the ai config", () => {
   });
 
   it("Oxlint: the README's ai setup reports the same five rules as ESLint, in the same files", async () => {
-    const reports = await onAiFixtures((dir) => runOxlint(dir, [], readmeBlock("oxlint-ai")));
+    const reports = await onAiFixtures((directory) => runOxlint(directory, [], readmeBlock("oxlint-ai")));
     assertNoParseErrors(reports);
     assert.deepEqual(aiReports(reports), EXPECTED);
   });
 
   it("ESLint: the comment report points to a name, a function, a JSDoc or a doc file, and --fix leaves the comment in place", async () => {
-    await onAiFixtures(async (dir) => {
-      const eslint = new ESLint({ cwd: dir, fix: true });
+    await onAiFixtures(async (directory) => {
+      const eslint = new ESLint({ cwd: directory, fix: true });
       const [result] = await eslint.lintFiles(["src/loop.ts"]);
       await ESLint.outputFixes([result]);
       const comment = result.messages.find((message) => message.ruleId === "clean-code/ai-no-inline-comments");
@@ -71,13 +72,13 @@ describe("the ai config", () => {
       assert.equal(comment.line, 2);
       assert.match(comment.message, /"Loop through the users"/);
       assert.match(comment.message, /clearer name.*extracted function.*JSDoc.*doc file/);
-      assert.match(readFileSync(join(dir, "src", "loop.ts"), "utf8"), /\n {2}\/\/ Loop through the users\n/);
+      assert.match(readFileSync(join(directory, "src", "loop.ts"), "utf8"), /\n {2}\/\/ Loop through the users\n/);
     }, readmeBlock("eslint-ai"));
   });
 
   it("ESLint and Oxlint: a project on recommended alone gets no ai- report", async () => {
     const eslintReports = await onAiFixtures(runEslintWithConfigFile, readmeBlock("eslint"));
-    const oxlintReports = await onAiFixtures((dir) => runOxlint(dir, [], readmeBlock("oxlint")));
+    const oxlintReports = await onAiFixtures((directory) => runOxlint(directory, [], readmeBlock("oxlint")));
     assert.deepEqual(aiReports(eslintReports), {});
     assert.deepEqual(aiReports(oxlintReports), {});
     assert.ok(eslintReports.some((report) => report.rules.length > 0), "recommended reported nothing, so this check could not fail");

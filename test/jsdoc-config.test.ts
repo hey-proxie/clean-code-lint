@@ -74,14 +74,14 @@ describe("the jsdoc config", () => {
   });
 
   it("Oxlint: the README's jsdoc setup reports the misspelled tag and the content on an empty tag natively, and the skipped parameter through jsPlugins", async () => {
-    const reports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], readmeBlock("oxlint-jsdoc")));
+    const reports = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], readmeBlock("oxlint-jsdoc")));
     assertNoParseErrors(reports);
     assert.deepEqual(jsdocReports(reports), OXLINT_EXPECTED);
   });
 
   it("ESLint and Oxlint: a project on recommended alone gets no jsdoc report", async () => {
     const eslintReports = await onFixtures(FIXTURES, runEslintWithConfigFile, { eslintConfig: readmeBlock("eslint") });
-    const oxlintReports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], readmeBlock("oxlint")));
+    const oxlintReports = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], readmeBlock("oxlint")));
     assert.deepEqual(jsdocReports(eslintReports), {});
     assert.deepEqual(jsdocReports(oxlintReports), {});
   });

@@ -8,6 +8,7 @@
  * - the `jsdoc` catalog's `third-party` rows and its `syntax` row are exactly the rules of the `jsdoc` config;
  * - the book's catalog names no rule of the other catalogs.
  */
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import plugin from "../src/index.ts";
@@ -24,7 +25,7 @@ function ruleTable(): TableRow[] {
   const section = catalog.slice(catalog.indexOf("## The rule set at a glance"), catalog.indexOf("## Entries"));
   return section.split("\n").filter((line) => /^\| `/.test(line)).map((line) => {
     const [names, , config, , fix] = tableCells(line);
-    return { names: [...names.matchAll(/`([^`]+)`/g)].map((match) => match[1]), config, fix };
+    return { names: Array.from(names.matchAll(/`([^`]+)`/g), (match) => match[1]), config, fix };
   });
 }
 
@@ -49,17 +50,17 @@ function languageTable(languageCatalog: string): LanguageRow[] {
 }
 
 describe("the catalog's rule table", () => {
-  const customRows = ruleTable().filter((row) => !row.names.some((name) => BUILT_IN_NAMES.has(name)));
+  const customRows = ruleTable().filter((row) => row.names.every((name) => !BUILT_IN_NAMES.has(name)));
 
   it("every built-in rule in the table is configured", () => {
     const builtIns = ruleTable().flatMap((row) => row.names).filter((name) => BUILT_IN_NAMES.has(name));
     const configured = rulesOf(plugin.configs.recommended);
-    for (const name of builtIns) assert.ok(name in configured, `${name} is not in recommended`);
+    for (const name of builtIns) assert.ok(Object.hasOwn(configured, name), `${name} is not in recommended`);
   });
 
   it("every custom rule in the table is registered, and every registered book rule is in the table", () => {
     const tableNames = new Set(customRows.flatMap((row) => row.names));
-    assert.deepEqual([...tableNames].sort(), bookRuleNames.sort());
+    assert.deepEqual([...tableNames].toSorted(compareCodeUnits), bookRuleNames.toSorted(compareCodeUnits));
   });
 
   it("each custom rule is in the config the table names, and only that one", () => {
@@ -68,7 +69,7 @@ describe("the catalog's rule table", () => {
     const configByRule = customRows.flatMap((row) => row.names.map((name) => ({ name, config: row.config })));
     for (const { name, config } of configByRule) {
       const key = `clean-code/${name}`;
-      if (config === "recommended-type-checked" && !(key in recommended)) assertTypeChecked(name, typeChecked);
+      if (config === "recommended-type-checked" && !Object.hasOwn(recommended, key)) assertTypeChecked(name, typeChecked);
       else assertInRecommended(name, recommended);
     }
   });
@@ -81,7 +82,7 @@ describe("the catalog's rule table", () => {
 describe("the ai catalog", () => {
   it("lists exactly the registered ai- rules, each with no fix", () => {
     const table = aiTable();
-    assert.deepEqual(table.map((row) => row.name).sort(), Object.keys(rules).filter(isAiRule).sort());
+    assert.deepEqual(table.map((row) => row.name).toSorted(compareCodeUnits), Object.keys(rules).filter(isAiRule).toSorted(compareCodeUnits));
     for (const row of table) assertNoFix(row);
   });
 
@@ -99,7 +100,7 @@ describe("the typescript catalog", () => {
 
   it("lists exactly the registered ts- rules, each a syntax rule in typescript with no fix", () => {
     const syntaxRows = table.filter((row) => row.ruleClass === "syntax");
-    assert.deepEqual(syntaxRows.map((row) => row.name).sort(), Object.keys(rules).filter(isTypescriptRule).sort());
+    assert.deepEqual(syntaxRows.map((row) => row.name).toSorted(compareCodeUnits), Object.keys(rules).filter(isTypescriptRule).toSorted(compareCodeUnits));
     for (const row of syntaxRows) assertSyntaxRuleWithoutFix(row, "typescript");
   });
 
@@ -107,16 +108,20 @@ describe("the typescript catalog", () => {
     const builtIn = table.filter((row) => row.ruleClass === "built-in");
     assert.deepEqual(builtIn.map((row) => [row.name, row.config]), [["eqeqeq", "typescript"]]);
     const expected = [...builtIn.map((row) => row.name), ...TYPESCRIPT_RULES.map((name) => `${PLUGIN_PREFIX}/${name}`)];
-    assert.deepEqual(Object.keys(rulesOf(plugin.configs.typescript)).sort(), expected.sort());
+    const ruleNames = Object.keys(rulesOf(plugin.configs.typescript));
+    assert.deepEqual(ruleNames.toSorted(compareCodeUnits), expected.toSorted(compareCodeUnits));
   });
 
   it("each third-party row is in the extended config it names, and each extended config has exactly the rules its rows name", () => {
     const thirdParty = table.filter((row) => row.ruleClass === "third-party");
     const named = (config: string) => thirdParty.filter((row) => row.config === config).map((row) => row.name);
-    assert.deepEqual([...new Set(thirdParty.map((row) => row.config))].sort(), ["typescript-extended", "typescript-extended-type-checked"]);
-    assert.deepEqual(Object.keys(rulesOf(plugin.configs["typescript-extended"])).sort(), named("typescript-extended").sort());
+    const configs = [...new Set(thirdParty.map((row) => row.config))];
+    assert.deepEqual(configs.toSorted(compareCodeUnits), ["typescript-extended", "typescript-extended-type-checked"]);
+    const extendedRuleNames = Object.keys(rulesOf(plugin.configs["typescript-extended"]));
+    assert.deepEqual(extendedRuleNames.toSorted(compareCodeUnits), named("typescript-extended").toSorted(compareCodeUnits));
     const typeChecked = [...named("typescript-extended"), ...named("typescript-extended-type-checked")];
-    assert.deepEqual(Object.keys(rulesOf(plugin.configs["typescript-extended-type-checked"])).sort(), typeChecked.sort());
+    const typeCheckedRuleNames = Object.keys(rulesOf(plugin.configs["typescript-extended-type-checked"]));
+    assert.deepEqual(typeCheckedRuleNames.toSorted(compareCodeUnits), typeChecked.toSorted(compareCodeUnits));
   });
 
   it("leaves the book's catalog alone: it names no ts- rule", () => {
@@ -127,7 +132,7 @@ describe("the typescript catalog", () => {
 describe("the node catalog", () => {
   it("lists exactly the registered node- rules, each a syntax rule in node with no fix", () => {
     const syntaxRows = languageTable(nodeCatalog).filter((row) => row.ruleClass === "syntax");
-    assert.deepEqual(syntaxRows.map((row) => row.name).sort(), Object.keys(rules).filter(isNodeRule).sort());
+    assert.deepEqual(syntaxRows.map((row) => row.name).toSorted(compareCodeUnits), Object.keys(rules).filter(isNodeRule).toSorted(compareCodeUnits));
     for (const row of syntaxRows) assertSyntaxRuleWithoutFix(row, "node");
   });
 
@@ -145,14 +150,15 @@ describe("the node catalog", () => {
 describe("the react catalog", () => {
   it("lists exactly the registered react- rules, each a syntax rule in react with no fix", () => {
     const syntaxRows = languageTable(reactCatalog).filter((row) => row.ruleClass === "syntax");
-    assert.deepEqual(syntaxRows.map((row) => row.name).sort(), Object.keys(rules).filter(isReactRule).sort());
+    assert.deepEqual(syntaxRows.map((row) => row.name).toSorted(compareCodeUnits), Object.keys(rules).filter(isReactRule).toSorted(compareCodeUnits));
     for (const row of syntaxRows) assertSyntaxRuleWithoutFix(row, "react");
   });
 
   it("each third-party row is in react-extended, and react-extended has exactly the rules the table names", () => {
     const thirdParty = languageTable(reactCatalog).filter((row) => row.ruleClass === "third-party");
     assert.deepEqual([...new Set(thirdParty.map((row) => row.config))], ["react-extended"]);
-    assert.deepEqual(Object.keys(rulesOf(plugin.configs["react-extended"])).sort(), thirdParty.map((row) => row.name).sort());
+    const ruleNames = Object.keys(rulesOf(plugin.configs["react-extended"]));
+    assert.deepEqual(ruleNames.toSorted(compareCodeUnits), thirdParty.map((row) => row.name).toSorted(compareCodeUnits));
   });
 
   it("leaves the book's catalog alone: it names no react- rule", () => {
@@ -167,15 +173,16 @@ describe("the jsdoc catalog", () => {
     assert.deepEqual([...new Set(table.map((row) => [row.config, row.ruleClass].join(" ")))], ["jsdoc third-party", "jsdoc syntax"]);
     assert.deepEqual(table.map((row) => row.entry), ["DOC-01", "DOC-02", "DOC-03", "DOC-04", "DOC-05"]);
     const thirdParty = table.filter((row) => row.ruleClass === "third-party").map((row) => row.name);
-    assert.deepEqual([...JSDOC_RULES, ...JSDOC_TS_RULES].map((name) => `jsdoc/${name}`).sort(), [...thirdParty].sort());
+    assert.deepEqual([...JSDOC_RULES, ...JSDOC_TS_RULES].map((name) => `jsdoc/${name}`).toSorted(compareCodeUnits), [...thirdParty].toSorted(compareCodeUnits));
     const configured = [...thirdParty, ...JSDOC_SYNTAX_RULES.map((name) => `${PLUGIN_PREFIX}/${name}`)];
-    assert.deepEqual(Object.keys(rulesOf(plugin.configs.jsdoc)).sort(), configured.sort());
+    const ruleNames = Object.keys(rulesOf(plugin.configs.jsdoc));
+    assert.deepEqual(ruleNames.toSorted(compareCodeUnits), configured.toSorted(compareCodeUnits));
   });
 
   it("lists exactly the registered jsdoc- rules as syntax rows, each in jsdoc with no fix", () => {
     const syntaxRows = table.filter((row) => row.ruleClass === "syntax");
-    assert.deepEqual(syntaxRows.map((row) => row.name).sort(), Object.keys(rules).filter(isJsdocRule).sort());
-    assert.deepEqual(syntaxRows.map((row) => row.name).sort(), [...JSDOC_SYNTAX_RULES].sort());
+    assert.deepEqual(syntaxRows.map((row) => row.name).toSorted(compareCodeUnits), Object.keys(rules).filter(isJsdocRule).toSorted(compareCodeUnits));
+    assert.deepEqual(syntaxRows.map((row) => row.name).toSorted(compareCodeUnits), [...JSDOC_SYNTAX_RULES].toSorted(compareCodeUnits));
     for (const row of syntaxRows) assertSyntaxRuleWithoutFix(row, "jsdoc");
   });
 
@@ -191,11 +198,11 @@ describe("the jsdoc catalog", () => {
 
 function assertTypeChecked(name: string, typeChecked: Record<string, unknown>): void {
   assert.ok(rules[name].meta.docs.requiresTypeChecking, `${name} should need type information`);
-  assert.ok(`clean-code/${name}` in typeChecked, `${name} is not in recommended-type-checked`);
+  assert.ok(Object.hasOwn(typeChecked, `clean-code/${name}`), `${name} is not in recommended-type-checked`);
 }
 
 function assertInRecommended(name: string, recommended: Record<string, unknown>): void {
-  assert.ok(`clean-code/${name}` in recommended, `${name} is not in recommended`);
+  assert.ok(Object.hasOwn(recommended, `clean-code/${name}`), `${name} is not in recommended`);
   assert.ok(!rules[name].meta.docs.requiresTypeChecking, `${name} needs types but is in recommended`);
 }
 
@@ -213,7 +220,7 @@ function assertFixAsTheCellSays(name: string, fix: string): void {
 function assertAiEntry({ name, entry }: RuleEntry): void {
   const start = aiCatalog.indexOf(`\n#### ${entry} · `);
   assert.notEqual(start, -1, `docs/catalog-ai.md has no entry ${entry} for ${name}`);
-  const body = aiCatalog.slice(start + 1).split(/\n#{2,4} /)[0];
+  const body = aiCatalog.slice(start + 1).split(/\n#{2,4} /, 1)[0];
   assert.match(body, new RegExp(`\\*\\*Rule:\\*\\* \`${name}\``), `${entry} names ${name}`);
   assert.match(body, /\n- \*\*AI pattern:\*\* \S/, `${entry} has an AI pattern line`);
   assert.match(body, /\n- \*\*Harm:\*\* \S/, `${entry} has a Harm line`);

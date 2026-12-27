@@ -3,6 +3,7 @@
  * to end: the README's setup blocks, as written, under ESLint and under Oxlint, on the files in `test/fixtures/typescript/`, which
  * hold one case for each scenario. Each linter loads the BUILT package by its name, the way an installed project does.
  */
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -108,16 +109,16 @@ describe("the typescript config", () => {
   });
 
   it("Oxlint: the README's typescript setup reports the same rules as ESLint, in the same files", async () => {
-    const reports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], readmeBlock("oxlint-typescript")));
+    const reports = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], readmeBlock("oxlint-typescript")));
     assertNoParseErrors(reports);
     assert.deepEqual(typescriptReports(reports), typescriptExpected());
   });
 
   it("ESLint: each ts- report is an error, with no fix and no suggestion, on the line of its case", async () => {
-    await onFixtures(FIXTURES, async (dir) => {
-      const results = await new ESLint({ cwd: dir }).lintFiles(["src/*.{js,ts}"]);
+    await onFixtures(FIXTURES, async (directory) => {
+      const results = await new ESLint({ cwd: directory }).lintFiles(["src/*.{js,ts}"]);
       const messages = results.flatMap((result) => result.messages).filter((message) => message.ruleId?.startsWith("clean-code/ts-"));
-      assert.deepEqual(messages.map((message) => [message.ruleId, message.line]).sort(), [
+      assert.deepEqual(messages.map((message) => [message.ruleId, message.line]).toSorted((first, second) => compareCodeUnits(String(first), String(second))), [
         ["clean-code/ts-no-amd-dependency", 1],
         ["clean-code/ts-no-definite-assignment-assertion", 2],
         ["clean-code/ts-no-module-augmentation", 3],
@@ -130,7 +131,7 @@ describe("the typescript config", () => {
 
   it("ESLint and Oxlint: a project on recommended alone gets the same reports, and none for the _event parameter", async () => {
     const eslintReports = await onFixtures(FIXTURES, runEslintWithConfigFile, { eslintConfig: readmeBlock("eslint") });
-    const oxlintReports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], readmeBlock("oxlint")));
+    const oxlintReports = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], readmeBlock("oxlint")));
     assert.deepEqual(typescriptReports(eslintReports), typescriptExpected());
     assert.deepEqual(typescriptReports(oxlintReports), typescriptExpected());
   });
@@ -153,14 +154,14 @@ describe("the typescript-extended config", () => {
   });
 
   it("Oxlint: the native typescript and promise plugins report the same rules, in the same files, as errors", async () => {
-    const reports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], readmeBlock("oxlint-typescript-extended")));
+    const reports = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], readmeBlock("oxlint-typescript-extended")));
     assertNoParseErrors(reports);
     assert.deepEqual(typescriptReports(reports), extendedExpected());
     assert.deepEqual(reports.flatMap((report) => report.warnings.filter((rule) => TYPESCRIPT_RELATED.test(rule))), []);
   });
 
   it("Oxlint: typescriptExtended alone loads no JS plugin, and reports the type assertion and the .then() with a rejection callback", async () => {
-    const reports = await onFixtures(FIXTURES, (dir) => runOxlint(dir, [], OXLINT_EXTENDED_ALONE));
+    const reports = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], OXLINT_EXTENDED_ALONE));
     assert.deepEqual(typescriptReports(reports), {
       "src/assertion.ts": ["@typescript-eslint/consistent-type-assertions"],
       "src/dom.ts": ["@typescript-eslint/triple-slash-reference"],

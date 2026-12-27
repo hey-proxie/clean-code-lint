@@ -45,7 +45,7 @@ export const LANGUAGES = [
 ] as const;
 
 /** Where the doc page of the rule `name` is, by the config its prefix names. */
-export function docPath(name: string): string {
+export function documentPath(name: string): string {
   if (isAiRule(name)) return `docs/rules/ai/${name}.md`;
   const language = LANGUAGES.find((candidate) => candidate.isRule(name));
   return language ? `docs/rules/${language.config}/${name}.md` : `docs/rules/${name}.md`;
