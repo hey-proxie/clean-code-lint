@@ -7,7 +7,7 @@ pnpm install --frozen-lockfile
 pnpm run build
 # No rule's cases change, so no rule behaves differently.
 git diff --exit-code origin/main...HEAD -- ':(glob)src/rules/**/*.test.ts'
-# Reports, rule pages and the README: the checks are in test/rule-documentation.test.ts.
+# Reports, rule pages and the README: the checks are in test/rule-docs.test.ts.
 pnpm run typecheck
 pnpm run lint
 pnpm exec rstest run
