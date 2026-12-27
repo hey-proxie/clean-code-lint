@@ -1,6 +1,6 @@
 import type { SourceCode } from "eslint";
 import { defineAiRule } from "../../lib/define-rule.ts";
-import { isDirectiveComment, isDocComment as isDocumentComment } from "../../lib/safe-fix.ts";
+import { isDirectiveComment, isDocumentComment } from "../../lib/safe-fix.ts";
 import { sourceComments } from "../../lib/comment-text.ts";
 import { shortQuote } from "../../lib/quote.ts";
 import type { Comment, Node } from "../../lib/ast.types.ts";

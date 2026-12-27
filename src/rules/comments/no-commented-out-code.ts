@@ -1,6 +1,6 @@
 import * as espree from "espree";
 import { defineRule } from "../../lib/define-rule.ts";
-import { isDirectiveComment, isDocComment as isDocumentComment } from "../../lib/safe-fix.ts";
+import { isDirectiveComment, isDocumentComment } from "../../lib/safe-fix.ts";
 import { commentGroups, commentLines, groupLocation, isWarningComment, removeGroup } from "../../lib/comment-text.ts";
 import type { Comment } from "../../lib/ast.types.ts";
 import type { Parsed, SyntaxNode, WithTokens } from "./no-commented-out-code.types.ts";

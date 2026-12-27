@@ -1,7 +1,7 @@
 import type { Rule, SourceCode } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
-import { isDirectiveComment, isDocComment as isDocumentComment, removeComment } from "../../lib/safe-fix.ts";
+import { isDirectiveComment, isDocumentComment, removeComment } from "../../lib/safe-fix.ts";
 import { commentLines, joinLines, nameWords, proseWords, replaceCommentText, withoutLines } from "../../lib/comment-text.ts";
 import type { Comment } from "../../lib/ast.types.ts";
 import type { KeyForm } from "../../lib/classes.types.ts";

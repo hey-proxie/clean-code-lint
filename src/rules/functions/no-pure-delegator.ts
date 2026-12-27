@@ -1,7 +1,7 @@
 import type { Rule, Scope, SourceCode } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
 import { asTs, isModule, type TSESTree } from "../../lib/ast.ts";
-import { isDirectiveComment, isDocComment as isDocumentComment, removeRange } from "../../lib/safe-fix.ts";
+import { isDirectiveComment, isDocumentComment, removeRange } from "../../lib/safe-fix.ts";
 import { directCall, hasOtherDeclarations, hasSpread, isDirectEval, isExported, nameVariable, overloadSignatures, resolveAt } from "../../lib/functions.ts";
 import type { Comment, Node } from "../../lib/ast.types.ts";
 import type { CalledByName, DelegatedCall, Delegation, FoundDelegator, Parameter } from "./no-pure-delegator.types.ts";

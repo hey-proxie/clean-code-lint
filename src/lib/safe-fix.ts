@@ -139,6 +139,6 @@ export function isDirectiveComment(comment: Comment): boolean {
 }
 
 /** Whether `comment` is a doc comment (`/** … *\/`). */
-export function isDocComment(comment: Comment): boolean {
+export function isDocumentComment(comment: Comment): boolean {
   return comment.type === "Block" && comment.value.startsWith("*") && !comment.value.startsWith("**");
 }

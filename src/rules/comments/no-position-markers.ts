@@ -1,6 +1,6 @@
 import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
-import { isDirectiveComment, isDocComment as isDocumentComment } from "../../lib/safe-fix.ts";
+import { isDirectiveComment, isDocumentComment } from "../../lib/safe-fix.ts";
 import { commentLines, joinLines, replaceCommentText, sourceComments, withoutLines } from "../../lib/comment-text.ts";
 import type { Comment } from "../../lib/ast.types.ts";
 import type { CommentLine } from "../../lib/comment-text.types.ts";
