@@ -18,7 +18,7 @@ export function thisMemberName(expression: TSESTree.Node | null): string | null 
 
 /** Whether `expression` is `this`, also behind `as`, `satisfies`, `!` or an angle-bracket assertion (`return this as this`). */
 export function isThis(expression: TSESTree.Node | null): boolean {
-  return Boolean(expression) && unwrapTs(expression!).type === "ThisExpression";
+  return expression !== null && unwrapTs(expression).type === "ThisExpression";
 }
 
 /** The name of a member `key`: `x`, `"x"`, or `#x` for a private name; a `computed` key has one only as a string literal. */

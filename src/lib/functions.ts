@@ -44,10 +44,7 @@ function markOwnerUsage(stack: TrackedFunction[], usage: "usesThis" | "usesArgum
 
 /** The innermost function on `stack` that is not an arrow, since an arrow shares the `this` and `arguments` of its enclosing one. */
 function nearestNonArrow(stack: TrackedFunction[]): TrackedFunction | undefined {
-  for (let index = stack.length - 1; index >= 0; index--) {
-    if (stack[index].fn.type !== "ArrowFunctionExpression") return stack[index];
-  }
-  return undefined;
+  return stack.findLast((entry) => entry.fn.type !== "ArrowFunctionExpression");
 }
 
 /** Whether `identifier` reads the `arguments` binding. */
