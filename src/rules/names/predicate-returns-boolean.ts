@@ -30,20 +30,20 @@ export default defineRule({
   },
 });
 
-function checkFunction(context: Rule.RuleContext, services: TypeServices, fn: FunctionNode): void {
-  const name = functionName(fn);
-  if (!name || !PREDICATE_NAME.test(name) || isNamedElsewhere(services, fn, name)) return;
-  const returnType = returnTypeOf(services, fn);
+function checkFunction(context: Rule.RuleContext, services: TypeServices, functionNode: FunctionNode): void {
+  const name = functionName(functionNode);
+  if (!name || !PREDICATE_NAME.test(name) || isNamedElsewhere(services, functionNode, name)) return;
+  const returnType = returnTypeOf(services, functionNode);
   if (!returnType || isBooleanResult(services.checker, returnType)) return;
   context.report({
-    node: nameNode(fn) as never,
+    node: nameNode(functionNode) as never,
     messageId: "notBoolean",
     data: { name, type: services.checker.typeToString(returnType) },
   });
 }
 
-function returnTypeOf(services: TypeServices, fn: FunctionNode): ts.Type | null {
-  const signature = services.checker.getSignatureFromDeclaration(services.tsNode(fn) as ts.SignatureDeclaration);
+function returnTypeOf(services: TypeServices, functionNode: FunctionNode): ts.Type | null {
+  const signature = services.checker.getSignatureFromDeclaration(services.tsNode(functionNode) as ts.SignatureDeclaration);
   return signature ? services.checker.getReturnTypeOfSignature(signature) : null;
 }
 

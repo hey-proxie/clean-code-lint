@@ -29,7 +29,8 @@ function isStatementOrAwaitOf(parent: TSESTree.Node, node: TSESTree.Node): boole
 
 /** The comments that touch `node`, nearest first: the run of comments in `sourceCode` above it with no blank line between. */
 function touchingComments(sourceCode: SourceCode, node: TSESTree.Node): Comment[] {
-  const nearestFirst = (sourceCode.getCommentsBefore(node as never) as Comment[]).slice().reverse();
+  const nearestFirst: Comment[] = [];
+  for (const comment of sourceCode.getCommentsBefore(node as never) as Comment[]) nearestFirst.unshift(comment);
   const startLineBelow = [node.loc.start.line, ...nearestFirst.map((comment) => comment.loc!.start.line)];
   const gap = nearestFirst.findIndex((comment, index) => comment.loc!.end.line < startLineBelow[index] - 1);
   return gap === -1 ? nearestFirst : nearestFirst.slice(0, gap);

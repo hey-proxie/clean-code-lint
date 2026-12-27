@@ -19,7 +19,7 @@ export default defineTypescriptRule({
       TSModuleDeclaration(node: unknown) {
         const declaration = asTs<TSESTree.TSModuleDeclaration>(node);
         if (declaration.id.type !== "Literal") return;
-        context.report({ node: declaration as never, messageId: "augmentation", data: { name: String(declaration.id.value) } });
+        context.report({ node: declaration as never, messageId: "augmentation", data: { name: declaration.id.value } });
       },
     };
   },

@@ -32,21 +32,31 @@ function bindingVisitors(check: NameCheck): Rule.RuleListener {
 }
 
 function functionVisitors(check: NameCheck): Rule.RuleListener {
-  const checkFunction = (node: unknown): void => asTs<TSESTree.FunctionLike>(node).params.forEach((param) => checkPattern(check, param));
+  const checkFunction = (node: unknown): void => {
+    for (const parameter of asTs<TSESTree.FunctionLike>(node).params) checkPattern(check, parameter);
+  };
   return { FunctionDeclaration: checkFunction, FunctionExpression: checkFunction, ArrowFunctionExpression: checkFunction };
 }
 
 function checkPattern(check: NameCheck, pattern: Node | null): void {
-  boundIdentifiers(pattern).forEach(check);
+  for (const identifier of boundIdentifiers(pattern)) check(identifier);
 }
 
 /** The identifiers `pattern` binds: `a`, `{ a, b: c }`, `[d, ...e]`, `f = 1`. */
 function boundIdentifiers(pattern: Node | null): TSESTree.Identifier[] {
-  if (!pattern) return [];
-  if (pattern.type === "Identifier") return [pattern];
-  if (pattern.type === "ObjectPattern") return pattern.properties.flatMap((property) => boundIdentifiers(property.type === "Property" ? property.value : property));
-  if (pattern.type === "ArrayPattern") return pattern.elements.flatMap((element) => boundIdentifiers(element));
-  return boundIdentifiers(wrappedPattern(pattern));
+  const target = unwrappedPattern(pattern);
+  if (!target) return [];
+  if (target.type === "Identifier") return [target];
+  if (target.type === "ObjectPattern") return target.properties.flatMap((property) => boundIdentifiers(property.type === "Property" ? property.value : property));
+  if (target.type === "ArrayPattern") return target.elements.flatMap((element) => boundIdentifiers(element));
+  return [];
+}
+
+/** The pattern under any default, rest or parameter-property wrappers of `pattern`. */
+function unwrappedPattern(pattern: Node | null): Node | null {
+  let target = pattern;
+  while (target && wrappedPattern(target)) target = wrappedPattern(target);
+  return target;
 }
 
 /** The pattern inside `pattern` when it is a rest element, a default value or a parameter property, or `null` for any other node. */
@@ -142,7 +152,7 @@ function isContainerName(name: string, word: Container): boolean {
 }
 
 function isLibraryContainer(name: string, word: Container): boolean {
-  return word === "Map" || word === "Set" ? LIBRARY_CONTAINERS[word].includes(name) : false;
+  return (word === "Map" || word === "Set") && LIBRARY_CONTAINERS[word].includes(name);
 }
 
 export default defineRule({

@@ -1,6 +1,6 @@
 import type { SourceCode } from "eslint";
 import { defineAiRule } from "../../lib/define-rule.ts";
-import { isDirectiveComment, isDocComment } from "../../lib/safe-fix.ts";
+import { isDirectiveComment, isDocComment as isDocumentComment } from "../../lib/safe-fix.ts";
 import { sourceComments } from "../../lib/comment-text.ts";
 import { shortQuote } from "../../lib/quote.ts";
 import type { Comment, Node } from "../../lib/ast.types.ts";
@@ -27,7 +27,7 @@ function narratingComments(sourceCode: SourceCode, firstCodeStart: number, allow
   const comments = sourceComments(sourceCode);
   const header = licenceHeader(comments, firstCodeStart);
   const isKept = (comment: Comment) => comment === header || isAllowed(comment, allow) || isEmptyBlockReason(sourceCode, comment)
-    || (isDocComment(comment) && isAttachedDoc(sourceCode, comment, firstCodeStart));
+    || (isDocumentComment(comment) && isAttachedDocument(sourceCode, comment, firstCodeStart));
   return comments.filter((comment) => !isKept(comment));
 }
 
@@ -58,7 +58,7 @@ function isEmptyBlockReason(sourceCode: SourceCode, comment: Comment): boolean {
  * Whether the doc `comment` documents something: it sits directly on a declaration of `sourceCode` outside any function
  * body, or it is the file's overview, before `firstCodeStart`. A doc comment between statements, or inside a function, narrates.
  */
-function isAttachedDoc(sourceCode: SourceCode, comment: Comment, firstCodeStart: number): boolean {
+function isAttachedDocument(sourceCode: SourceCode, comment: Comment, firstCodeStart: number): boolean {
   if (comment.range![1] <= firstCodeStart) return true;
   const next = sourceCode.getTokenAfter(comment as never, { includeComments: false });
   const declaration = next ? declarationStartingAt(sourceCode, next.range[0]) : null;

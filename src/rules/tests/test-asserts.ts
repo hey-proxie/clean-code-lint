@@ -105,14 +105,22 @@ function exitCall(context: Rule.RuleContext, walk: TestWalk, call: TSESTree.Call
  * `request(app).get("/").expect` is `["request", "get", "expect"]`. `null` when any part is computed or not a name.
  */
 function calleePath(callee: TSESTree.Node): string[] | null {
-  if (callee.type === "Identifier") return [callee.name];
-  if (callee.type === "CallExpression") return calleePath(callee.callee);
-  if (callee.type === "ChainExpression" || callee.type === "TSNonNullExpression") return calleePath(callee.expression);
-  if (callee.type === "MemberExpression" && !callee.computed && callee.property.type === "Identifier") {
-    const object = calleePath(callee.object);
-    return object && [...object, callee.property.name];
+  const target = unwrappedCallee(callee);
+  if (target.type === "Identifier") return [target.name];
+  if (target.type === "MemberExpression" && !target.computed && target.property.type === "Identifier") {
+    const object = calleePath(target.object);
+    return object && [...object, target.property.name];
   }
   return null;
+}
+
+/** The callee under any call, chain or non-null wrappers around `callee`: `a.b` in `a.b()` and in `a.b!()`. */
+function unwrappedCallee(callee: TSESTree.Node): TSESTree.Node {
+  let target = callee;
+  while (target.type === "CallExpression" || target.type === "ChainExpression" || target.type === "TSNonNullExpression") {
+    target = target.type === "CallExpression" ? target.callee : target.expression;
+  }
+  return target;
 }
 
 /** Modules whose every export is an assertion: `node:assert` and its forms, and chai. */
@@ -162,7 +170,7 @@ function requiredAssertionNames(id: TSESTree.Node, source: unknown): string[] {
   return id.properties.flatMap((property) => {
     if (property.type !== "Property" || property.computed || property.key.type !== "Identifier") return [];
     const local = property.value.type === "AssignmentPattern" ? property.value.left : property.value;
-    return local.type === "Identifier" && isAssertionExport(source, property.key.name) ? [local.name] : [];
+    return local.type === "Identifier" && isAssertionExport(source, property.key.name) ? local.name : [];
   });
 }
 
@@ -181,16 +189,19 @@ function importedAssertions(sourceCode: SourceCode, statement: TSESTree.ImportDe
 
 function importedName(specifier: TSESTree.ImportClause): string | null {
   if (specifier.type !== "ImportSpecifier") return null;
-  return specifier.imported.type === "Identifier" ? specifier.imported.name : String(specifier.imported.value);
+  return specifier.imported.type === "Identifier" ? specifier.imported.name : specifier.imported.value;
 }
 
 /** The identifier at the root of `callee`: `equal` in `equal(…)`, `strict` in `strict.equal(…)`, `a` in `a.ok(…)`. */
 function calleeRoot(callee: TSESTree.Node): TSESTree.Identifier | null {
-  if (callee.type === "Identifier") return callee;
-  if (callee.type === "MemberExpression") return calleeRoot(callee.object);
-  if (callee.type === "CallExpression") return calleeRoot(callee.callee);
-  if (callee.type === "ChainExpression" || callee.type === "TSNonNullExpression") return calleeRoot(callee.expression);
-  return null;
+  let target = callee;
+  while (target.type !== "Identifier") {
+    if (target.type === "MemberExpression") target = target.object;
+    else if (target.type === "CallExpression") target = target.callee;
+    else if (target.type === "ChainExpression" || target.type === "TSNonNullExpression") target = target.expression;
+    else return null;
+  }
+  return target;
 }
 
 /** The variable `name` refers to in `scope`, found from the innermost scope outwards. */
@@ -214,8 +225,7 @@ function wildcard(part: string): RegExp {
 }
 
 function isAssertion(path: string[], extra: NamePattern[]): boolean {
-  if (ASSERTION_PREFIX.test(path[0])) return true;
-  if (path.slice(1).some((name) => ASSERTION_PROPERTY.has(name))) return true;
+  if (ASSERTION_PREFIX.test(path[0]) || path.slice(1).some((name) => ASSERTION_PROPERTY.has(name))) return true;
   return extra.some((pattern) => matches(pattern, path));
 }
 

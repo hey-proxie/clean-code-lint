@@ -35,7 +35,7 @@ class SyncCalls {
 
   /** The blocking calls that sit inside an event handler. */
   inHandlers(): TSESTree.CallExpression[] {
-    return this.#syncCalls.filter((call) => enclosingFunctions(call).some((fn) => this.#handlers.has(fn)));
+    return this.#syncCalls.filter((call) => enclosingFunctions(call).some((functionNode) => this.#handlers.has(functionNode)));
   }
 }
 
@@ -55,7 +55,9 @@ export default defineNodeRule({
     const syncCalls = new SyncCalls();
     return {
       CallExpression: (node) => syncCalls.noteCall(context.sourceCode, asTs<TSESTree.CallExpression>(node)),
-      "Program:exit": () => syncCalls.inHandlers().forEach((call) => reportBlocking(context, call)),
+      "Program:exit"() {
+        for (const call of syncCalls.inHandlers()) reportBlocking(context, call);
+      },
     };
   },
 });

@@ -1,9 +1,9 @@
 import type { Rule, SourceCode } from "eslint";
 import { defineJsdocRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
-import { isDocComment } from "../../lib/safe-fix.ts";
+import { isDocComment as isDocumentComment } from "../../lib/safe-fix.ts";
 import type { Comment, Node } from "../../lib/ast.types.ts";
-import type { Binding, DocNames, Parameter, Signature } from "./jsdoc-names-every-parameter.types.ts";
+import type { Binding, DocumentNames, Parameter, Signature } from "./jsdoc-names-every-parameter.types.ts";
 
 const SIGNATURES = ["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression", "TSDeclareFunction", "TSEmptyBodyFunctionExpression", "TSMethodSignature"];
 
@@ -17,30 +17,30 @@ const EXPORTS = new Set(["ExportNamedDeclaration", "ExportDefaultDeclaration"]);
  * code span nor by an `@param` tag.
  */
 function unnamedBindings(sourceCode: SourceCode, signature: Signature): Binding[] {
-  const comment = docCommentOf(sourceCode, documentedNode(signature));
-  return comment ? unnamedIn(signature.params.map(parameterOf), docNames(comment)) : [];
+  const comment = documentCommentOf(sourceCode, documentedNode(signature));
+  return comment ? unnamedIn(signature.params.map(parameterOf), namesOf(comment)) : [];
 }
 
 /**
- * The bindings of `parameters` that `doc` does not name. A name starting with `_` is exempt. A destructured parameter is named
+ * The bindings of `parameters` that `documentNames` does not name. A name starting with `_` is exempt. A destructured parameter is named
  * whole by an `@param` whose name no parameter binds, taken in order: one such tag for each destructured parameter.
  */
-function unnamedIn(parameters: Parameter[], doc: DocNames): Binding[] {
-  const isNamed = (binding: Binding) => binding.name.startsWith("_") || doc.spans.has(binding.name) || doc.tags.includes(binding.name);
+function unnamedIn(parameters: Parameter[], documentNames: DocumentNames): Binding[] {
+  const isNamed = (binding: Binding) => binding.name.startsWith("_") || documentNames.spans.has(binding.name) || documentNames.tags.includes(binding.name);
   const bound = new Set(parameters.flatMap((parameter) => parameter.bindings.map((binding) => binding.name)));
-  let wholeTags = doc.tags.filter((tag) => !bound.has(tag)).length;
+  let wholeTags = documentNames.tags.filter((tag) => !bound.has(tag)).length;
   return parameters.flatMap((parameter) => {
     const unnamed = parameter.bindings.filter((binding) => !isNamed(binding));
-    if (unnamed.length === 0 || !parameter.destructured || wholeTags === 0) return unnamed;
+    if (wholeTags === 0 || unnamed.length === 0 || !parameter.destructured) return unnamed;
     wholeTags -= 1;
     return [];
   });
 }
 
 /** The doc comment `sourceCode` has directly before `node`, with nothing but blank space between; `null` when there is none. */
-function docCommentOf(sourceCode: SourceCode, node: Node): Comment | null {
+function documentCommentOf(sourceCode: SourceCode, node: Node): Comment | null {
   const comment = sourceCode.getCommentsBefore(node as never).at(-1);
-  return comment && isDocComment(comment) ? comment : null;
+  return comment && isDocumentComment(comment) ? comment : null;
 }
 
 /**
@@ -67,21 +67,21 @@ function withExport(node: Node): Node {
 }
 
 /** The names `comment` gives: its code spans' text, and the root name of each `@param` that has a description. */
-function docNames(comment: Comment): DocNames {
+function namesOf(comment: Comment): DocumentNames {
   const text = comment.value.split(/\r?\n/).map((line) => line.replace(/^\s*\*+ ?/, "")).join("\n");
-  const spans = [...text.matchAll(/(`+)([\s\S]*?[^`])\1(?!`)/g)].map((match) => match[2].trim().replace(/^\.\.\./, ""));
-  const tags = text.split(/^(?=[ \t]*@)/m).flatMap(describedParamName);
+  const spans = Array.from(text.matchAll(/(`+)([\s\S]*?[^`])\1(?!`)/g), (match) => match[2].trim().replace(/^\.\.\./, ""));
+  const tags = text.split(/^(?=[ \t]*@)/m).flatMap(describedParameterName);
   return { spans: new Set(spans), tags };
 }
 
 /** The root name the `@param` tag in `block` documents (`options` for `@param options.root`), when it has a description; else none. */
-function describedParamName(block: string): string[] {
+function describedParameterName(block: string): string[] {
   const tag = /^\s*@(?:param|arg|argument)\b\s*([\s\S]*)$/.exec(block);
   if (!tag) return [];
   const named = /^(\[[^\]]*\]|\S+)\s*([\s\S]*)$/.exec(withoutType(tag[1]));
   if (!named || named[2].replace(/^-\s*/, "").trim() === "") return [];
-  const root = named[1].replace(/^\[|\]$/g, "").replace(/=[\s\S]*$/, "").replace(/^\.\.\./, "");
-  return [root.split(".")[0]];
+  const root = named[1].replaceAll(/^\[|\]$/g, "").replace(/=[\s\S]*$/, "").replace(/^\.\.\./, "");
+  return [root.split(".", 1)[0]];
 }
 
 /** The rest of an `@param`'s `text` after its `{type}`, if it has one. */
@@ -89,25 +89,32 @@ function withoutType(text: string): string {
   if (!text.startsWith("{")) return text;
   let depth = 0;
   for (let index = 0; index < text.length; index += 1) {
-    depth += text[index] === "{" ? 1 : text[index] === "}" ? -1 : 0;
+    depth += text[index] === "{" ? 1 : (text[index] === "}" ? -1 : 0);
     if (depth === 0) return text.slice(index + 1).trimStart();
   }
   return "";
 }
 
-/** The bindings of `param`: one for a plain, default, rest or TypeScript parameter property, one per name a pattern binds; none for `this`. */
-function parameterOf(param: Node): Parameter {
-  const target = parameterTarget(param);
+/** The bindings of `parameter`: one for a plain, default, rest or TypeScript parameter property, one per name a pattern binds; none for `this`. */
+function parameterOf(parameter: Node): Parameter {
+  const target = parameterTarget(parameter);
   if (target.type === "Identifier") return { bindings: target.name === "this" ? [] : [{ name: target.name, node: target }], destructured: false };
   return { bindings: patternBindings(target), destructured: true };
 }
 
-/** The name or pattern under the default, rest or parameter-property wrapper of `param`. */
-function parameterTarget(param: Node): Node {
-  if (param.type === "TSParameterProperty") return parameterTarget(param.parameter);
-  if (param.type === "AssignmentPattern") return parameterTarget(param.left);
-  if (param.type === "RestElement") return parameterTarget(param.argument);
-  return param;
+/** The name or pattern under the default, rest or parameter-property wrapper of `parameter`. */
+function parameterTarget(parameter: Node): Node {
+  let target = parameter;
+  for (let inner = innerOf(target); inner; inner = innerOf(target)) target = inner;
+  return target;
+}
+
+/** The node a default, rest or parameter-property wrapper holds, or `null` when `node` is not such a wrapper. */
+function innerOf(node: Node): Node | null {
+  if (node.type === "TSParameterProperty") return node.parameter;
+  if (node.type === "AssignmentPattern") return node.left;
+  if (node.type === "RestElement") return node.argument;
+  return null;
 }
 
 /** Every name `pattern` binds, at any depth. */

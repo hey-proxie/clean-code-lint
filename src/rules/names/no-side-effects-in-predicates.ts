@@ -115,9 +115,8 @@ function predicateAffectedBy(identifier: TSESTree.Identifier, variable: Variable
 
 /** Whether writing to `variable` (or, for `property`, to one of its properties) from inside `predicate` reaches outside it. */
 function reachesOutside(variable: VariableT | null, predicate: FunctionNode, { property }: WriteTarget): boolean {
-  if (!variable) return true;
-  if (!within(asTs(variable.defs[0].name), predicate)) return true;
-  return property && variable.defs.some((def) => def.type === "Parameter" && asTs(def.node) === predicate);
+  if (!variable || !within(asTs(variable.defs[0].name), predicate)) return true;
+  return property && variable.defs.some((definition) => definition.type === "Parameter" && asTs(definition.node) === predicate);
 }
 
 function within(node: Node, outer: Node): boolean {

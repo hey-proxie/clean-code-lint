@@ -73,11 +73,11 @@ export default defineAiRule({
   create(context) {
     const sourceCode = context.sourceCode;
     function check(node: unknown) {
-      const fn = asTs<FunctionNode>(node);
-      if (fn.body?.type !== "BlockStatement" || fn.body.body.length !== 1) return;
-      const [statement] = fn.body.body;
-      const placeholder = isPlaceholderThrow(statement) || (returnsStubValue(statement) && hasStubMarker(sourceCode, fn.body));
-      if (placeholder && !isInStandInClass(fn)) context.report({ node: node as never, messageId: "stubImplementation" });
+      const functionNode = asTs<FunctionNode>(node);
+      if (functionNode.body?.type !== "BlockStatement" || functionNode.body.body.length !== 1) return;
+      const [statement] = functionNode.body.body;
+      const isPlaceholder = isPlaceholderThrow(statement) || (returnsStubValue(statement) && hasStubMarker(sourceCode, functionNode.body));
+      if (isPlaceholder && !isInStandInClass(functionNode)) context.report({ node: node as never, messageId: "stubImplementation" });
     }
     return { FunctionDeclaration: check, FunctionExpression: check, ArrowFunctionExpression: check };
   },
