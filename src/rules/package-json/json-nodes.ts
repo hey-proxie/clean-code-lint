@@ -8,7 +8,10 @@ export function rootOf(program: JsonProgram): JsonValue | undefined {
 
 /** The property `name` of `object`, the last one when it is written twice, as `JSON.parse` reads it. */
 export function propertyOf(object: JsonValue | undefined, name: string): JsonProperty | undefined {
-  return object?.properties?.filter((property) => keyOf(property) === name).at(-1);
+  const properties = object?.properties ?? [];
+  let found: JsonProperty | undefined;
+  for (const property of properties) if (keyOf(property) === name) found = property;
+  return found;
 }
 
 export function keyOf(property: JsonProperty): string {

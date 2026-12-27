@@ -1,7 +1,7 @@
 import { runRuleTests } from "../../testing/run-rule-tests.ts";
 import rule from "./jsdoc-names-every-parameter.ts";
 
-const unnamed = (fn: string, name: string) => ({ messageId: "unnamed", data: { function: fn, name } });
+const unnamed = (functionName: string, name: string) => ({ messageId: "unnamed", data: { function: functionName, name } });
 
 runRuleTests("jsdoc-names-every-parameter", rule, {
   valid: [

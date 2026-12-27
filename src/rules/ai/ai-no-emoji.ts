@@ -52,7 +52,7 @@ export default defineAiRule<[Options]>({
 function commentAndStringVisitors(sourceCode: SourceCode, checkRange: RangeCheck, options: Options): Rule.RuleListener {
   const checkNode = (node: unknown) => checkRange(asTs(node).range);
   return {
-    Program: () => sourceCode.getAllComments().forEach((comment) => checkRange(comment.range!)),
+    Program() { for (const comment of sourceCode.getAllComments()) checkRange(comment.range!); },
     Literal(node) {
       if (typeof asTs<TSESTree.Literal>(node).value === "string") checkNode(node);
     },

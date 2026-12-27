@@ -15,8 +15,8 @@ function isCheckedOneLetterBinding(variable: VariableT): boolean {
 
 /** Whether `variable` is the `e` that by convention names the error in a `catch`. */
 function isAllowed(variable: VariableT): boolean {
-  const def = variable.defs[0];
-  return def.type === "CatchClause" && variable.name === "e";
+  const definition = variable.defs[0];
+  return definition.type === "CatchClause" && variable.name === "e";
 }
 
 /** Reports through `context` the one-letter name of `variable` when it is exported, at the top level, or in a scope longer than `maxLines`. */
@@ -24,13 +24,14 @@ function reportOneLetterName(context: Rule.RuleContext, variable: VariableT, max
   const node = asTs(variable.defs[0].name) as never;
   const data = { name: variable.name, max: String(maxLines) };
   const scope = variable.scope;
+  const lines = lineSpan(asTs(scope.block));
   if (isExported(variable)) context.report({ node, messageId: "exported", data });
   else if (scope.type === "module" || scope.type === "global") context.report({ node, messageId: "topLevel", data });
-  else if (lineSpan(asTs(scope.block)) > maxLines) context.report({ node, messageId: "longScope", data: { ...data, lines: String(lineSpan(asTs(scope.block))) } });
+  else if (lines > maxLines) context.report({ node, messageId: "longScope", data: { ...data, lines: String(lines) } });
 }
 
 function isExported(variable: VariableT): boolean {
-  return variable.defs.some((def) => isExportedDeclaration(asTs(def.name))) || variableIdentifiers(variable).some(isInImportOrExport);
+  return variable.defs.some((definition) => isExportedDeclaration(asTs(definition.name))) || variableIdentifiers(variable).some(isInImportOrExport);
 }
 
 export default defineRule<Options>({
@@ -65,7 +66,8 @@ export default defineRule<Options>({
     const maxLines = (context.options[0] as Options[0] | undefined)?.maxLines ?? DEFAULT_MAX_LINES;
     return {
       "Program:exit"() {
-        for (const variable of declaredVariables(context.sourceCode).filter(isCheckedOneLetterBinding)) reportOneLetterName(context, variable, maxLines);
+        const variables = declaredVariables(context.sourceCode).filter(isCheckedOneLetterBinding);
+        for (const variable of variables) reportOneLetterName(context, variable, maxLines);
       },
     };
   },

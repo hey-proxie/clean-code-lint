@@ -10,8 +10,8 @@ const MUTATING_METHODS = new Set(["push", "pop", "shift", "unshift", "splice", "
 
 /** The state value `declarator` binds, when it is `const [state, setState] = useState(…)` or `useReducer(…)`: the identifier it is bound to. */
 function stateBinding(declarator: TSESTree.VariableDeclarator): TSESTree.Identifier | null {
-  if (declarator.parent.type !== "VariableDeclaration" || declarator.parent.kind !== "const") return null;
-  if (declarator.id.type !== "ArrayPattern" || !hookCalled(declarator.init, STATE_HOOKS)) return null;
+  const isConstDeclaration = declarator.parent.type === "VariableDeclaration" && declarator.parent.kind === "const";
+  if (!isConstDeclaration || declarator.id.type !== "ArrayPattern" || !hookCalled(declarator.init, STATE_HOOKS)) return null;
   const [state] = declarator.id.elements;
   return state?.type === "Identifier" ? state : null;
 }
@@ -19,7 +19,8 @@ function stateBinding(declarator: TSESTree.VariableDeclarator): TSESTree.Identif
 /** Reports in `context` each write through `state`, the state value `declarator` binds. */
 function reportMutations(context: Rule.RuleContext, declarator: Rule.Node, state: TSESTree.Identifier): void {
   const variable = context.sourceCode.getDeclaredVariables(declarator).find((declared) => declared.name === state.name);
-  for (const reference of variable?.references ?? []) {
+  const references = variable?.references ?? [];
+  for (const reference of references) {
     const written = writtenMember(reference);
     if (written) context.report({ node: written.member as never, messageId: "mutated", data: { name: state.name, mutation: written.mutation } });
   }
