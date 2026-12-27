@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { Linter } from "eslint";
 import unicorn from "eslint-plugin-unicorn";
 import plugin from "../src/index.ts";
+import { TEST_FILES } from "../src/configs.ts";
 import { recommended as oxlintRecommended } from "../src/oxlint.ts";
 import { BROWSER_RULES, NEWER_NODE_RULES, NODE_UNICORN_RULES, OXLINT_NATIVE_DEFAULTS, UNICORN_RULES, UNICORN_SETTINGS, UNICORN_TYPE_CHECKED_RULES, unicornSettings } from "../src/unicorn-rules.ts";
 import { nativeUnicornDefaults, readme, unicornCatalog, rulesOf, tableCells } from "./plugin-support.ts";
@@ -101,7 +102,8 @@ describe("the rules of eslint-plugin-unicorn in recommended", () => {
   });
 
   it("both linters turn on the same rules with the same settings, and none is a rule the package has under another name", () => {
-    const eslint = Object.entries(rulesOf(plugin.configs.recommended)).filter(([name]) => name.startsWith("unicorn/"));
+    const outsideTests = plugin.configs.recommended.filter(({ files }) => files !== TEST_FILES);
+    const eslint = Object.entries(rulesOf(outsideTests)).filter(([name]) => name.startsWith("unicorn/"));
     assert.deepEqual(eslint, Object.entries(UNICORN_SETTINGS).map(([name, setting]) => [`unicorn/${name}`, setting]));
     const oxlint = Object.entries(oxlintRecommended.rules).filter(([name]) => name.startsWith("unicorn-js/"));
     assert.deepEqual(oxlint, Object.entries(UNICORN_SETTINGS).map(([name, setting]) => [`unicorn-js/${name}`, setting]));
@@ -224,5 +226,36 @@ describe("the catalog of eslint-plugin-unicorn's rules", () => {
       assert.deepEqual([rows[0][3], rows[1][2]], [String(names.length), String(names.length)], entry);
     }
     assert.match(readme, new RegExp(`${Object.keys(UNICORN_SETTINGS).length} rules of \`eslint-plugin-unicorn\``));
+  });
+});
+
+describe("a global swapped in a test", () => {
+  const SWAPS_FETCH = "globalThis.fetch = () => { throw new Error(\"no network\"); };\nexport {};\n";
+  const RULE = "no-global-object-property-assignment";
+  const files = { "src/swap.ts": SWAPS_FETCH, "src/swap.test.ts": SWAPS_FETCH };
+
+  function swapsReported(reports: Report[]): string[] {
+    const reported = Object.entries(unicornReports(reports));
+    return reported.filter(([, rules]) => rules.some((rule) => rule.endsWith(`/${RULE}`))).map(([file]) => file);
+  }
+
+  it("ESLint: is reported in the code and not in the test file", async () => {
+    const work = workDirectory({ ...files, "eslint.config.js": readmeBlock("eslint") });
+    try {
+      const reports = await runEslintWithConfigFile(work.dir);
+      assert.deepEqual(swapsReported(reports), ["src/swap.ts"]);
+    } finally {
+      work.dispose();
+    }
+  });
+
+  it("Oxlint: is reported in the code and not in the test file", () => {
+    const work = workDirectory(files);
+    try {
+      const reports = runOxlint(work.dir, [], readmeBlock("oxlint"));
+      assert.deepEqual(swapsReported(reports), ["src/swap.ts"]);
+    } finally {
+      work.dispose();
+    }
   });
 });

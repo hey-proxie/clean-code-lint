@@ -51,7 +51,7 @@ export default [...cleanCode.configs.recommended];
 
 In a project whose `package.json` does not say `"type": "module"`, name the file `eslint.config.mjs`.
 
-`recommended` applies to `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.mts`, `.cts` and `.tsx` files. Three rules apply to test files only: `*.test.*`, `*.spec.*` and files under `__tests__/`.
+`recommended` applies to `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.mts`, `.cts` and `.tsx` files. Three rules apply to test files only: `*.test.*`, `*.spec.*` and files under `__tests__/`. Two rules are off in those files: `max-lines-per-function` and `unicorn/no-global-object-property-assignment`.
 
 ### With type information
 
