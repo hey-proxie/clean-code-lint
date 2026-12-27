@@ -17,7 +17,7 @@ export function blockOf(sourceCode: SourceCode, first: Node, last: Node = first)
   const leading = leadingComments(sourceCode, first);
   const trailing = trailingComments(sourceCode, last);
   const start = leading.length > 0 ? (leading[0].range as Range)[0] : first.range[0];
-  const end = trailing.length > 0 ? (trailing[trailing.length - 1].range as Range)[1] : last.range[1];
+  const end = trailing.length > 0 ? (trailing.at(-1)!.range as Range)[1] : last.range[1];
   const lines = wholeLinesRange(sourceCode.text, start, end);
   if (!lines) return null;
   const firstToken = sourceCode.getFirstToken(first as never) as Token;
@@ -51,8 +51,7 @@ function isAttached(sourceCode: SourceCode, comment: Comment, below: number): bo
   const text = sourceCode.text;
   const [start, end] = comment.range as Range;
   const lineStart = text.lastIndexOf("\n", start - 1) + 1;
-  if (text.slice(lineStart, start).trim() !== "") return false;
-  if (/\n[ \t]*\r?\n/.test(text.slice(end, below))) return false;
+  if (text.slice(lineStart, start).trim() !== "" || /\n[ \t]*\r?\n/.test(text.slice(end, below))) return false;
   return !isDirectiveComment(comment) || NEXT_LINE_DIRECTIVE.test(comment.value);
 }
 
@@ -77,10 +76,10 @@ export function removeBlock(fixer: Rule.RuleFixer, sourceCode: SourceCode, block
 function surplusBlankLine(sourceCode: SourceCode, [start, after]: Range): SurplusBlankLine | null {
   const text = sourceCode.text;
   const above = start > 0 ? previousLineStart(text, start) : -1;
-  const blankAbove = above !== -1 && isBlankLine(text, above);
-  const gapOrBraceAbove = blankAbove || besideBrace(sourceCode, start, "{");
-  if (isBlankLine(text, after) && gapOrBraceAbove) return { range: [after, text.indexOf("\n", after) + 1], isAbove: false };
-  if (blankAbove && besideBrace(sourceCode, after, "}")) return { range: [above, start], isAbove: true };
+  const isBlankAbove = above !== -1 && isBlankLine(text, above);
+  const hasGapOrBraceAbove = isBlankAbove || besideBrace(sourceCode, start, "{");
+  if (hasGapOrBraceAbove && isBlankLine(text, after)) return { range: [after, text.indexOf("\n", after) + 1], isAbove: false };
+  if (isBlankAbove && besideBrace(sourceCode, after, "}")) return { range: [above, start], isAbove: true };
   return null;
 }
 
@@ -110,8 +109,8 @@ export function endOfLineAfter(sourceCode: SourceCode, node: Node): number | nul
   const lineEnd = newline === -1 ? text.length : newline;
   const next = sourceCode.getTokenAfter(node as never) as Token | null;
   if (next && next.range[0] < lineEnd) return null;
-  const spills = trailingComments(sourceCode, node).some((comment) => (comment.range as Range)[1] > lineEnd);
-  return spills ? null : lineEnd;
+  const isSpilling = trailingComments(sourceCode, node).some((comment) => (comment.range as Range)[1] > lineEnd);
+  return isSpilling ? null : lineEnd;
 }
 
 /**
@@ -152,7 +151,7 @@ export function guardedBefore(sourceCode: SourceCode, block: Block, next: Token 
 export function mergeAdjacent(sourceCode: SourceCode, blocks: Block[]): Block[] {
   const merged: Block[] = [];
   for (const block of blocks) {
-    const last = merged[merged.length - 1];
+    const last = merged.at(-1);
     if (last && sourceCode.text.slice(last.lines[1], block.lines[0]).trim() === "") {
       merged[merged.length - 1] = { range: [last.range[0], block.range[1]], lines: [last.lines[0], block.lines[1]], firstToken: last.firstToken, lastToken: block.lastToken };
     } else {
@@ -183,7 +182,7 @@ export function crossesDirective(sourceCode: SourceCode, blocks: Block[], to: nu
  * directive inside `block`, which would cover other code once moved.
  */
 function blocksMove(directive: Comment, block: Block, blocks: Block[]): boolean {
-  return inside(directive, blocks) ? inside(directive, [block]) && REGION_DIRECTIVE.test(directive.value) : true;
+  return !inside(directive, blocks) || (inside(directive, [block]) && REGION_DIRECTIVE.test(directive.value));
 }
 
 function inside(comment: Comment, blocks: Block[]): boolean {

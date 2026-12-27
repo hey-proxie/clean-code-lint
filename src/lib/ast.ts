@@ -6,7 +6,7 @@ import type { TSESTree } from "@typescript-eslint/types";
 import type { SourceCode } from "eslint";
 import type { FunctionNode, Node } from "./ast.types.ts";
 
-export type { TSESTree };
+export type { TSESTree } from "@typescript-eslint/types";
 
 /** ESLint's listener types use ESTree's nodes, which have no TS members; rules read each such `node` as typescript-eslint's. */
 export function asTs<T extends Node = Node>(node: unknown): T {

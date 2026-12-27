@@ -5,14 +5,18 @@ import { runRuleTests } from "../testing/run-rule-tests.ts";
 import { continuesStatement, isDirectiveComment, removeComment, removeRange } from "./safe-fix.ts";
 import type { Comment, Token } from "./ast.types.ts";
 
+const LINE_SEPARATOR = "\u{2028}";
+const PARAGRAPH_SEPARATOR = "\u{2029}";
+
 /** A rule that deletes every comment that is not a directive with `removeComment`, to test the helper under both linters. */
-const removeEveryComment: Rule.RuleModule = {
+const everyCommentRule: Rule.RuleModule = {
   meta: { type: "suggestion", fixable: "code", schema: [], messages: { comment: "comment" } },
   create(context) {
     const sourceCode = context.sourceCode;
     return {
       Program() {
-        for (const comment of sourceCode.getAllComments().filter(isRemovable)) {
+        const removable = sourceCode.getAllComments().filter(isRemovable);
+        for (const comment of removable) {
           context.report({ loc: comment.loc!, messageId: "comment", fix: (fixer) => removeComment(fixer, sourceCode, comment) });
         }
       },
@@ -26,7 +30,7 @@ function isRemovable(comment: Comment): boolean {
   return !isDirectiveComment(comment);
 }
 
-runRuleTests("safe-fix removeComment", removeEveryComment, {
+runRuleTests("safe-fix removeComment", everyCommentRule, {
   valid: [
     "// eslint-disable-next-line no-console\nconsole.log(1);",
     "const x = /* #__PURE__ */ make();",
@@ -54,14 +58,14 @@ runRuleTests("safe-fix removeComment", removeEveryComment, {
     },
     {
       name: "a block comment holding U+2028 is a line break too",
-      code: "function f() { return /* a\u2028b */ 43 }",
+      code: "function f() { return /* a" + LINE_SEPARATOR + "b */ 43 }",
       output: "function f() { return \n 43 }",
       errors: 1,
       behaviour: "f()",
     },
     {
       name: "a block comment holding U+2029 is a line break too",
-      code: "function f() { return /* a\u2029b */ 44 }",
+      code: "function f() { return /* a" + PARAGRAPH_SEPARATOR + "b */ 44 }",
       output: "function f() { return \n 44 }",
       errors: 1,
       behaviour: "f()",
@@ -98,7 +102,7 @@ runRuleTests("safe-fix removeComment", removeEveryComment, {
 });
 
 /** A rule that removes every class member named `gone` with `removeRange`, to test the `;` guard under both linters. */
-const removeGoneMembers: Rule.RuleModule = {
+const goneMembersRule: Rule.RuleModule = {
   meta: { type: "suggestion", fixable: "code", schema: [], messages: { gone: "gone" } },
   create(context) {
     const sourceCode = context.sourceCode;
@@ -111,7 +115,7 @@ const removeGoneMembers: Rule.RuleModule = {
   },
 };
 
-runRuleTests("safe-fix removeRange", removeGoneMembers, {
+runRuleTests("safe-fix removeRange", goneMembersRule, {
   valid: ["class A {\n  x = 2;\n  in() { return 1 }\n}"],
   invalid: [
     {
@@ -131,8 +135,10 @@ runRuleTests("safe-fix removeRange", removeGoneMembers, {
   ],
 });
 
+/** A token of the given `type` and `value`. */
+const token = (type: string, value: string) => ({ type, value }) as Token;
+
 describe("continuesStatement", () => {
-  const token = (type: string, value: string) => ({ type, value }) as Token;
   it("treats `in` and `instanceof` after code without `;` as continuing it", () => {
     for (const type of ["Keyword", "Identifier"]) {
       assert.equal(continuesStatement(token("Numeric", "2"), token(type, "in")), true);

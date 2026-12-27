@@ -84,6 +84,8 @@ const typescript: Linter.Config[] = [
   { name: `${PLUGIN_PREFIX}/typescript/typescript`, files: TS_FILES, languageOptions: { parser: tseslint.parser as Linter.Parser } },
 ];
 
+const oldestNode = oldestNodeOf(process.cwd());
+
 /**
  * EXT-01 to EXT-11 on every file, from `eslint-plugin-unicorn`, and the rules for newer Node versions that the project ESLint runs
  * in supports.
@@ -92,7 +94,7 @@ const unicornEntry: Linter.Config = {
   name: `${PLUGIN_PREFIX}/recommended/unicorn`,
   files: ALL_FILES,
   plugins: { unicorn },
-  rules: pluginSettings("unicorn", unicornSettings(oldestNodeOf(process.cwd()))) as Linter.RulesRecord,
+  rules: pluginSettings("unicorn", unicornSettings(oldestNode)) as Linter.RulesRecord,
 };
 
 const recommended: Linter.Config[] = [...core, ...typescript, unicornEntry];

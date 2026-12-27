@@ -9,7 +9,7 @@ export interface FunctionUsage {
 }
 
 /** Called when a walk leaves a function, with what the function used. */
-export type FunctionExit = (fn: FunctionNode, usage: FunctionUsage) => void;
+export type FunctionExit = (functionNode: FunctionNode, usage: FunctionUsage) => void;
 
 /** A function being walked, with what its body has used so far. */
 export interface TrackedFunction {
