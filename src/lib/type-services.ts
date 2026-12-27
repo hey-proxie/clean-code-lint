@@ -81,22 +81,23 @@ function modifierTexts(declaration: ts.Node): string[] {
 /** Whether `symbol` extends or implements `ancestor`, directly or through other types, as `checker` resolves them. */
 export function inheritsFrom(checker: ts.TypeChecker, symbol: ts.Symbol, ancestor: ts.Symbol): boolean {
   const seen = new Set<ts.Symbol>();
-  const reaches = (current: ts.Symbol): boolean => {
+  const hasAncestor = (current: ts.Symbol): boolean => {
     if (seen.has(current)) return false;
     seen.add(current);
     return directSupertypes(checker, current).some((base) => {
       const baseSymbol = base.getSymbol();
-      return baseSymbol !== undefined && (baseSymbol === ancestor || reaches(baseSymbol));
+      return baseSymbol !== undefined && (baseSymbol === ancestor || hasAncestor(baseSymbol));
     });
   };
-  return reaches(symbol);
+  return hasAncestor(symbol);
 }
 
 /** The direct supertypes of the class `symbol`, as `checker` resolves them: what it `extends` and `implements` (an interface: what it `extends`). */
 export function directSupertypes(checker: ts.TypeChecker, symbol: ts.Symbol): ts.Type[] {
   const declared = checker.getDeclaredTypeOfSymbol(symbol);
   const bases: ts.Type[] = declared.isClassOrInterface() ? [...checker.getBaseTypes(declared)] : [];
-  for (const declaration of symbol.getDeclarations() ?? []) bases.push(...heritageTypes(checker, declaration));
+  const declarations = symbol.getDeclarations() ?? [];
+  for (const declaration of declarations) bases.push(...heritageTypes(checker, declaration));
   return bases;
 }
 

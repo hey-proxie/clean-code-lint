@@ -4,7 +4,7 @@
  * of the reason. Rules are written against the rule API ESLint and Oxlint share (ADR 0002), so `create` sees only
  * `context.sourceCode`, `context.options`, `context.report` and the visitor object.
  */
-import type { AiPattern, AiRuleSpec, CleanCodeDocs, CleanCodeRule, LanguageRuleSpec, MessageSpec, MessageWriter, RuleSpec, SpecBase } from "./define-rule.types.ts";
+import type { AiPattern, AiRuleSpec, CleanCodeDocumentation, CleanCodeRule, LanguageRuleSpec, MessageSpec, MessageWriter, RuleSpec, SpecBase } from "./define-rule.types.ts";
 
 export const PACKAGE_NAME = "@hey-proxie/clean-code-lint";
 
@@ -27,14 +27,14 @@ export const JSDOC_RULE_PREFIX = "jsdoc-";
 export const PACKAGE_JSON_RULE_PREFIX = "package-json-";
 
 export function defineRule<Options extends unknown[]>(spec: RuleSpec<Options>): CleanCodeRule {
-  const docs: CleanCodeDocs = {
+  const documentation: CleanCodeDocumentation = {
     description: spec.description,
-    url: docsUrl(spec.name),
+    url: documentationUrl(spec.name),
     requiresTypeChecking: spec.requiresTypeChecking ?? false,
     why: spec.why,
     source: spec.source,
   };
-  return buildRule(spec, docs, (message) => reasonedMessage(message, spec.why));
+  return buildRule(spec, documentation, (message) => reasonedMessage(message, spec.why));
 }
 
 /** The text of `message`: its problem, then its own reason or else the rule's `why`, then its refactor. */
@@ -43,13 +43,13 @@ export function reasonedMessage(message: MessageSpec, why: string): string {
 }
 
 /** Where the doc page of rule `ruleName` is served from: the published package's own `docs/rules/`, so the link moves with the package. */
-export function docsUrl(ruleName: string): string {
+export function documentationUrl(ruleName: string): string {
   return `https://unpkg.com/${PACKAGE_NAME}/docs/rules/${ruleName}.md`;
 }
 
 export function defineAiRule<Options extends unknown[]>(spec: AiRuleSpec<Options>): CleanCodeRule {
-  const docs: CleanCodeDocs = { description: spec.description, url: aiDocsUrl(spec.name), requiresTypeChecking: false, pattern: spec.pattern };
-  return buildRule(spec, docs, (message) => aiMessage(message, spec.pattern));
+  const documentation: CleanCodeDocumentation = { description: spec.description, url: aiDocumentationUrl(spec.name), requiresTypeChecking: false, pattern: spec.pattern };
+  return buildRule(spec, documentation, (message) => aiMessage(message, spec.pattern));
 }
 
 /** The text of the `ai` rule's `message`: its problem, then the AI `pattern` and its harm, then its refactor. */
@@ -58,64 +58,64 @@ export function aiMessage(message: MessageSpec, pattern: AiPattern): string {
 }
 
 /** Where the doc page of the `ai` rule `ruleName` is served from. */
-export function aiDocsUrl(ruleName: string): string {
+export function aiDocumentationUrl(ruleName: string): string {
   return `https://unpkg.com/${PACKAGE_NAME}/docs/rules/ai/${ruleName}.md`;
 }
 
 export function defineTypescriptRule<Options extends unknown[]>(spec: LanguageRuleSpec<Options>): CleanCodeRule {
-  return defineLanguageRule(spec, typescriptDocsUrl(spec.name));
+  return defineLanguageRule(spec, typescriptDocumentationUrl(spec.name));
 }
 
 /** Where the doc page of the `typescript` rule `ruleName` is served from. */
-export function typescriptDocsUrl(ruleName: string): string {
+export function typescriptDocumentationUrl(ruleName: string): string {
   return `https://unpkg.com/${PACKAGE_NAME}/docs/rules/typescript/${ruleName}.md`;
 }
 
 export function defineNodeRule<Options extends unknown[]>(spec: LanguageRuleSpec<Options>): CleanCodeRule {
-  return defineLanguageRule(spec, nodeDocsUrl(spec.name));
+  return defineLanguageRule(spec, nodeDocumentationUrl(spec.name));
 }
 
 /** Where the doc page of the `node` rule `ruleName` is served from. */
-export function nodeDocsUrl(ruleName: string): string {
+export function nodeDocumentationUrl(ruleName: string): string {
   return `https://unpkg.com/${PACKAGE_NAME}/docs/rules/node/${ruleName}.md`;
 }
 
 export function defineReactRule<Options extends unknown[]>(spec: LanguageRuleSpec<Options>): CleanCodeRule {
-  return defineLanguageRule(spec, reactDocsUrl(spec.name));
+  return defineLanguageRule(spec, reactDocumentationUrl(spec.name));
 }
 
 /** Where the doc page of the `react` rule `ruleName` is served from. */
-export function reactDocsUrl(ruleName: string): string {
+export function reactDocumentationUrl(ruleName: string): string {
   return `https://unpkg.com/${PACKAGE_NAME}/docs/rules/react/${ruleName}.md`;
 }
 
 export function defineJsdocRule<Options extends unknown[]>(spec: LanguageRuleSpec<Options>): CleanCodeRule {
-  return defineLanguageRule(spec, jsdocDocsUrl(spec.name));
+  return defineLanguageRule(spec, jsdocDocumentationUrl(spec.name));
 }
 
 /** Where the doc page of the `jsdoc` rule `ruleName` is served from. */
-export function jsdocDocsUrl(ruleName: string): string {
+export function jsdocDocumentationUrl(ruleName: string): string {
   return `https://unpkg.com/${PACKAGE_NAME}/docs/rules/jsdoc/${ruleName}.md`;
 }
 
 export function definePackageJsonRule<Options extends unknown[]>(spec: LanguageRuleSpec<Options>): CleanCodeRule {
-  return defineLanguageRule(spec, packageJsonDocsUrl(spec.name));
+  return defineLanguageRule(spec, packageJsonDocumentationUrl(spec.name));
 }
 
 /** Where the doc page of the `package-json` rule `ruleName` is served from. */
-export function packageJsonDocsUrl(ruleName: string): string {
+export function packageJsonDocumentationUrl(ruleName: string): string {
   return `https://unpkg.com/${PACKAGE_NAME}/docs/rules/package-json/${ruleName}.md`;
 }
 
 function defineLanguageRule<Options extends unknown[]>(spec: LanguageRuleSpec<Options>, url: string): CleanCodeRule {
-  const docs: CleanCodeDocs = { description: spec.description, url, requiresTypeChecking: false, why: spec.why, source: spec.source };
-  return buildRule(spec, docs, (message) => reasonedMessage(message, spec.why));
+  const documentation: CleanCodeDocumentation = { description: spec.description, url, requiresTypeChecking: false, why: spec.why, source: spec.source };
+  return buildRule(spec, documentation, (message) => reasonedMessage(message, spec.why));
 }
 
-function buildRule<Options extends unknown[]>(spec: SpecBase<Options>, docs: CleanCodeDocs, write: MessageWriter): CleanCodeRule {
+function buildRule<Options extends unknown[]>(spec: SpecBase<Options>, documentation: CleanCodeDocumentation, write: MessageWriter): CleanCodeRule {
   const messages = Object.fromEntries(Object.entries(spec.messages).map(([id, message]) => [id, write(message)]));
   return {
-    meta: { type: spec.type, docs, messages, schema: spec.schema ?? [], ...optionalMeta(spec) },
+    meta: { type: spec.type, docs: documentation, messages, schema: spec.schema ?? [], ...optionalMeta(spec) },
     create: spec.create,
   };
 }

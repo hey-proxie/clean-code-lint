@@ -59,18 +59,18 @@ export interface AiRuleSpec<Options extends unknown[] = unknown[]> extends Omit<
 /** A `typescript`, `node`, `react`, `jsdoc` or `package-json` rule: report-only, like an `ai` rule. */
 export type LanguageRuleSpec<Options extends unknown[] = unknown[]> = Omit<RuleSpec<Options>, "fixable" | "requiresTypeChecking">;
 
-export interface DocsBase {
+export interface DocumentationBase {
   description: string;
   url: string;
   requiresTypeChecking: boolean;
 }
 
 /** An `ai` rule's docs carry its pattern, and every other rule's its reason and its source. */
-export type CleanCodeDocs =
-  | (DocsBase & { why: string; source: RuleSource; pattern?: never })
-  | (DocsBase & { pattern: AiPattern; why?: never; source?: never });
+export type CleanCodeDocumentation =
+  | (DocumentationBase & { why: string; source: RuleSource; pattern?: never })
+  | (DocumentationBase & { pattern: AiPattern; why?: never; source?: never });
 
-export type CleanCodeRule = Rule.RuleModule & { meta: Rule.RuleMetaData & { docs: CleanCodeDocs } };
+export type CleanCodeRule = Rule.RuleModule & { meta: Rule.RuleMetaData & { docs: CleanCodeDocumentation } };
 
 /** Writes the text of one message. */
 export type MessageWriter = (message: MessageSpec) => string;

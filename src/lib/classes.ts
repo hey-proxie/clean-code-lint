@@ -18,7 +18,7 @@ export function thisMemberName(expression: TSESTree.Node | null): string | null 
 
 /** Whether `expression` is `this`, also behind `as`, `satisfies`, `!` or an angle-bracket assertion (`return this as this`). */
 export function isThis(expression: TSESTree.Node | null): boolean {
-  return expression ? unwrapTs(expression).type === "ThisExpression" : false;
+  return Boolean(expression) && unwrapTs(expression!).type === "ThisExpression";
 }
 
 /** The name of a member `key`: `x`, `"x"`, or `#x` for a private name; a `computed` key has one only as a string literal. */
@@ -58,7 +58,7 @@ export function isPrivateField(member: ClassMember): boolean {
 /** The TypeScript parameter properties of the constructor in class `body` (`constructor(private x: number)`). */
 export function parameterProperties(body: TSESTree.ClassBody): TSESTree.TSParameterProperty[] {
   const constructor = constructorOf(body);
-  return (constructor?.params ?? []).filter((param): param is TSESTree.TSParameterProperty => param.type === "TSParameterProperty");
+  return (constructor?.params ?? []).filter((parameter): parameter is TSESTree.TSParameterProperty => parameter.type === "TSParameterProperty");
 }
 
 /** The constructor of class `body`, if it has one with a body. */
@@ -69,28 +69,28 @@ export function constructorOf(body: TSESTree.ClassBody): TSESTree.FunctionExpres
   return null;
 }
 
-export function parameterPropertyName(param: TSESTree.TSParameterProperty): string | null {
-  const binding = param.parameter.type === "AssignmentPattern" ? param.parameter.left : param.parameter;
+export function parameterPropertyName(parameter: TSESTree.TSParameterProperty): string | null {
+  const binding = parameter.parameter.type === "AssignmentPattern" ? parameter.parameter.left : parameter.parameter;
   return binding.type === "Identifier" ? binding.name : null;
 }
 
-/** Whether the method `fn` is a fluent setter: it returns, and every `return` returns `this` (also `this as this`, `this!`). */
-export function returnsOnlyThis(fn: FunctionNode): boolean {
-  const values = returnedValues(fn);
+/** Whether the method `functionNode` is a fluent setter: it returns, and every `return` returns `this` (also `this as this`, `this!`). */
+export function returnsOnlyThis(functionNode: FunctionNode): boolean {
+  const values = returnedValues(functionNode);
   return values.length > 0 && values.every(isThis);
 }
 
-/** The values `fn` returns: each `return`'s argument, or the body of an arrow function with an expression body. */
-export function returnedValues(fn: FunctionNode): Array<TSESTree.Expression | null> {
-  if (fn.body && fn.body.type !== "BlockStatement") return [fn.body];
-  return returnStatements(fn).map((statement) => statement.argument);
+/** The values `functionNode` returns: each `return`'s argument, or the body of an arrow function with an expression body. */
+export function returnedValues(functionNode: FunctionNode): Array<TSESTree.Expression | null> {
+  if (functionNode.body && functionNode.body.type !== "BlockStatement") return [functionNode.body];
+  return returnStatements(functionNode).map((statement) => statement.argument);
 }
 
-/** The `return` statements of `fn` itself, not of the functions nested in it. */
-export function returnStatements(fn: FunctionNode): TSESTree.ReturnStatement[] {
+/** The `return` statements of `functionNode` itself, not of the functions nested in it. */
+export function returnStatements(functionNode: FunctionNode): TSESTree.ReturnStatement[] {
   const returns: TSESTree.ReturnStatement[] = [];
-  if (fn.body?.type !== "BlockStatement") return returns;
-  walk(fn.body, (node) => {
+  if (functionNode.body?.type !== "BlockStatement") return returns;
+  walk(functionNode.body, (node) => {
     if (node.type === "ReturnStatement") returns.push(node);
   });
   return returns;
@@ -161,10 +161,10 @@ function bindsOwnThis(node: Node): boolean {
   return !isClassMemberFunction(node);
 }
 
-function isClassMemberFunction(fn: TSESTree.FunctionDeclaration | TSESTree.FunctionExpression): boolean {
-  const parent = fn.parent;
+function isClassMemberFunction(functionNode: TSESTree.FunctionDeclaration | TSESTree.FunctionExpression): boolean {
+  const parent = functionNode.parent;
   const isMember = parent?.type === "MethodDefinition" || parent?.type === "PropertyDefinition";
-  return isMember && parent.value === fn;
+  return isMember && parent.value === functionNode;
 }
 
 /** The owner of `this` in `member` of class `body`; an index signature has no code, so no owner. */
@@ -176,8 +176,8 @@ function ownerInBody(body: TSESTree.ClassBody, member: ClassMember): ThisOwner |
 /** The method a `this.name()` call reaches: the member called `name` in the class of `owner`, on the same side (static or instance). */
 export function findMethod(owner: ThisOwner, name: string): FunctionNode | null {
   for (const member of owner.body.body) {
-    const fn = isMethodNamed(owner, member, name) ? memberFunction(member) : null;
-    if (fn) return fn;
+    const functionNode = isMethodNamed(owner, member, name) ? memberFunction(member) : null;
+    if (functionNode) return functionNode;
   }
   return null;
 }
@@ -185,8 +185,7 @@ export function findMethod(owner: ThisOwner, name: string): FunctionNode | null 
 /** Whether `member` is a plain method or field called `name`, on the same side (static or instance) as `owner`. */
 function isMethodNamed(owner: ThisOwner, member: ClassMember, name: string): boolean {
   if (member.type === "StaticBlock" || member.type === "TSIndexSignature") return false;
-  if (Boolean(member.static) !== owner.isStatic || memberName(member) !== name) return false;
-  return member.type !== "MethodDefinition" || member.kind === "method";
+  return Boolean(member.static) === owner.isStatic && memberName(member) === name && (member.type !== "MethodDefinition" || member.kind === "method");
 }
 
 /** The function `member` runs: a method's body, or a field initialised with a function. */

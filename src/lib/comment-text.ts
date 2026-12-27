@@ -4,7 +4,7 @@
  * triple-slash directive, or make it a directive comment (or stop it being one).
  */
 import type { Rule, SourceCode } from "eslint";
-import { hasLineBreak, isDirectiveComment, isDocComment, removeComment, wholeLinesRange } from "./safe-fix.ts";
+import { hasLineBreak, isDirectiveComment, isDocComment as isDocumentComment, removeComment, wholeLinesRange } from "./safe-fix.ts";
 import type { Comment } from "./ast.types.ts";
 import type { CommentEdit, CommentFilter, CommentLine, CommentTest, Location } from "./comment-text.types.ts";
 
@@ -54,9 +54,9 @@ export function keepInRun({ fixer, sourceCode }: CommentEdit, run: Comment[], ke
   if (kept.every((comment) => comment.value.trim() === "")) return removeGroup(fixer, sourceCode, run);
   const range = wholeLinesRange(sourceCode.text, run[0].range![0], run.at(-1)!.range![1])!;
   const lines = sourceCode.text.slice(range[0], range[1]).split("\n");
-  const endsWithLineBreak = lines.length > run.length;
+  const hasTrailingLineBreak = lines.length > run.length;
   const text = lines.slice(0, run.length).filter((_, index) => keep(run[index], index));
-  return fixer.replaceTextRange(range, text.join("\n") + (endsWithLineBreak ? "\n" : ""));
+  return fixer.replaceTextRange(range, text.join("\n") + (hasTrailingLineBreak ? "\n" : ""));
 }
 
 /**
@@ -84,12 +84,13 @@ export function lineBreakOf(comment: Comment): string {
  */
 export function withoutLines(comment: Comment, lines: CommentLine[], drop: Set<number>): CommentLine[] {
   const last = lines.length - 1;
-  return lines.flatMap((line, index) => {
-    if (!drop.has(index)) return [line];
-    if (index === 0) return [{ prefix: isDocComment(comment) ? "*" : "", content: "" }];
-    if (index === last) return [{ prefix: /^[ \t]*/.exec(line.prefix)![0], content: "" }];
-    return [];
-  });
+  const kept: CommentLine[] = [];
+  for (const [index, line] of lines.entries()) {
+    if (!drop.has(index)) kept.push(line);
+    else if (index === 0) kept.push({ prefix: isDocumentComment(comment) ? "*" : "", content: "" });
+    else if (index === last) kept.push({ prefix: /^[ \t]*/.exec(line.prefix)![0], content: "" });
+  }
+  return kept;
 }
 
 /**
@@ -115,7 +116,7 @@ export function rewrittenComment(comment: Comment, value: string): string | null
     if (hasLineBreak(value) || becomesTripleSlash(comment, value)) return null;
     return `//${value}`;
   }
-  if (value.includes("*/") || isDocComment(next) !== isDocComment(comment)) return null;
+  if (value.includes("*/") || isDocumentComment(next) !== isDocumentComment(comment)) return null;
   return `/*${value}*/`;
 }
 
@@ -131,9 +132,9 @@ export function holdsNoText(lines: CommentLine[]): boolean {
 
 /** The text of `comment` split into lines, each with its decoration apart from its content. */
 export function commentLines(comment: Comment): CommentLine[] {
-  const doc = isDocComment(comment);
+  const isDocumentBlock = isDocumentComment(comment);
   return comment.value.split(lineBreakOf(comment)).map((line, index) => {
-    const decoration = index === 0 ? (doc ? /^\*[ \t]*/ : /^[ \t]*/) : /^[ \t]*(?:\*(?!\*)[ \t]?)?/;
+    const decoration = index === 0 ? (isDocumentBlock ? /^\*[ \t]*/ : /^[ \t]*/) : /^[ \t]*(?:\*(?!\*)[ \t]?)?/;
     const prefix = decoration.exec(line)![0];
     return { prefix, content: line.slice(prefix.length) };
   });
@@ -147,8 +148,8 @@ export function isWarningComment(comment: Comment): boolean {
 /** The lower-case words of the identifier `name`: `getDayOfMonth` gives `get`, `day`, `of`, `month`. */
 export function nameWords(name: string): string[] {
   return name
-    .replace(/([\p{Ll}\d])(\p{Lu})/gu, "$1 $2")
-    .replace(/(\p{Lu}+)(\p{Lu}\p{Ll})/gu, "$1 $2")
+    .replaceAll(/([\p{Ll}\d])(\p{Lu})/gu, "$1 $2")
+    .replaceAll(/(\p{Lu}+)(\p{Lu}\p{Ll})/gu, "$1 $2")
     .split(/[^\p{L}\d]+/u)
     .filter(Boolean)
     .map((word) => word.toLowerCase());

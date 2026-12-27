@@ -52,8 +52,7 @@ export function semicolonGuard(sourceCode: SourceCode, range: Range): string {
  * Only a `;` or a `{` before it, or nothing at all, makes the start of `next` the start of a new statement for certain.
  */
 export function continuesStatement(previous: Token | Comment | null, next: Token | Comment | null): boolean {
-  if (!previous || !next) return false;
-  if (endsStatementForCertain(previous)) return false;
+  if (!previous || !next || endsStatementForCertain(previous)) return false;
   if (next.type === "Template" || next.type === "RegularExpression") return true;
   return CONTINUING_START.test(next.value) || CONTINUING_WORD.has(next.value);
 }
@@ -66,7 +65,9 @@ function endsStatementForCertain(token: Token | Comment): boolean {
 const STATEMENT_STARTS_AFTER: ReadonlySet<string> = new Set([";", "{"]);
 
 /** Every character JavaScript reads as a line break, as escaped strings: a raw U+2028 in a regex literal does not parse. */
-const LINE_BREAKS = ["\n", "\r", "\u2028", "\u2029"];
+const LINE_SEPARATOR = "\u{2028}";
+const PARAGRAPH_SEPARATOR = "\u{2029}";
+const LINE_BREAKS = ["\n", "\r", LINE_SEPARATOR, PARAGRAPH_SEPARATOR];
 
 /**
  * Deletes `comment` from `sourceCode` as `fixer` fixes, without changing how the code around it parses.
@@ -93,9 +94,9 @@ function removeCommentBesideCode(fixer: Rule.RuleFixer, text: string, [start, en
   const before = text.slice(text.lastIndexOf("\n", start - 1) + 1, start);
   const lineEnd = text.indexOf("\n", end);
   const after = text.slice(end, lineEnd === -1 ? text.length : lineEnd);
-  const codeBefore = before.trim() !== "";
-  if (codeBefore && after.trim() !== "") return fixer.replaceTextRange([start, end], " ");
-  if (codeBefore) return fixer.removeRange([start - trailingSpace(before), end]);
+  const hasCodeBefore = before.trim() !== "";
+  if (hasCodeBefore && after.trim() !== "") return fixer.replaceTextRange([start, end], " ");
+  if (hasCodeBefore) return fixer.removeRange([start - trailingSpace(before), end]);
   return fixer.removeRange([start, end + leadingSpace(after)]);
 }
 
