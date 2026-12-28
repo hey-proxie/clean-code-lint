@@ -1,4 +1,4 @@
-`recommended` turns on the basic rules of ESLint and typescript-eslint in both linters, each listed in `docs/catalog-basics.md`, `max-lines` is 200, and this package's own code follows them.
+`recommended` turns on the basic rules of ESLint and typescript-eslint that `docs/catalog-basics.md` lists, for the files and linters its tables name: both linters, except `no-octal` and `no-dupe-args`, which Oxlint does not have, and JavaScript only for the rules that TypeScript's compiler repeats. `max-lines` is 200, and this package's own code follows all of them.
 
 Acceptance:
 
