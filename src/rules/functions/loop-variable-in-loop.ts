@@ -47,7 +47,7 @@ function assigns(expression: Node | null, name: string): expression is TSESTree.
 
 /** Whether `binding` is read after `loop` ends. */
 function isReadAfter(binding: Scope.Variable, loop: TSESTree.ForStatement): boolean {
-  return binding.references.some((reference) => reference.isRead() && reference.identifier.range![0] >= loop.range[1]);
+  return binding.references.some((reference) => reference.isRead() && (reference.identifier as Node).range[0] >= loop.range[1]);
 }
 
 function reportLoopVariable(context: Rule.RuleContext, candidate: Candidate, siblings: readonly Node[]): void {

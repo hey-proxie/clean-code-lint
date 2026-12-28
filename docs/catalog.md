@@ -38,7 +38,7 @@ Approving this pull request approves the items below. Each one is a choice the b
 | `max-lines-per-function` | FN-01 | recommended | 12 lines (book, interpreted) | built-in: none |
 | `max-depth` | FN-03 | recommended | 2 (book, interpreted) | built-in: none |
 | `complexity` | FN-02 | recommended | 15 (owner sign-off) | built-in: none |
-| `max-lines` | FMT-01 | recommended | 500 (book) | built-in: none |
+| `max-lines` | FMT-01 | recommended | 200 (book) | built-in: none |
 | `max-classes-per-file` | CLS-01 | recommended | 1 (book) | built-in: none |
 | `no-else-return` | CD-02 | recommended | `allowElseIf: false` | built-in fix |
 | `no-unneeded-ternary` | CD-01 | recommended | defaults | built-in fix |
@@ -468,8 +468,8 @@ The README will not say which projects this replaces. The pull request body reco
 - **Chapter:** 6 Formatting § Vertical Formatting. **bookCTX:** chunk 11
 - **Quote:** "It appears to be possible to build significant systems (at the time of this analysis, FitNesse was close to 50,000 lines) out of files that are typically 200 lines long, with an upper limit of 500. Although this should not be a hard-and-fast rule, it should be considered very desirable."
 - **Class:** built-in.
-- **Rule:** `max-lines` with `max: 500`.
-- **Threshold:** 500, the book's upper limit. Blank lines and comments are counted, because the book measures file length.
+- **Rule:** `max-lines` with `max: 200`.
+- **Threshold:** 200, the length the book calls typical. It was 500, the book's upper limit, until the owner chose the lower number on 2026-12-28. Blank lines and comments are counted, because the book measures file length.
 - **Fix:** none (built-in).
 
 #### FMT-02 · Avoid protected variables

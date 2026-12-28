@@ -1,10 +1,12 @@
 import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
-import { declaredVariables, isAmbient, isAnonymousFunctionOrClass, isBindableName, isEsModuleFile, isExportedDeclaration, isInImportOrExport, isNameFree, isShorthand, lowerFirstWord, receivesNamedFunction, renameAll, usesEval, variableIdentifiers } from "../../lib/naming.ts";
+import { declaredVariables, isNameFree, usesEval, variableIdentifiers } from "../../lib/scopes.ts";
+import { isAmbient, isAnonymousFunctionOrClass, isBindableName, isEsModuleFile, isExportedDeclaration, isInImportOrExport, isShorthand, lowerFirstWord, receivesNamedFunction, renameAll } from "../../lib/naming.ts";
+import { privateRename } from "./private-field-rename.ts";
 import type { Node } from "../../lib/ast.types.ts";
-import type { VariableT } from "../../lib/naming.types.ts";
-import type { Candidate, Encoding, LintedFile, MaybeKeyed, MaybeWithParameters, Member, NamedKey, RenameTarget } from "./no-encodings.types.ts";
+import type { VariableT } from "../../lib/scopes.types.ts";
+import type { Candidate, Encoding, LintedFile, MaybeWithParameters, Member, NamedKey, RenameTarget } from "./no-encodings.types.ts";
 
 const MEMBER_PREFIX = /^m_(?=.)/;
 const HUNGARIAN = /^(str|sz)(?=[A-Z])/;
@@ -117,45 +119,6 @@ function namedKey(member: Member): NamedKey | null {
 function canRenameMember(member: Member, file: LintedFile): member is TSESTree.PropertyDefinition {
   if (member.type !== "PropertyDefinition" || member.computed || member.key.type !== "PrivateIdentifier") return false;
   return isEsModuleFile(file.sourceCode) && !isAmbient(member, file.filename) && !isAnonymousFunctionOrClass(member.value);
-}
-
-/**
- * Renames the `#private` field `member` to the suggestion of its `encoding`: each `#name` in `file` that refers to it, when
- * the new name appears nowhere in the class.
- */
-function privateRename(member: TSESTree.PropertyDefinition, encoding: Encoding, file: LintedFile) {
-  const key = member.key as TSESTree.PrivateIdentifier;
-  const body = member.parent as TSESTree.ClassBody;
-  const inClass = file.privates.filter((identifier) => within(identifier, body));
-  if (inClass.some((identifier) => identifier.name === encoding.suggestion)) return null;
-  const own = inClass.filter((identifier) => identifier.name === key.name && privateOwner(identifier) === body);
-  return (fixer: Rule.RuleFixer) =>
-    own.map((identifier) => {
-      const start = identifier.range[0] + (file.sourceCode.text[identifier.range[0]] === "#" ? 1 : 0);
-      return fixer.replaceTextRange([start, start + key.name.length], encoding.suggestion);
-    });
-}
-
-function within(node: Node, outer: Node): boolean {
-  return node.range[0] >= outer.range[0] && node.range[1] <= outer.range[1];
-}
-
-/** The class body the `#name` in `identifier` refers to: the nearest one around it that declares that name. */
-function privateOwner(identifier: TSESTree.PrivateIdentifier): Node | null {
-  for (let current: Node | undefined = identifier.parent; current; current = current.parent) {
-    if (current.type === "ClassBody" && declaredPrivateNames(current).has(identifier.name)) return current;
-  }
-  return null;
-}
-
-/** The `#private` names class `body` declares. */
-function declaredPrivateNames(body: TSESTree.ClassBody): Set<string> {
-  const names = new Set<string>();
-  for (const member of body.body) {
-    const key = (member as MaybeKeyed).key;
-    if (key?.type === "PrivateIdentifier") names.add(key.name);
-  }
-  return names;
 }
 
 function parameterPropertyCandidate(node: TSESTree.TSParameterProperty): Candidate | null {

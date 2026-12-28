@@ -1,4 +1,5 @@
 import { describe, it } from "node:test";
+import { commentsIn } from "./comments.ts";
 import assert from "node:assert/strict";
 import type { Rule } from "eslint";
 import { runRuleTests } from "../testing/run-rule-tests.ts";
@@ -15,9 +16,9 @@ const everyCommentRule: Rule.RuleModule = {
     const sourceCode = context.sourceCode;
     return {
       Program() {
-        const removable = sourceCode.getAllComments().filter(isRemovable);
+        const removable = commentsIn(sourceCode).filter(isRemovable);
         for (const comment of removable) {
-          context.report({ loc: comment.loc!, messageId: "comment", fix: (fixer) => removeComment(fixer, sourceCode, comment) });
+          context.report({ loc: comment.loc, messageId: "comment", fix: (fixer) => removeComment(fixer, sourceCode, comment) });
         }
       },
     };

@@ -1,4 +1,4 @@
-import type { Rule, Scope, SourceCode } from "eslint";
+import type { Scope, SourceCode } from "eslint";
 import type { TSESTree } from "../../lib/ast.ts";
 import type { Node } from "../../lib/ast.types.ts";
 
@@ -59,10 +59,11 @@ export type PositionOf = (index: number) => number;
 /** A node that holds a list of statements. */
 export type StatementList = TSESTree.Program | TSESTree.BlockStatement | TSESTree.StaticBlock | TSESTree.SwitchCase | TSESTree.TSModuleBlock;
 
-/** A function declared above its first caller, and the list's fix when this function is one that can move. */
+/** A function declared above its first caller: its unit, its name, and the statement that holds the caller. */
 export interface MisplacedFunction {
   unit: Unit;
-  fix: Rule.ReportFixer | null;
+  id: TSESTree.Identifier;
+  caller: Node;
 }
 
 /** The order the units end in, and which of them moved. */

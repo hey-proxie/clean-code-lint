@@ -1,31 +1,16 @@
-/**
- * The plugin's configs, under ESLint and Oxlint:
- * - every rule is `"error"`, and the book's stated thresholds are used; type-aware rules are only in `recommended-type-checked`;
- * - the `ai`, `typescript`, `node` and `react` configs turn on exactly their own rules, which are in no other config of either
- *   linter; their `-extended` companions turn on the third-party rules, and Oxlint runs the same rules, natively where it can;
- * - `typescript-extended-type-checked` has no Oxlint export;
- * - `jsdoc` turns on `eslint-plugin-jsdoc`'s rules one by one and its own `jsdoc-` rule, which no other config has; Oxlint runs the
- *   two third-party rules it has natively, and the `jsdoc-` rule through `jsPlugins`.
- */
+/** What `recommended`, `ai` and the TypeScript configs turn on, and that the Oxlint configs match ESLint's. */
 import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import type { Linter } from "eslint";
 import plugin from "../src/index.ts";
-import oxlintConfigs, {
-  ai as oxlintAi, jsdoc as oxlintJsdoc, node as oxlintNode, nodeExtended as oxlintNodeExtended, react as oxlintReact, reactExtended as oxlintReactExtended, recommended as oxlintRecommended,
-  typescript as oxlintTypescript, typescriptExtended as oxlintTypescriptExtended,
-} from "../src/oxlint.ts";
+import oxlintConfigs, { ai as oxlintAi, jsdoc as oxlintJsdoc, node as oxlintNode, nodeExtended as oxlintNodeExtended, react as oxlintReact, reactExtended as oxlintReactExtended, recommended as oxlintRecommended, typescript as oxlintTypescript, typescriptExtended as oxlintTypescriptExtended } from "../src/oxlint.ts";
 import * as oxlintModule from "../src/oxlint.ts";
-import { AI_RULES, JSDOC_RULES, JSDOC_SYNTAX_RULES, JSDOC_TS_RULES, NODE_RULES, PLUGIN_PREFIX, REACT_RULES, SYNTAX_RULES, TEST_FILE_RULES, TYPE_CHECKED_RULES, TYPESCRIPT_RULES } from "../src/configs.ts";
-import { AI_RULE_PREFIX, JSDOC_RULE_PREFIX, NODE_RULE_PREFIX, PACKAGE_NAME, REACT_RULE_PREFIX, TYPESCRIPT_RULE_PREFIX } from "../src/lib/define-rule.ts";
-import { isAiRule, isNodeRule, isReactRule, isTypescriptRule, rules, rulesOf } from "./plugin-support.ts";
-import type { OxlintConfig, RuleSetting } from "./configs.types.ts";
-
-/** Every rule the Oxlint `config` turns on, at its top level and in its `overrides`. */
-function oxlintRulesOf(config: OxlintConfig): Record<string, unknown> {
-  return Object.assign({}, config.rules ?? {}, ...(config.overrides ?? []).map((override) => override.rules));
-}
+import { PLUGIN_PREFIX, SYNTAX_RULES, TEST_FILE_RULES, TYPE_CHECKED_RULES, TYPESCRIPT_RULES } from "../src/configs.ts";
+import { AI_RULES } from "../src/opt-in-rules.ts";
+import { AI_RULE_PREFIX, PACKAGE_NAME, TYPESCRIPT_RULE_PREFIX } from "../src/lib/define-rule.ts";
+import { isAiRule, isTypescriptRule, rules, rulesOf, oxlintRulesOf } from "./plugin-support.ts";
+import type { RuleSetting } from "./configs.types.ts";
 
 /** Each rule setting of each ESLint config, with the config's name. */
 function ruleSettings(): RuleSetting[] {
@@ -50,7 +35,7 @@ describe("the configs", () => {
     assert.deepEqual(configured["max-params"], ["error", { max: 3, countThis: "never" }]);
     assert.deepEqual(configured["max-lines-per-function"], ["error", { max: 12, skipBlankLines: true, skipComments: true }]);
     assert.deepEqual(configured["max-depth"], ["error", { max: 2 }]);
-    assert.deepEqual(configured["max-lines"], ["error", { max: 500 }]);
+    assert.deepEqual(configured["max-lines"], ["error", { max: 200 }]);
     assert.deepEqual(configured["max-classes-per-file"], ["error", { max: 1 }]);
   });
 
@@ -117,15 +102,10 @@ describe("the configs", () => {
     assert.deepEqual(oxlintTypescript.jsPlugins, [{ name: PLUGIN_PREFIX, specifier: `${PACKAGE_NAME}/plugin` }]);
   });
 
-  it("typescript-extended turns on TS-01, TS-02, TS-03 and TS-13 on TypeScript files, and promise/prefer-catch on every file", () => {
+  it("typescript-extended turns on TS-02 on TypeScript files, and promise/prefer-catch on every file", () => {
     const byFiles = plugin.configs["typescript-extended"].map((entry) => [entry.files, entry.rules]);
     assert.deepEqual(byFiles, [
-      [["**/*.{ts,mts,cts,tsx}"], {
-        "@typescript-eslint/no-explicit-any": "error",
-        "@typescript-eslint/consistent-type-assertions": ["error", { assertionStyle: "never" }],
-        "@typescript-eslint/no-non-null-assertion": "error",
-        "@typescript-eslint/triple-slash-reference": ["error", { path: "never", types: "prefer-import", lib: "never" }],
-      }],
+      [["**/*.{ts,mts,cts,tsx}"], { "@typescript-eslint/consistent-type-assertions": ["error", { assertionStyle: "never" }] }],
       [["**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}"], { "promise/prefer-catch": "error" }],
     ]);
     assert.deepEqual(plugin.configs["typescript-extended"].flatMap((entry) => Object.keys(entry.plugins ?? {})), ["@typescript-eslint", "promise"]);
@@ -141,17 +121,14 @@ describe("the configs", () => {
     assert.deepEqual(last?.rules, { "@typescript-eslint/no-floating-promises": "error", "@typescript-eslint/switch-exhaustiveness-check": "error" });
   });
 
-  it("the Oxlint typescript-extended config runs the same five rules natively, with the same settings and files, and loads no JS plugin", () => {
+  it("the Oxlint typescript-extended config runs the same two rules natively, with the same settings and files, and loads no JS plugin", () => {
     assert.deepEqual(oxlintTypescriptExtended, {
       plugins: ["typescript", "promise"],
       rules: { "promise/prefer-catch": "error" },
       overrides: [{
         files: ["**/*.{ts,mts,cts,tsx}"],
         rules: {
-          "typescript/no-explicit-any": "error",
           "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
-          "typescript/no-non-null-assertion": "error",
-          "typescript/triple-slash-reference": ["error", { path: "never", types: "prefer-import", lib: "never" }],
         },
       }],
     });
@@ -160,134 +137,6 @@ describe("the configs", () => {
   it("Oxlint has no typescript-extended-type-checked export, as it has no recommended-type-checked one", () => {
     assert.deepEqual(Object.keys(oxlintConfigs), ["recommended", "ai", "typescript", "typescript-extended", "node", "node-extended", "browser", "react", "react-extended", "jsdoc"]);
     assert.deepEqual(Object.keys(oxlintModule).filter((name) => /type.?checked/i.test(name)), []);
-  });
-
-  it("node turns on exactly the node- rules, and they are in no other config of either linter", () => {
-    const ruleNames = Object.keys(rulesOf(plugin.configs.node));
-    assert.deepEqual(ruleNames.toSorted(compareCodeUnits), NODE_RULES.map((name) => `${PLUGIN_PREFIX}/${name}`).toSorted(compareCodeUnits));
-    assert.deepEqual(Object.keys(rules).filter(isNodeRule).toSorted(compareCodeUnits), [...NODE_RULES].toSorted(compareCodeUnits));
-    const others = [plugin.configs.recommended, plugin.configs["recommended-type-checked"], plugin.configs.ai, plugin.configs.typescript, plugin.configs["typescript-extended"], plugin.configs["typescript-extended-type-checked"], plugin.configs["node-extended"], plugin.configs.react, plugin.configs["react-extended"], plugin.configs.jsdoc].map(rulesOf);
-    const oxlintOthers = [{ ...oxlintRecommended.rules, ...oxlintRecommended.overrides[0].rules }, oxlintAi.rules, oxlintTypescript.rules, oxlintRulesOf(oxlintTypescriptExtended), oxlintNodeExtended.rules, oxlintRulesOf(oxlintReact), oxlintRulesOf(oxlintReactExtended), oxlintJsdoc.rules];
-    for (const configured of [...others, ...oxlintOthers]) {
-      assert.deepEqual(Object.keys(configured).filter((name) => name.includes(`/${NODE_RULE_PREFIX}`)), []);
-    }
-  });
-
-  it("the Oxlint node config has the same rules as ESLint's, through this plugin's jsPlugins entry", () => {
-    assert.deepEqual(oxlintNode.rules, plugin.configs.node[0].rules);
-    assert.deepEqual(oxlintNode.jsPlugins, [{ name: PLUGIN_PREFIX, specifier: `${PACKAGE_NAME}/plugin` }]);
-  });
-
-  it("node loads no plugin but this one, so it adds no peer dependency", () => {
-    const plugins = plugin.configs.node.flatMap((entry) => Object.keys(entry.plugins ?? {}));
-    assert.deepEqual(plugins, [PLUGIN_PREFIX]);
-  });
-
-  it("node-extended turns on n/handle-callback-err with ^(err|error)$, and leaves out n/no-process-exit and n/no-sync, and three unicorn rules", () => {
-    const configured = rulesOf(plugin.configs["node-extended"]);
-    assert.deepEqual(configured, {
-      "n/handle-callback-err": ["error", "^(err|error)$"],
-      "unicorn/no-new-buffer": "error", "unicorn/prefer-import-meta-properties": "error", "unicorn/prefer-node-protocol": "error",
-    });
-    assert.deepEqual(plugin.configs["node-extended"].flatMap((entry) => Object.keys(entry.plugins ?? {})), ["n", "unicorn"]);
-    assert.deepEqual(plugin.configs["node-extended"][0].files, plugin.configs.node[0].files);
-    assert.equal(plugin.configs["node-extended"], plugin.configs["node-extended"], "node-extended is built once, like the other configs");
-  });
-
-  it("the Oxlint node-extended config runs the callback rule natively, with the same pattern, and the others through jsPlugins", () => {
-    assert.deepEqual(oxlintNodeExtended, {
-      plugins: ["node"],
-      jsPlugins: [{ name: "unicorn-js", specifier: "@hey-proxie/clean-code-lint/unicorn" }],
-      rules: {
-        "node/handle-callback-err": ["error", "^(err|error)$"],
-        "unicorn-js/no-new-buffer": "error", "unicorn-js/prefer-import-meta-properties": "error", "unicorn-js/prefer-node-protocol": "error",
-      },
-    });
-  });
-
-  it("react turns on exactly the react- rules, on .jsx and .tsx files only, and they are in no other config of either linter", () => {
-    const configured = plugin.configs.react.filter((entry) => entry.rules);
-    assert.deepEqual(configured.map((entry) => entry.files), [["**/*.{jsx,tsx}"]]);
-    const ruleNames = Object.keys(rulesOf(plugin.configs.react));
-    assert.deepEqual(ruleNames.toSorted(compareCodeUnits), REACT_RULES.map((name) => `${PLUGIN_PREFIX}/${name}`).toSorted(compareCodeUnits));
-    assert.deepEqual(Object.keys(rules).filter(isReactRule).toSorted(compareCodeUnits), [...REACT_RULES].toSorted(compareCodeUnits));
-    const others = [plugin.configs.recommended, plugin.configs["recommended-type-checked"], plugin.configs.ai, plugin.configs.typescript, plugin.configs["typescript-extended"], plugin.configs["typescript-extended-type-checked"], plugin.configs.node, plugin.configs["node-extended"], plugin.configs["react-extended"], plugin.configs.jsdoc].map(rulesOf);
-    const oxlintOthers = [{ ...oxlintRecommended.rules, ...oxlintRecommended.overrides[0].rules }, oxlintAi.rules, oxlintTypescript.rules, oxlintRulesOf(oxlintTypescriptExtended), oxlintNode.rules, oxlintNodeExtended.rules, oxlintRulesOf(oxlintReactExtended), oxlintJsdoc.rules];
-    for (const rulesConfigured of [...others, ...oxlintOthers]) {
-      assert.deepEqual(Object.keys(rulesConfigured).filter((name) => name.includes(`/${REACT_RULE_PREFIX}`)), []);
-    }
-  });
-
-  it("react overrides no rule of recommended, so max-lines-per-function keeps its 12 lines on components and hooks", () => {
-    const recommendedRules = Object.keys(rulesOf(plugin.configs.recommended));
-    for (const config of [rulesOf(plugin.configs.react), rulesOf(plugin.configs["react-extended"]), oxlintRulesOf(oxlintReact), oxlintRulesOf(oxlintReactExtended)]) {
-      assert.deepEqual(Object.keys(config).filter((name) => recommendedRules.includes(name)), []);
-    }
-  });
-
-  it("the Oxlint react config has the same rules as ESLint's, on the same files, through this plugin's jsPlugins entry", () => {
-    assert.deepEqual(oxlintReact.overrides, [{ files: plugin.configs.react[0].files, rules: plugin.configs.react[0].rules }]);
-    assert.deepEqual(oxlintReact.jsPlugins, [{ name: PLUGIN_PREFIX, specifier: `${PACKAGE_NAME}/plugin` }]);
-  });
-
-  it("react loads no plugin but this one, so it adds no peer dependency", () => {
-    assert.deepEqual(plugin.configs.react.flatMap((entry) => Object.keys(entry.plugins ?? {})), [PLUGIN_PREFIX]);
-  });
-
-  it("react-extended turns on the hooks rules on components and use* hook files, and the list-key rules on .jsx and .tsx only", () => {
-    const byFiles = plugin.configs["react-extended"].filter((entry) => entry.rules).map((entry) => [entry.files, entry.rules]);
-    assert.deepEqual(byFiles, [
-      [["**/*.{jsx,tsx}", "**/use*.{js,ts}"], { "react-hooks/rules-of-hooks": "error", "react-hooks/exhaustive-deps": "error" }],
-      [["**/*.{jsx,tsx}"], { "react/jsx-key": "error", "react/no-array-index-key": "error" }],
-    ]);
-    assert.deepEqual(plugin.configs["react-extended"].flatMap((entry) => Object.keys(entry.plugins ?? {})), ["react-hooks", "react"]);
-    assert.equal(plugin.configs["react-extended"], plugin.configs["react-extended"], "react-extended is built once, like the other configs");
-  });
-
-  it("the Oxlint react-extended config runs the same rules natively, on the same files, and loads no JS plugin", () => {
-    assert.deepEqual(oxlintReactExtended, {
-      overrides: [
-        { files: ["**/*.{jsx,tsx}", "**/use*.{js,ts}"], plugins: ["react"], rules: { "react/rules-of-hooks": "error", "react/exhaustive-deps": "error" } },
-        { files: ["**/*.{jsx,tsx}"], plugins: ["react"], rules: { "react/jsx-key": "error", "react/no-array-index-key": "error" } },
-      ],
-    });
-  });
-
-  it("jsdoc turns on check-param-names, check-tag-names, empty-tags and jsdoc-names-every-parameter on every file, and no-types on TypeScript files only", () => {
-    const byFiles = plugin.configs.jsdoc.map((entry) => [entry.files, entry.rules]);
-    assert.deepEqual(byFiles, [
-      [["**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}"], {
-        "jsdoc/check-param-names": "error", "jsdoc/check-tag-names": "error", "jsdoc/empty-tags": "error", "clean-code/jsdoc-names-every-parameter": "error",
-      }],
-      [["**/*.{ts,mts,cts,tsx}"], { "jsdoc/no-types": "error" }],
-    ]);
-    assert.deepEqual(plugin.configs.jsdoc.flatMap((entry) => Object.keys(entry.plugins ?? {})), ["jsdoc", PLUGIN_PREFIX]);
-    assert.equal(plugin.configs.jsdoc[1].languageOptions?.parser, plugin.configs.typescript[1].languageOptions?.parser, "TypeScript files get typescript-eslint's parser");
-    assert.equal(plugin.configs.jsdoc, plugin.configs.jsdoc, "jsdoc is built once, like the other configs");
-  });
-
-  it("jsdoc's rules are in no other config of either linter, and it overrides no rule of recommended", () => {
-    const jsdocRules = [...[...JSDOC_RULES, ...JSDOC_TS_RULES].map((name) => `jsdoc/${name}`), ...JSDOC_SYNTAX_RULES.map((name) => `${PLUGIN_PREFIX}/${name}`)];
-    const ruleNames = Object.keys(rulesOf(plugin.configs.jsdoc));
-    assert.deepEqual(ruleNames.toSorted(compareCodeUnits), [...jsdocRules].toSorted(compareCodeUnits));
-    const others = [
-      "recommended", "recommended-type-checked", "ai", "typescript", "typescript-extended", "typescript-extended-type-checked", "node", "node-extended", "react", "react-extended",
-    ] as const;
-    const oxlintOthers = [
-      { ...oxlintRecommended.rules, ...oxlintRecommended.overrides[0].rules }, oxlintAi.rules, oxlintTypescript.rules, oxlintRulesOf(oxlintTypescriptExtended), oxlintNode.rules,
-      oxlintNodeExtended.rules, oxlintRulesOf(oxlintReact), oxlintRulesOf(oxlintReactExtended),
-    ];
-    for (const configured of [...others.map((name) => rulesOf(plugin.configs[name])), ...oxlintOthers]) {
-      assert.deepEqual(Object.keys(configured).filter((name) => name.startsWith("jsdoc/") || name.includes(`/${JSDOC_RULE_PREFIX}`)), []);
-    }
-  });
-
-  it("the Oxlint jsdoc config runs check-tag-names and empty-tags natively, and jsdoc-names-every-parameter through this plugin's jsPlugins entry", () => {
-    assert.deepEqual(oxlintJsdoc, {
-      plugins: ["jsdoc"],
-      jsPlugins: [{ name: PLUGIN_PREFIX, specifier: `${PACKAGE_NAME}/plugin` }],
-      rules: { "jsdoc/check-tag-names": "error", "jsdoc/empty-tags": "error", "clean-code/jsdoc-names-every-parameter": "error" },
-    });
   });
 
   it("the Oxlint config has the same custom rules as ESLint's recommended", () => {

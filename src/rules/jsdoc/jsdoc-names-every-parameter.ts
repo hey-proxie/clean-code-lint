@@ -1,4 +1,5 @@
 import type { Rule, SourceCode } from "eslint";
+import { commentsBefore } from "../../lib/comments.ts";
 import { defineJsdocRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { isDocumentComment } from "../../lib/safe-fix.ts";
@@ -39,7 +40,7 @@ function unnamedIn(parameters: Parameter[], documentNames: DocumentNames): Bindi
 
 /** The doc comment `sourceCode` has directly before `node`, with nothing but blank space between; `null` when there is none. */
 function documentCommentOf(sourceCode: SourceCode, node: Node): Comment | null {
-  const comment = sourceCode.getCommentsBefore(node as never).at(-1);
+  const comment = commentsBefore(sourceCode, node).at(-1);
   return comment && isDocumentComment(comment) ? comment : null;
 }
 

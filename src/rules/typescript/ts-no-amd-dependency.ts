@@ -1,4 +1,5 @@
 import { defineTypescriptRule } from "../../lib/define-rule.ts";
+import { commentsIn } from "../../lib/comments.ts";
 
 /** A `///` comment whose text opens with the `amd-dependency` tag: `/// <amd-dependency path="legacy" />`. */
 const AMD_DEPENDENCY = /^\/\s*<amd-dependency\b/;
@@ -18,8 +19,8 @@ export default defineTypescriptRule({
   create(context) {
     return {
       Program() {
-        for (const comment of context.sourceCode.getAllComments()) {
-          if (comment.type === "Line" && AMD_DEPENDENCY.test(comment.value)) context.report({ loc: comment.loc!, messageId: "directive" });
+        for (const comment of commentsIn(context.sourceCode)) {
+          if (comment.type === "Line" && AMD_DEPENDENCY.test(comment.value)) context.report({ loc: comment.loc, messageId: "directive" });
         }
       },
     };

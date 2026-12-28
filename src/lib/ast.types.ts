@@ -5,7 +5,7 @@ export type Node = TSESTree.Node;
 
 export type Token = AST.Token;
 
-export type Comment = NonNullable<ReturnType<SourceCode["getAllComments"]>>[number];
+export type Comment = ReturnType<SourceCode["getAllComments"]>[number] & Pick<Node, "loc" | "range">;
 
 export type Fixer = Rule.RuleFixer;
 

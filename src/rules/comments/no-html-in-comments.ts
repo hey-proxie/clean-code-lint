@@ -5,8 +5,8 @@ import { lineBreakOf, replaceCommentText, sourceComments } from "../../lib/comme
 import type { Comment } from "../../lib/ast.types.ts";
 import type { TagPairing } from "./no-html-in-comments.types.ts";
 
-/** The formatting tags CMT-09 names, in lower case only: `<T>` and `<B>` are type parameters, not HTML. */
-const TAG = /<\/?(?:p|br|pre|code|b|i|em|strong|tt|ul|ol|li)(?:\s[^<>]*)?\/?>/g;
+/** The formatting tags CMT-09 names, in lower case only: `<T>` and `<B>` are type parameters, not HTML. The group is the tag's name. */
+const TAG = /<\/?(p|br|pre|code|b|i|em|strong|tt|ul|ol|li)(?:\s[^<>]*)?\/?>/g;
 const ENTITY = /&(?:lt|gt|amp|quot|#39|nbsp);/g;
 /** Tags that break a line or a block: removing one between two words leaves a space. */
 const BLOCK_TAG = /^<\/?(?:p|br|pre|ul|ol|li)\b/;
@@ -24,7 +24,7 @@ function reportHtml(context: Rule.RuleContext, comment: Comment): void {
   const value = plainText(comment, found);
   const sourceCode = context.sourceCode;
   context.report({
-    loc: comment.loc!,
+    loc: comment.loc,
     messageId: "html",
     data: { html: found[0][0] },
     ...(isOneLevelFix(comment, found, value) ? { fix: (fixer: Rule.RuleFixer) => replaceCommentText({ fixer, sourceCode }, comment, value) } : {}),
@@ -62,7 +62,7 @@ function formattingTags(tags: RegExpExecArray[]): RegExpExecArray[] {
 }
 
 function pairTag(pairing: TagPairing, tag: RegExpExecArray): void {
-  const name = /^<\/?(\w+)/.exec(tag[0])![1];
+  const name = tag[1];
   if (isStandaloneTag(name, tag)) pairing.formatting.add(tag);
   if (tag[0].startsWith("</")) closeTag(pairing, name, tag);
   else if (!tag[0].endsWith("/>")) pairing.open.set(name, [...(pairing.open.get(name) ?? []), tag]);

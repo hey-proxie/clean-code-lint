@@ -1,8 +1,9 @@
 import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
 import { asTs } from "../../lib/ast.ts";
-import { declaredVariables, isExportedDeclaration, isInImportOrExport, lineSpan, variableIdentifiers } from "../../lib/naming.ts";
-import type { VariableT } from "../../lib/naming.types.ts";
+import { isExportedDeclaration, isInImportOrExport, lineSpan } from "../../lib/naming.ts";
+import { declaredVariables, variableIdentifiers } from "../../lib/scopes.ts";
+import type { VariableT } from "../../lib/scopes.types.ts";
 import type { Options } from "./name-length-matches-scope.types.ts";
 
 const ONE_LETTER = /^[A-Za-z]$/;

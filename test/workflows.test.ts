@@ -9,86 +9,27 @@
 import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { readdirSync } from "node:fs";
 import { parse } from "yaml";
-import { ROOT } from "./support.ts";
-import type { Claims, Job, ParsedWorkflow, Policy, PullRequestOverrides, ReviewOverrides, Workflow } from "./workflows.types.ts";
+import type { Claims, ParsedWorkflow, Policy } from "./workflows.types.ts";
+import { WORKFLOWS, AUTO_ARM, TARGET, SELF, workflowText, policy, pullRequestEvent, pushEvent, evaluate } from "./workflows.support.ts";
 
-const WORKFLOWS = join(ROOT, ".github", "workflows");
-const POLICY_FILE = join(ROOT, ".github", "chainguard", "auto-arm.sts.yaml");
-const AUTO_ARM = "auto-arm.yml";
-const TARGET = "pull_request_target";
-const SELF = "hey-proxie/clean-code-lint";
 const REPOSITORY_SUB = "repo:hey-proxie@365637711/clean-code-lint@1448235545";
+
 const ARM_WORKFLOW = `${SELF}/.github/workflows/${AUTO_ARM}`;
+
 /** A floor, not a count: an `offenders` list of `[]` over an empty or wrong directory would pass for the wrong reason. */
 const MIN_WORKFLOWS = 4;
-const MINTING_JOBS = ["arm", "arm-approved"];
 
 const workflowNames = readdirSync(WORKFLOWS).filter((name) => /\.ya?ml$/.test(name)).toSorted(compareCodeUnits);
-const workflowText = (name: string): string => readFileSync(join(WORKFLOWS, name), "utf8");
-const autoArm = parse(workflowText(AUTO_ARM)) as Workflow;
-const policy = parse(readFileSync(POLICY_FILE, "utf8")) as Policy;
-const jobOf = (name: string): Job => autoArm.jobs?.[name] ?? assert.fail(`${AUTO_ARM} has no job ${name}`);
 
 /** Octo STS matches every pattern against the WHOLE claim (v0.11.2): a policy mints only when the subject and every claim it names match. `pattern` is a policy's regular expression and `value` the claim it is matched against. */
 const isFullMatch = (pattern: string, value: string): boolean => new RegExp(`^(?:${pattern})$`).test(value);
+
 const doesMintFor = (candidate: Policy, claims: Claims): boolean =>
   isFullMatch(candidate.subject_pattern, claims.sub) && Object.entries(candidate.claim_pattern).every(([claim, pattern]) => isFullMatch(pattern, claims[claim as keyof Claims] ?? ""));
+
 const doesMint = (claims: Claims): boolean => doesMintFor(policy, claims);
-
-const pullRequestEvent = (over: PullRequestOverrides = {}) => ({
-  event_name: "pull_request",
-  repository: SELF,
-  event: {
-    action: over.action ?? "opened",
-    pull_request: { draft: over.draft ?? false, base: { ref: "main" }, head: { repo: { full_name: over.head ?? SELF } }, number: 20 },
-    ...(over.labelName === undefined ? {} : { label: { name: over.labelName } }),
-    ...(over.baseChanged ? { changes: { base: { ref: { from: "agent/x" } } } } : {}),
-  },
-});
-const reviewEvent = (over: ReviewOverrides = {}) => ({
-  event_name: "pull_request_review",
-  repository: SELF,
-  event: {
-    action: "submitted",
-    review: { state: over.state ?? "approved" },
-    pull_request: { draft: over.draft ?? false, base: { ref: over.base ?? "main" }, head: { repo: { full_name: over.head ?? SELF } }, number: 20 },
-  },
-});
-const dispatchEvent = (pr: string | null, ref = "refs/heads/main") => ({ event_name: "workflow_dispatch", repository: SELF, ref, event: { inputs: pr === null ? {} : { pr } } });
-const pushEvent = () => ({ event_name: "push", repository: SELF, ref: "refs/heads/main", event: {} });
-const doesRun = (job: string, github: Record<string, unknown>): boolean => evaluate(jobOf(job).if ?? assert.fail(`${job} has no if:`), github);
-
-const coerce = (value: unknown) => (typeof value === "string" ? (value === "" ? 0 : Number(value)) : (value === null ? 0 : Number(value)));
-const isEqual = (a: unknown, b: unknown) => (typeof a === "string" && typeof b === "string" ? a.toLowerCase() === b.toLowerCase() : coerce(a) === coerce(b));
-const doesStartWith = (value: unknown, prefix: string) => typeof value === "string" && value.toLowerCase().startsWith(prefix.toLowerCase());
-
-/**
- * Evaluates the one shape of Actions expression these `if:`s use: `github.<path>` operands, single-quoted strings, `null`/`false`, `==`, `!=`, `&&`, `||`,
- * parentheses and `startsWith`. A missing path is `null` and `==` coerces as Actions does (null, '' and false are all 0), which is why
- * `github.event.inputs.pr == ''` is true on an event that has no inputs. `expression` is the `if:` text and `github` the `github` context it reads.
- */
-function evaluate(expression: string, github: Record<string, unknown>): boolean {
-  const operand = String.raw`(?:github(?:\.[A-Za-z_]+)+|'[^']*'|false|null)`;
-  const pathOf = (name: string) => valueAtPath(name, github);
-  const js = expression
-    .replaceAll(/\s+/g, " ")
-    .replace(new RegExp(`(${operand}) (==|!=) (${operand})`, "g"), (...match: string[]) => comparison(match[1], match[2], match[3]))
-    .replaceAll(/github(?:\.[A-Za-z_]+)+/g, (name) => `path(${JSON.stringify(name)})`);
-  return Boolean(new Function("path", "eq", "startsWith", `return (${js});`)(pathOf, isEqual, doesStartWith));
-}
-
-/** The value at the dotted `name` in `github`, or `null` where the path is missing. */
-function valueAtPath(name: string, github: Record<string, unknown>): unknown {
-  let value: unknown = github;
-  for (const key of name.split(".").slice(1)) value = (value as Record<string, unknown> | undefined)?.[key];
-  return value ?? null;
-}
-
-/** Rewrites the comparison of `left` and `right` by the operator `op` (`==` or `!=`) into a call of `eq`, negated for `!=`. */
-const comparison = (left: string, op: string, right: string): string => `${op === "!=" ? "!" : ""}eq(${left}, ${right})`;
 
 const doesDeclareTarget = (text: string): boolean => triggersOf(text).includes(TARGET);
 
@@ -124,92 +65,6 @@ describe("the evaluator and the matchers the other tests rely on can say both ye
     assert.ok(doesDeclareTarget("on: pull_request_target\njobs: {}\n"), "the string form");
     assert.ok(!doesDeclareTarget("# pull_request_target: gone\non:\n  pull_request:\njobs:\n  a:\n    if: github.event_name != 'pull_request_target'\n    steps:\n      - run: echo pull_request_target\n"), "a comment, an `if:` and a string are mentions");
     assert.ok(!doesDeclareTarget("on:\n  workflow_run:\n    workflows: [pull_request_target]\njobs: {}\n"), "a value under another trigger is not a trigger");
-  });
-});
-
-/** Asserts that the job `name` mints for the auto-arm identity with a pinned action, holding `id-token` and no other write. */
-function assertMintsAsAutoArm(name: string): void {
-  const job = jobOf(name);
-  const mint = (job.steps ?? []).find((step) => step.uses?.startsWith("octo-sts/action@")) ?? assert.fail(`${name} must mint with octo-sts/action`);
-  assert.equal(mint.with?.identity, "auto-arm", name);
-  assert.match(mint.uses ?? "", /^octo-sts\/action@[0-9a-f]{40}$/, `${name}: pin the commit, not the movable tag`);
-  const grant = job.permissions ?? assert.fail(`${name} has no permissions`);
-  assert.equal(grant["id-token"], "write", name);
-  assert.deepEqual(Object.keys(grant).filter((permission) => permission !== "id-token" && grant[permission] !== "read"), [], `${name}: the writes come from the minted token`);
-}
-
-describe("auto-arm.yml arms through main's copy (A11-536)", () => {
-  it("no longer triggers on pull_request_target; its pull_request trigger is for relay and carries the base filter, and push and dispatch stay", () => {
-    const on = autoArm.on ?? {};
-    assert.ok(!Object.hasOwn(on, TARGET), "GitHub never starts pull_request_target on a public repository");
-    assert.deepEqual(on.pull_request?.branches, ["main"]);
-    assert.deepEqual(on.pull_request?.types, ["opened", "ready_for_review", "reopened", "synchronize", "edited", "unlabeled"]);
-    assert.deepEqual(on.pull_request_review?.types, ["submitted"]);
-    assert.ok("push" in on && "workflow_dispatch" in on, "push (the sweep) and workflow_dispatch (arm-approved, and the sweep's manual kick) stay");
-  });
-
-  it("never runs a minting job on a pull-request event or a review, which run the branch's copy of the file", () => {
-    const branchsCopy = [pullRequestEvent(), pullRequestEvent({ action: "synchronize" }), pullRequestEvent({ draft: true }), reviewEvent(), reviewEvent({ state: "commented" })];
-    for (const name of MINTING_JOBS) {
-      for (const event of branchsCopy) assert.equal(doesRun(name, event), false, `${name} must not run on ${event.event_name}: that is the branch's copy`);
-    }
-  });
-
-  it("runs arm (the sweep) on a push to main and on a dispatch that names no pull request, and on nothing else", () => {
-    assert.equal(doesRun("arm", pushEvent()), true);
-    assert.equal(doesRun("arm", dispatchEvent("")), true, "a dispatch with an empty pr input is the manual kick");
-    assert.equal(doesRun("arm", dispatchEvent(null)), true, "and so is one with no input at all");
-    assert.equal(doesRun("arm", dispatchEvent("20")), false, "a dispatch that names a pull request is arm-approved's");
-    assert.equal(doesRun("arm", pullRequestEvent()), false, "the sweep mints, and a pull request's event is the branch's copy");
-    assert.equal(doesRun("arm", reviewEvent()), false);
-  });
-
-  it("runs arm-approved only as a dispatch on main that names a pull request", () => {
-    assert.equal(doesRun("arm-approved", dispatchEvent("20")), true);
-    assert.equal(doesRun("arm-approved", dispatchEvent("")), false, "a dispatch that names no pull request is the sweep's");
-    assert.equal(doesRun("arm-approved", dispatchEvent("20", "refs/heads/agent/x")), false, "the policy pins main, and the job must say so before it fails a mint");
-    assert.equal(doesRun("arm-approved", pushEvent()), false);
-  });
-
-  it("relays an approving review and a ready pull request, and nothing for a draft, a fork, or an edit that is not a base change", () => {
-    const yes = [
-      ["an approving review", reviewEvent()],
-      ["an approving review of a draft", reviewEvent({ draft: true })],
-      ["opened", pullRequestEvent()],
-      ["ready_for_review", pullRequestEvent({ action: "ready_for_review" })],
-      ["reopened", pullRequestEvent({ action: "reopened" })],
-      ["synchronize", pullRequestEvent({ action: "synchronize" })],
-      ["edited with a base change", pullRequestEvent({ action: "edited", baseChanged: true })],
-      ["unlabeled for a hold: label", pullRequestEvent({ action: "unlabeled", labelName: "hold:ceo" })],
-    ] as const;
-    for (const [label, event] of yes) assert.equal(doesRun("relay", event), true, `relay must run on ${label}`);
-    const no = [
-      ["a CHANGES_REQUESTED review", reviewEvent({ state: "changes_requested" })],
-      ["a COMMENTED review", reviewEvent({ state: "commented" })],
-      ["an approving review of a pull request whose base is not main", reviewEvent({ base: "agent/x" })],
-      ["an approving review of a fork's head", reviewEvent({ head: "someone/clean-code-lint" })],
-      ["a draft", pullRequestEvent({ draft: true })],
-      ["a fork's pull request", pullRequestEvent({ head: "someone/clean-code-lint" })],
-      ["edited without a base change (a retitle)", pullRequestEvent({ action: "edited" })],
-      ["unlabeled for a label that is not a hold", pullRequestEvent({ action: "unlabeled", labelName: "bug" })],
-      ["a push", pushEvent()],
-      ["a workflow_dispatch", dispatchEvent("20")],
-    ] as const;
-    for (const [label, event] of no) assert.equal(doesRun("relay", event), false, `relay must NOT run on ${label}`);
-  });
-
-  it("holds relay to one concurrency group per pull request, newest wins, and mints nothing", () => {
-    const relay = jobOf("relay");
-    assert.equal(relay.concurrency?.group, "auto-arm-relay-${{ github.event.pull_request.number }}");
-    assert.equal(relay.concurrency?.["cancel-in-progress"], true);
-    assert.deepEqual(relay.permissions, { actions: "write" }, "relay runs the branch's copy of the file: no id-token, and no write beyond dispatching");
-    assert.ok((relay.steps ?? []).every((step) => !step.uses?.startsWith("octo-sts/action@")), "relay must not mint: it runs on the branch's merge ref");
-    const handOff = (relay.steps ?? []).map((step) => step.run ?? "").join("\n");
-    assert.match(handOff, /gh workflow run auto-arm\.yml .*--ref main/, "the hand-off must name main's copy");
-  });
-
-  it("mints in each minting job for the auto-arm identity with a pinned action, holding id-token and no other write", () => {
-    for (const name of MINTING_JOBS) assertMintsAsAutoArm(name);
   });
 });
 

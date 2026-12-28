@@ -10,7 +10,7 @@ Each entry gives:
   - **syntax**: a custom rule, named `ts-<name>`, that needs only the syntax tree and scope analysis. It runs under ESLint and Oxlint, and goes in `typescript`.
   - **types**: a custom rule that needs type information. It runs under ESLint only, and goes in `typescript-type-checked`.
   - **built-in**: a rule ESLint core already has, that Oxlint also runs natively. It goes in `typescript` as configuration only, and adds no dependency.
-  - **third-party**: a rule another plugin already has. The entry names the plugin and the rule, and says whether Oxlint runs it natively. It goes in the [`typescript-extended`](#extended-configs) companion only. The plain `typescript` config never turns it on, so it adds no peer dependency. typescript-eslint is in this class too, as the ticket's acceptance asks, although [`catalog.md`](catalog.md) counts its rules as built-in; see the [owner's approval list](#what-the-owner-is-asked-to-approve), item 2.
+  - **third-party**: a rule another plugin already has. The entry names the plugin and the rule, and says whether Oxlint runs it natively. It goes in the [`typescript-extended`](#extended-configs) companion, or in `recommended` when it is right for every TypeScript project ([`catalog-basics.md`](catalog-basics.md)): TS-01, TS-03 and TS-13. The plain `typescript` config never turns it on, so it adds no peer dependency. typescript-eslint is in this class too, as the ticket's acceptance asks, although [`catalog.md`](catalog.md) counts its rules as built-in; see the [owner's approval list](#what-the-owner-is-asked-to-approve), item 2.
   - **covered**: a rule in `recommended` or `ai` already checks it. The entry names that rule and its entry.
   - **conflicts**: the practice clashes with a rule of `recommended` or `ai`, or with what an entry of `catalog.md` or `catalog-ai.md` names as a harm, even where that entry's rule does not see the case. The entry names the clash, and [Conflicts with `recommended` and `ai`](#conflicts-with-recommended-and-ai) gives one resolution.
   - **not lintable**: the reason is given.
@@ -43,9 +43,9 @@ Approving this pull request approves the items below.
 
 | Rule | Entry | Config | Class | Fix |
 | --- | --- | --- | --- | --- |
-| `@typescript-eslint/no-explicit-any` | TS-01 | typescript-extended | third-party | none |
+| `@typescript-eslint/no-explicit-any` | TS-01 | recommended | third-party | none |
 | `@typescript-eslint/consistent-type-assertions` | TS-02 | typescript-extended | third-party | none |
-| `@typescript-eslint/no-non-null-assertion` | TS-03 | typescript-extended | third-party | none |
+| `@typescript-eslint/no-non-null-assertion` | TS-03 | recommended | third-party | none |
 | `ts-no-definite-assignment-assertion` | TS-04 | typescript | syntax | no fix |
 | — (`strict` in `tsconfig.json`) | TS-05 | — | not lintable | — |
 | `eqeqeq` | TS-06 | typescript | built-in | built-in fix (ESLint; Oxlint's is dangerous-only) |
@@ -55,7 +55,7 @@ Approving this pull request approves the items below.
 | `@typescript-eslint/no-floating-promises` | TS-10 | typescript-extended-type-checked | third-party | none |
 | `promise/prefer-catch` | TS-11 | typescript-extended | third-party | none |
 | — (log-only `.catch()`) | TS-12 | — | conflicts (AI-02) | — |
-| `@typescript-eslint/triple-slash-reference` | TS-13 | typescript-extended | third-party | none |
+| `@typescript-eslint/triple-slash-reference` | TS-13 | recommended | third-party | none |
 | `ts-no-amd-dependency` | TS-14 | typescript | syntax | no fix |
 | `ts-no-module-augmentation` | TS-15 | typescript | syntax | no fix |
 | `ts-types-in-types-file` | TS-17 | typescript | syntax | no fix |
@@ -247,16 +247,13 @@ How the library was searched: bookCTX allowed three `search_library` calls in th
 
 ## Extended configs
 
-`typescript-extended` turns on the `third-party` entries that need no type information. `typescript-extended-type-checked` adds the two that do, and needs `parserOptions.projectService` the way `recommended-type-checked` does. Both stack on `typescript`: `[...recommended, ...typescript, ...typescriptExtended]`. Neither repeats `typescript`'s own rules.
+`typescript-extended` turns on the `third-party` entries that need no type information and are not in `recommended`. `typescript-extended-type-checked` adds the two that do, and needs `parserOptions.projectService` the way `recommended-type-checked` does. Both stack on `typescript`: `[...recommended, ...typescript, ...typescriptExtended]`. Neither repeats `typescript`'s own rules.
 
 ### `typescript-extended`
 
 | Rule | Setting | Files | Entry |
 | --- | --- | --- | --- |
-| `@typescript-eslint/no-explicit-any` | `"error"` | `TS_FILES` | TS-01 |
 | `@typescript-eslint/consistent-type-assertions` | `["error", { assertionStyle: "never" }]` | `TS_FILES` | TS-02 |
-| `@typescript-eslint/no-non-null-assertion` | `"error"` | `TS_FILES` | TS-03 |
-| `@typescript-eslint/triple-slash-reference` | `["error", { path: "never", types: "prefer-import", lib: "never" }]` | `TS_FILES` | TS-13 |
 | `promise/prefer-catch` | `"error"` | `ALL_FILES` | TS-11 |
 
 ### `typescript-extended-type-checked`
@@ -281,10 +278,7 @@ The Oxlint export of `typescript-extended` uses Oxlint's native rules and loads 
 
 | ESLint rule | Oxlint | Note |
 | --- | --- | --- |
-| `@typescript-eslint/no-explicit-any` | `typescript/no-explicit-any` | native, checked |
 | `@typescript-eslint/consistent-type-assertions` | `typescript/consistent-type-assertions` | native, checked with `assertionStyle: "never"` |
-| `@typescript-eslint/no-non-null-assertion` | `typescript/no-non-null-assertion` | native, checked |
-| `@typescript-eslint/triple-slash-reference` | `typescript/triple-slash-reference` | native; checked with defaults, `lib` option to check at build |
 | `promise/prefer-catch` | `promise/prefer-catch` | native (listed by `oxlint --rules`) |
 | `@typescript-eslint/no-floating-promises` | left out | Oxlint runs it only with `--type-aware`. This plugin's Oxlint configs carry no type-aware rules (`src/oxlint.ts`: "Rules that need type information are not here"), so `typescript-extended-type-checked` has no Oxlint export, as `recommended-type-checked` has none. |
 | `@typescript-eslint/switch-exhaustiveness-check` | left out | the same reason |

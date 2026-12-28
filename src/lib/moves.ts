@@ -5,6 +5,7 @@
  * `continuesStatement`.
  */
 import type { Rule, SourceCode } from "eslint";
+import { commentsAfter, commentsBefore } from "./comments.ts";
 import { continuesStatement, isDirectiveComment, removeRange, semicolonGuard, wholeLinesRange } from "./safe-fix.ts";
 import type { Comment, Node, Range, Token } from "./ast.types.ts";
 import type { Block, SurplusBlankLine } from "./moves.types.ts";
@@ -17,7 +18,7 @@ export function blockOf(sourceCode: SourceCode, first: Node, last: Node = first)
   const leading = leadingComments(sourceCode, first);
   const trailing = trailingComments(sourceCode, last);
   const start = leading.length > 0 ? (leading[0].range as Range)[0] : first.range[0];
-  const end = trailing.length > 0 ? (trailing.at(-1)!.range as Range)[1] : last.range[1];
+  const [, end] = (trailing.at(-1) ?? last).range;
   const lines = wholeLinesRange(sourceCode.text, start, end);
   if (!lines) return null;
   const firstToken = sourceCode.getFirstToken(first as never) as Token;
@@ -28,12 +29,12 @@ export function blockOf(sourceCode: SourceCode, first: Node, last: Node = first)
 /** The comments of `sourceCode` after `node` on the line where it ends. */
 function trailingComments(sourceCode: SourceCode, node: Node): Comment[] {
   const endLine = node.loc.end.line;
-  return (sourceCode.getCommentsAfter(node as never) as Comment[]).filter((comment) => comment.loc!.start.line === endLine);
+  return commentsAfter(sourceCode, node).filter((comment) => comment.loc.start.line === endLine);
 }
 
 /** The comments of `sourceCode` directly above `node` that belong to it, in source order. */
 export function leadingComments(sourceCode: SourceCode, node: Node): Comment[] {
-  const before = sourceCode.getCommentsBefore(node as never) as Comment[];
+  const before = commentsBefore(sourceCode, node);
   const attached: Comment[] = [];
   let below = node.range[0];
   for (let index = before.length - 1; index >= 0 && isAttached(sourceCode, before[index], below); index--) {
@@ -159,39 +160,6 @@ export function mergeAdjacent(sourceCode: SourceCode, blocks: Block[]): Block[] 
     }
   }
   return merged;
-}
-
-/** Directives that cover the code from them to their closing comment, or to the end of the file. */
-const REGION_DIRECTIVE = /^\s*(eslint|oxlint)-(disable|enable)(?![-\w])|^\s*(istanbul|c8|v8|node:coverage)\s+(ignore\s+)?(start|stop|disable|enable)\b|^\s*#(region|endregion)\b/;
-
-/**
- * Whether moving `blocks` to `to` in `sourceCode` would carry code across a directive comment, or carry a region directive
- * to cover other code: a directive between a block's old place and `to` that is not itself moving, or a region directive
- * inside a block.
- */
-export function crossesDirective(sourceCode: SourceCode, blocks: Block[], to: number): boolean {
-  const directives = (sourceCode.getAllComments() as Comment[]).filter(isDirectiveComment);
-  return blocks.some((block) => {
-    const path: Range = [Math.min(block.range[0], to), Math.max(block.range[1], to)];
-    return directives.some((directive) => within(directive, path) && blocksMove(directive, block, blocks));
-  });
-}
-
-/**
- * Whether `directive`, on the path of `block`, stops it moving: one that is not itself moving with `blocks`, or a region
- * directive inside `block`, which would cover other code once moved.
- */
-function blocksMove(directive: Comment, block: Block, blocks: Block[]): boolean {
-  return !inside(directive, blocks) || (inside(directive, [block]) && REGION_DIRECTIVE.test(directive.value));
-}
-
-function inside(comment: Comment, blocks: Block[]): boolean {
-  return blocks.some((block) => within(comment, block.range));
-}
-
-function within(comment: Comment, [from, until]: Range): boolean {
-  const [start, end] = comment.range as Range;
-  return start >= from && end <= until;
 }
 
 /** The node's own sibling: the ancestor of `node` (or `node` itself) whose parent is `container`. */

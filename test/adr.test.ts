@@ -46,7 +46,7 @@ describe("the ADRs", () => {
 
   it("the ai config cites ADR 0003, and the language configs ADR 0004", () => {
     assert.deepEqual(cited(/ADR 0001/), []);
-    for (const file of ["docs/catalog-ai.md", "CONTRIBUTING.md", "src/configs.ts", "src/index.ts", "src/lib/define-rule.types.ts"]) assert.ok(cited(/ADR 0003/).includes(file), file);
+    for (const file of ["docs/catalog-ai.md", "CONTRIBUTING.md", "src/opt-in-rules.ts", "src/index.ts", "src/lib/define-rule.types.ts"]) assert.ok(cited(/ADR 0003/).includes(file), file);
     for (const file of ["docs/catalog-typescript.md", "docs/catalog-node.md", "docs/catalog-react.md", "docs/catalog-jsdoc.md"]) assert.ok(cited(/ADR 0004/).includes(file), file);
   });
 

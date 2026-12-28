@@ -1,13 +1,12 @@
 /**
  * Helpers for the rules about objects, data structures and classes (FH-04, OBJ-02 to OBJ-05, ONE-05): reading class
- * members, walking a function's body, and finding the class a `this` refers to. They read only the syntax tree, so they
+ * members, reading what a function returns, and finding the class a `this` refers to. They read only the syntax tree, so they
  * work the same under ESLint and Oxlint.
  */
 import { isFunction, type TSESTree } from "./ast.ts";
+import { walk } from "./walks/node-walk.ts";
 import type { FunctionNode, Node } from "./ast.types.ts";
-import type { ClassMember, ClassNode, KeyForm, MaybeNode, NodeVisitor, ThisOwner, TsWrapper } from "./classes.types.ts";
-
-const SKIPPED_KEYS = new Set(["parent", "loc", "range", "start", "end", "type", "typeAnnotation", "returnType", "typeParameters", "decorators"]);
+import type { ClassMember, ClassNode, KeyForm, ThisOwner, TsWrapper } from "./classes.types.ts";
 
 /** The member `expression` reads when it is `this.x`, `this["x"]`, `this.#x` or `(this as T).x`, or null for anything else. */
 export function thisMemberName(expression: TSESTree.Node | null): string | null {
@@ -94,45 +93,6 @@ export function returnStatements(functionNode: FunctionNode): TSESTree.ReturnSta
     if (node.type === "ReturnStatement") returns.push(node);
   });
   return returns;
-}
-
-/**
- * Calls `visit` on every node under `root` that runs when `root` runs: nested functions and classes are visited but not
- * entered. `walkIntoFunctions` enters them too.
- */
-export function walk(root: Node, visit: NodeVisitor): void {
-  for (const child of childNodes(root)) {
-    visit(child);
-    if (!opensScope(child)) walk(child, visit);
-  }
-}
-
-/** Calls `visit` on every node under `root`, entering nested functions and classes. */
-export function walkIntoFunctions(root: Node, visit: NodeVisitor): void {
-  for (const child of childNodes(root)) {
-    visit(child);
-    walkIntoFunctions(child, visit);
-  }
-}
-
-/** Whether `node` is a function or a class, whose code does not run when the code around it runs. */
-function opensScope(node: Node): boolean {
-  return isFunction(node) || node.type === "ClassDeclaration" || node.type === "ClassExpression";
-}
-
-/** The child nodes of `node`, in no particular order, read from its own keys so it works with either linter's tree. */
-export function childNodes(node: Node): Node[] {
-  const children: Node[] = [];
-  for (const [key, value] of Object.entries(node)) {
-    if (SKIPPED_KEYS.has(key)) continue;
-    if (Array.isArray(value)) children.push(...value.filter(isNode));
-    else if (isNode(value)) children.push(value);
-  }
-  return children;
-}
-
-function isNode(value: unknown): value is Node {
-  return typeof value === "object" && value !== null && typeof (value as MaybeNode).type === "string";
 }
 
 /**

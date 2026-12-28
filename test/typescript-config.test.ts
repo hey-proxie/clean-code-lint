@@ -24,14 +24,18 @@ const TYPESCRIPT_RELATED = /^(clean-code\/ts-|eqeqeq$|@typescript-eslint\/|promi
 /** `typescript-extended` adds the type assertion, the `lib` directive, and the `.then()` with a rejection callback in a `.js` file. */
 function extendedExpected(): Record<string, string[]> {
   return {
-    ...typescriptExpected(),
+    ...recommendedExpected(),
     "src/assertion.ts": ["@typescript-eslint/consistent-type-assertions"],
-    "src/dom.ts": ["@typescript-eslint/triple-slash-reference"],
     "src/fetch.js": ["promise/prefer-catch"],
   };
 }
 
-/** What `recommended` and `typescript` report in each fixture file, under either linter. */
+/** What `recommended` reports in each fixture file, under either linter. */
+function recommendedExpected(): Record<string, string[]> {
+  return { ...typescriptExpected(), "src/dom.ts": ["@typescript-eslint/triple-slash-reference"] };
+}
+
+/** What `typescript` reports in each fixture file, under either linter. */
 function typescriptExpected(): Record<string, string[]> {
   return {
     "src/account.ts": ["clean-code/ts-no-definite-assignment-assertion"],
@@ -132,8 +136,8 @@ describe("the typescript config", () => {
   it("ESLint and Oxlint: a project on recommended alone gets the same reports, and none for the _event parameter", async () => {
     const eslintReports = await onFixtures(FIXTURES, runEslintWithConfigFile, { eslintConfig: readmeBlock("eslint") });
     const oxlintReports = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], readmeBlock("oxlint")));
-    assert.deepEqual(typescriptReports(eslintReports), typescriptExpected());
-    assert.deepEqual(typescriptReports(oxlintReports), typescriptExpected());
+    assert.deepEqual(typescriptReports(eslintReports), recommendedExpected());
+    assert.deepEqual(typescriptReports(oxlintReports), recommendedExpected());
   });
 
   it("ESLint: with only this plugin and typescript-eslint installed, every config can be listed and typescript lints", () => {
@@ -164,7 +168,6 @@ describe("the typescript-extended config", () => {
     const reports = await onFixtures(FIXTURES, (directory) => runOxlint(directory, [], OXLINT_EXTENDED_ALONE));
     assert.deepEqual(typescriptReports(reports), {
       "src/assertion.ts": ["@typescript-eslint/consistent-type-assertions"],
-      "src/dom.ts": ["@typescript-eslint/triple-slash-reference"],
       "src/fetch.js": ["promise/prefer-catch"],
     });
     assert.deepEqual(reports.flatMap((report) => report.rules).filter((rule) => rule.startsWith("clean-code/")), []);

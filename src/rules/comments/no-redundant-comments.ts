@@ -1,4 +1,5 @@
 import type { Rule, SourceCode } from "eslint";
+import { commentsBefore } from "../../lib/comments.ts";
 import { defineRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { isDirectiveComment, isDocumentComment, removeComment } from "../../lib/safe-fix.ts";
@@ -30,7 +31,7 @@ function checkDocumentComment(context: Rule.RuleContext, seen: Set<Comment>, nod
   seen.add(comment);
   const documented: Documented = { comment, parts: documentParts(comment), words: declarationWords(node) };
   if (onlyRestatesName(documented.parts, documented.words)) {
-    context.report({ loc: comment.loc!, messageId: "restatesName", data: { name: shownName(sourceCode, node) }, fix: (fixer) => removeComment(fixer, sourceCode, comment) });
+    context.report({ loc: comment.loc, messageId: "restatesName", data: { name: shownName(sourceCode, node) }, fix: (fixer) => removeComment(fixer, sourceCode, comment) });
     return;
   }
   reportRedundantParameters(context, documented);
@@ -48,9 +49,9 @@ function onlyRestatesName(parts: DocumentParts, words: string[] | null): boolean
 
 /** Reports each redundant `@param` tag of `documented` in `context`; the first report carries the fix that drops them all. */
 function reportRedundantParameters(context: Rule.RuleContext, documented: Documented): void {
-  const start = documented.comment.loc!.start.line;
+  const start = documented.comment.loc.start.line;
   for (const [index, parameter] of documented.parts.redundantParams.entries()) {
-    const loc = { start: { line: start + parameter.lines[0], column: 0 }, end: documented.comment.loc!.end };
+    const loc = { start: { line: start + parameter.lines[0], column: 0 }, end: documented.comment.loc.end };
     context.report({ loc, messageId: "restatesParam", data: { name: parameter.name }, ...(index === 0 ? { fix: parametersFix(context.sourceCode, documented) } : {}) });
   }
 }
@@ -102,9 +103,9 @@ function keyName(key: Named, { computed }: KeyForm): string | null {
 /** The doc comment in `sourceCode` directly above `node`, if any. */
 function documentCommentOf(sourceCode: SourceCode, node: TSESTree.Node): Comment | null {
   const anchor = anchorOf(node);
-  const comment = sourceCode.getCommentsBefore(anchor as never).at(-1);
+  const comment = commentsBefore(sourceCode, anchor).at(-1);
   if (!comment || !isDocumentComment(comment) || isDirectiveComment(comment)) return null;
-  return comment.loc!.end.line >= anchor.loc.start.line - 1 ? comment : null;
+  return comment.loc.end.line >= anchor.loc.start.line - 1 ? comment : null;
 }
 
 /** The node the doc comment of `node` sits above: the `export` around it, if any. */
@@ -143,7 +144,7 @@ function tagSections(lines: CommentLine[]): number[][] {
   const sections: number[][] = [];
   for (const [index, line] of lines.entries()) {
     if (line.content.trimStart().startsWith("@")) sections.push([index]);
-    else if (sections.length > 0 && line.content.trim() !== "") sections.at(-1)!.push(index);
+    else if (line.content.trim() !== "") sections.at(-1)?.push(index);
   }
   return sections;
 }

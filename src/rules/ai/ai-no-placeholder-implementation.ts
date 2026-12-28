@@ -1,4 +1,5 @@
 import type { SourceCode } from "eslint";
+import { commentsIn } from "../../lib/comments.ts";
 import { defineAiRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
 import type { FunctionNode } from "../../lib/ast.types.ts";
@@ -39,7 +40,7 @@ function returnsStubValue(statement: TSESTree.Statement): boolean {
 
 /** Whether a comment inside `body`, found through `sourceCode`, says it is a stub. */
 function hasStubMarker(sourceCode: SourceCode, body: TSESTree.BlockStatement): boolean {
-  return sourceCode.getAllComments().some((comment) => comment.range![0] > body.range[0] && comment.range![1] < body.range[1] && STUB_MARKER.test(comment.value));
+  return commentsIn(sourceCode).some((comment) => comment.range[0] > body.range[0] && comment.range[1] < body.range[1] && STUB_MARKER.test(comment.value));
 }
 
 function isInStandInClass(node: TSESTree.Node): boolean {
