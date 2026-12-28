@@ -1,13 +1,14 @@
 /** Whether a function can move within its list without changing what the code does, and the block of code that would move, for `stepdown-order`. */
 import type { SourceCode } from "eslint";
-import { crossesDirective } from "../../lib/directive-crossing.ts";
+
 import { asTs, hasUseStrictDirective, isFunction, isModule } from "../../lib/ast.ts";
 import type { Node } from "../../lib/ast.types.ts";
 import type { Decoratable } from "../../lib/classes.types.ts";
+import { crossesDirective } from "../../lib/directive-crossing.ts";
 import { blockOf } from "../../lib/moves.ts";
 import type { Block } from "../../lib/moves.types.ts";
-import { declaredName, unwrap } from "./stepdown-statements.ts";
 import type { List, Unit } from "./stepdown-order.types.ts";
+import { declaredName, unwrap } from "./stepdown-statements.ts";
 
 /**
  * The block `unit` of `list` would move as, or `null` when it cannot move: a catalog condition fails, it shares a line, or it

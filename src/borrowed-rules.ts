@@ -1,0 +1,15 @@
+/** Rules of small plugins that `recommended` brings with it, by plugin: BAS-13 to BAS-15 of `docs/catalog-basics.md`. */
+export const BORROWED_RULES = {
+  /** BAS-13: imports and exports are in one order */
+  "simple-import-sort": { imports: "error", exports: "error" },
+  /** BAS-14: an import names the file, as Node and the browser need it; a package keeps its own name */
+  "import-x": { extensions: ["error", "ignorePackages", { checkTypeImports: true }] },
+  /** BAS-15: a comment that turns a rule off says why */
+  "@eslint-community/eslint-comments": { "require-description": "error" },
+} as const;
+
+/** The settings of `BORROWED_RULES` in one object, each as `<prefix>/<rule>`, where `prefixes` gives a plugin's prefix if it is not its own name. */
+export function borrowedSettings(prefixes: Readonly<Record<string, string>> = {}): Record<string, unknown> {
+  const settings = Object.entries(BORROWED_RULES).flatMap(([plugin, rules]) => Object.entries(rules).map(([rule, setting]) => [`${prefixes[plugin] ?? plugin}/${rule}`, setting]));
+  return Object.fromEntries(settings);
+}

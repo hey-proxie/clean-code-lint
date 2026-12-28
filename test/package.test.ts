@@ -3,17 +3,18 @@
  * plugins the extended configs load are optional peer dependencies, and the package ships its build, its rule docs, the README
  * and the LICENSE.
  */
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { join } from "node:path";
+import { readdirSync,readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, it } from "node:test";
+
 import { PACKAGE_NAME } from "../src/lib/define-rule.ts";
+import type { PackResult } from "./package.types.ts";
 import { documentPath, readme, rules } from "./plugin-support.ts";
 import { ROOT } from "./support.ts";
-import type { PackResult } from "./package.types.ts";
 
-const packageJson = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+const packageJson = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8"));
 
 describe("the published package", () => {
   it("has the scoped name @hey-proxie/clean-code-lint, and the toolchain is a dev dependency only", () => {
@@ -42,6 +43,12 @@ describe("the published package", () => {
     assert.equal(packageJson.peerDependencies.eslint, ">=10.4.0");
   });
 
+  it("brings the small plugins recommended needs", () => {
+    for (const name of ["eslint-plugin-simple-import-sort", "eslint-plugin-import-x", "@eslint-community/eslint-plugin-eslint-comments"]) {
+      assert.ok(packageJson.dependencies?.[name], `${name} is not a dependency`);
+    }
+  });
+
   it("lists eslint-plugin-package-json as an optional peer dependency, and tests with it as a dev dependency", () => {
     assertOptionalPeerDependency("eslint-plugin-package-json");
   });
@@ -64,8 +71,8 @@ describe("the published package", () => {
   });
 
   it("its README, rule docs and rule URLs carry no organisation branding", () => {
-    const documentFiles = readdirSync(join(ROOT, "docs", "rules"), { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
-    const documentation = documentFiles.map((entry) => readFileSync(join(entry.parentPath, entry.name), "utf8"));
+    const documentFiles = readdirSync(path.join(ROOT, "docs", "rules"), { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
+    const documentation = documentFiles.map((entry) => readFileSync(path.join(entry.parentPath, entry.name), "utf8"));
     assert.ok(documentFiles.some((entry) => entry.parentPath.endsWith("ai")), "the ai rule docs are read too");
     assert.ok(documentFiles.some((entry) => entry.parentPath.endsWith("typescript")), "the typescript rule docs are read too");
     assert.ok(documentFiles.some((entry) => entry.parentPath.endsWith("node")), "the node rule docs are read too");

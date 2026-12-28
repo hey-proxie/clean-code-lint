@@ -3,7 +3,9 @@
  * whose use says what to install.
  */
 import { createRequire } from "node:module";
+
 import type { ESLint, Linter, Rule } from "eslint";
+
 import type { ConfigBuilder, ModuleWithDefault } from "./index.types.ts";
 
 /**

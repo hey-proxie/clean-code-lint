@@ -1,12 +1,13 @@
 /** The fix of `stepdown-order`: one edit that takes every function that has to move out of its list and puts it back below its first caller. */
 import type { Rule, SourceCode } from "eslint";
+
 import type { Node, Token } from "../../lib/ast.types.ts";
 import { crossesDirective } from "../../lib/directive-crossing.ts";
 import { endOfLineAfter, insertedAfter, mergeAdjacent, removeBlock } from "../../lib/moves.ts";
 import type { Block } from "../../lib/moves.types.ts";
 import { movableBlock } from "./stepdown-movable-block.ts";
-import { settle } from "./stepdown-settled-order.ts";
 import type { Insertion, List, Unit } from "./stepdown-order.types.ts";
+import { settle } from "./stepdown-settled-order.ts";
 
 /** One fix for the whole `list`: every one of its `units` that has to move goes below its first caller, so one pass settles the list. */
 export function listFix(list: List, units: Unit[]): Rule.ReportFixer | null {

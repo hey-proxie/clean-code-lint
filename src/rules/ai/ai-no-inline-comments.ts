@@ -1,9 +1,10 @@
 import type { SourceCode } from "eslint";
-import { defineAiRule } from "../../lib/define-rule.ts";
-import { isDirectiveComment, isDocumentComment } from "../../lib/safe-fix.ts";
-import { sourceComments } from "../../lib/comment-text.ts";
-import { shortQuote } from "../../lib/quote.ts";
+
 import type { Comment, Node } from "../../lib/ast.types.ts";
+import { sourceComments } from "../../lib/comment-text.ts";
+import { defineAiRule } from "../../lib/define-rule.ts";
+import { shortQuote } from "../../lib/quote.ts";
+import { isDirectiveComment, isDocumentComment } from "../../lib/safe-fix.ts";
 import type { Options } from "./ai-no-inline-comments.types.ts";
 
 /** What marks the first comment of a file as its licence header. */

@@ -3,18 +3,20 @@
  * under ESLint and under Oxlint, on the files in `test/fixtures/react/`, which hold one case for each scenario. Each linter loads
  * the BUILT package by its name, the way an installed project does.
  */
-import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { copyFileSync } from "node:fs";
-import { join } from "node:path";
+import path from "node:path";
+import { describe, it } from "node:test";
+
 import { ESLint } from "eslint";
-import { ROOT, assertErrorsWithoutFixOrSuggestion, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint } from "./support.ts";
+
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import type { WithoutReactPlugins } from "./react-config.types.ts";
+import { assertErrorsWithoutFixOrSuggestion, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, ROOT, runEslintWithConfigFile, runOxlint } from "./support.ts";
 import type { Report } from "./support.types.ts";
 
-const FIXTURES = join(ROOT, "test", "fixtures", "react");
+const FIXTURES = path.join(ROOT, "test", "fixtures", "react");
 
 /**
  * The rules this ticket is about: the `react-` rules, the four `react-extended` rules (under the same names in either linter's
@@ -54,7 +56,7 @@ function reactWarnings(reports: Report[]): string[] {
 }
 
 /** Copies `from` to `to` in the work directory: the same code under a name the configs do cover, so a check of a skipped file could fail. */
-const renamed = (from: string, to: string) => (directory: string) => copyFileSync(join(directory, from), join(directory, to));
+const renamed = (from: string, to: string) => (directory: string) => copyFileSync(path.join(directory, from), path.join(directory, to));
 
 const OXLINT_EXTENDED_ALONE = 'import { reactExtended } from "@hey-proxie/clean-code-lint/oxlint";\n\nexport default { extends: [reactExtended] };\n';
 

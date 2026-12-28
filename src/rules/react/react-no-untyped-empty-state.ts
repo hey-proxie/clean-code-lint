@@ -1,5 +1,5 @@
-import { defineReactRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
+import { defineReactRule } from "../../lib/define-rule.ts";
 import { hookCalled } from "./react-hooks.ts";
 
 const USE_STATE = new Set(["useState"]);

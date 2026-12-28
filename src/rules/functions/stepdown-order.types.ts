@@ -1,4 +1,5 @@
 import type { Scope, SourceCode } from "eslint";
+
 import type { TSESTree } from "../../lib/ast.ts";
 import type { Node } from "../../lib/ast.types.ts";
 

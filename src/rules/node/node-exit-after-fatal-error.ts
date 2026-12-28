@@ -1,8 +1,9 @@
 import type { SourceCode } from "eslint";
-import { defineNodeRule } from "../../lib/define-rule.ts";
+
 import { asTs, type TSESTree } from "../../lib/ast.ts";
-import { enclosingFunctions, isMemberNamed, isMethodCall, passedFunction } from "./node-calls.ts";
 import type { FunctionNode, Node } from "../../lib/ast.types.ts";
+import { defineNodeRule } from "../../lib/define-rule.ts";
+import { enclosingFunctions, isMemberNamed, isMethodCall, passedFunction } from "./node-calls.ts";
 
 const PROCESS = new Set(["process"]);
 const LISTENER_METHODS = new Set(["on", "once"]);

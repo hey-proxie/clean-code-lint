@@ -1,22 +1,23 @@
 /**
  * The ADRs: `docs/adr/` holds them numbered by date, and every ADR the repository cites or links is one of them.
  */
-import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readdirSync,readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, it } from "node:test";
+
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { ROOT } from "./support.ts";
 
-const ADR_DIR = join(ROOT, "docs", "adr");
+const ADR_DIR = path.join(ROOT, "docs", "adr");
 
 /** Every file outside `docs/adr/` that may cite an ADR: the sources, the docs and the two top-level guides. */
 function citingFiles(): string[] {
   const sourcesAndDocumentation = [
-    ...readdirSync(join(ROOT, "src"), { recursive: true, withFileTypes: true }),
-    ...readdirSync(join(ROOT, "docs"), { recursive: true, withFileTypes: true }).filter((entry) => !entry.parentPath.startsWith(ADR_DIR)),
-  ].filter((entry) => entry.isFile() && /\.(ts|md)$/.test(entry.name)).map((entry) => join(entry.parentPath, entry.name));
-  return [...sourcesAndDocumentation, join(ROOT, "README.md"), join(ROOT, "CONTRIBUTING.md")];
+    ...readdirSync(path.join(ROOT, "src"), { recursive: true, withFileTypes: true }),
+    ...readdirSync(path.join(ROOT, "docs"), { recursive: true, withFileTypes: true }).filter((entry) => !entry.parentPath.startsWith(ADR_DIR)),
+  ].filter((entry) => entry.isFile() && /\.(ts|md)$/.test(entry.name)).map((entry) => path.join(entry.parentPath, entry.name));
+  return [...sourcesAndDocumentation, path.join(ROOT, "README.md"), path.join(ROOT, "CONTRIBUTING.md")];
 }
 
 describe("the ADRs", () => {
@@ -38,9 +39,9 @@ describe("the ADRs", () => {
 
   it("every ADR cited in the repository is a file in docs/adr/, and no citation names another ticket's numbering", () => {
     const numbers = new Set(adrFiles.map((name) => name.slice(0, 4)));
-    for (const { path, text } of texts) {
-      for (const [, number] of text.matchAll(/ADR (\d{4})/g)) assert.ok(numbers.has(number), `${path} cites ADR ${number}`);
-      assert.doesNotMatch(text, /ADR \d{4} of A11-/, path);
+    for (const { path: document, text } of texts) {
+      for (const [, number] of text.matchAll(/ADR (\d{4})/g)) assert.ok(numbers.has(number), `${document} cites ADR ${number}`);
+      assert.doesNotMatch(text, /ADR \d{4} of A11-/, document);
     }
   });
 
@@ -51,9 +52,9 @@ describe("the ADRs", () => {
   });
 
   it("every link to an ADR resolves", () => {
-    for (const { path, text } of texts) {
+    for (const { path: document, text } of texts) {
       for (const [, target] of text.matchAll(/\]\(((?:\.\.\/)*(?:docs\/)?adr\/[^)]+)\)/g)) {
-        assert.ok(existsSync(join(path, "..", target)), `${path} links ${target}`);
+        assert.ok(existsSync(path.join(document, "..", target)), `${document} links ${target}`);
       }
     }
   });

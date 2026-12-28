@@ -3,9 +3,10 @@
  * a binding is declared and exported, and renaming one. Where a binding is visible is in `scopes.ts`.
  */
 import type { Rule } from "eslint";
+
 import { isFunction, type TSESTree } from "./ast.ts";
-import { unwrapTs } from "./classes.ts";
 import type { FunctionNode, Node } from "./ast.types.ts";
+import { unwrapTs } from "./classes.ts";
 import type { KeyForm } from "./classes.types.ts";
 import type { Declarable, Rename } from "./naming.types.ts";
 

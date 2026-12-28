@@ -3,16 +3,18 @@
  * and a bad `package.json`; each report of this plugin's two rules; and its catalog, which places every rule of
  * `eslint-plugin-package-json` once.
  */
-import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { describe, it } from "node:test";
+
 import { Linter } from "eslint";
 import packageJsonPlugin from "eslint-plugin-package-json";
+
 import plugin from "../src/index.ts";
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { PACKAGE_JSON_RULES, PACKAGE_JSON_SYNTAX_RULES } from "../src/package-json-rules.ts";
 import { packageJsonCatalog, rules, rulesOf, tableCells } from "./plugin-support.ts";
-import { ROOT, readmeBlock, workDirectory } from "./support.ts";
+import { readmeBlock, ROOT, workDirectory } from "./support.ts";
 
 const GOOD = { name: "orders", type: "module", private: true, engines: { node: ">=24" } };
 

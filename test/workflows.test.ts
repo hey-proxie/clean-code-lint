@@ -6,13 +6,15 @@
  * `auto-arm.yml` follows a11ign/agent-org#2162: a pull-request event runs the BRANCH'S copy of the file and so reaches only `relay`, which mints nothing and
  * dispatches `main`'s copy; the jobs that mint run on `push` and `workflow_dispatch` on `main`, and the Octo STS policy admits only those.
  */
-import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
+import { describe, it } from "node:test";
+
 import { parse } from "yaml";
+
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
+import { AUTO_ARM, evaluate,policy, pullRequestEvent, pushEvent, SELF, TARGET, WORKFLOWS, workflowText } from "./workflows.support.ts";
 import type { Claims, ParsedWorkflow, Policy } from "./workflows.types.ts";
-import { WORKFLOWS, AUTO_ARM, TARGET, SELF, workflowText, policy, pullRequestEvent, pushEvent, evaluate } from "./workflows.support.ts";
 
 const REPOSITORY_SUB = "repo:hey-proxie@365637711/clean-code-lint@1448235545";
 

@@ -1,12 +1,13 @@
 import type { Rule, SourceCode } from "eslint";
-import { defineRule } from "../../lib/define-rule.ts";
+
 import { asTs, type TSESTree } from "../../lib/ast.ts";
-import { continuesStatement } from "../../lib/safe-fix.ts";
-import { blockOf, guardedBefore, mergeAdjacent, removeBlock } from "../../lib/moves.ts";
-import { crossesDirective } from "../../lib/directive-crossing.ts";
 import type { Token } from "../../lib/ast.types.ts";
 import type { Decoratable } from "../../lib/classes.types.ts";
+import { defineRule } from "../../lib/define-rule.ts";
+import { crossesDirective } from "../../lib/directive-crossing.ts";
+import { blockOf, guardedBefore, mergeAdjacent, removeBlock } from "../../lib/moves.ts";
 import type { Block } from "../../lib/moves.types.ts";
+import { continuesStatement } from "../../lib/safe-fix.ts";
 import type { Field, Member, MisplacedFields } from "./fields-first.types.ts";
 
 /** The misplaced fields of the class `body`, or `null` when all its fields come before its first non-field member. */

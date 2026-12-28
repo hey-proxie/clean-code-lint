@@ -1,6 +1,7 @@
 import type { Rule } from "eslint";
-import { defineRule } from "../../lib/define-rule.ts";
+
 import { asTs, type TSESTree } from "../../lib/ast.ts";
+import { defineRule } from "../../lib/define-rule.ts";
 import type { FieldLike } from "./no-protected-fields.types.ts";
 
 function reportProtectedField(context: Rule.RuleContext, node: unknown): void {

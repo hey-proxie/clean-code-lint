@@ -1,15 +1,16 @@
 /** The configs a project adds to `recommended` when it needs them. The ones that need an optional peer plugin are functions, so the plugin is loaded only by a project that reads the config. */
 import type { ESLint, Linter } from "eslint";
-import tseslint from "typescript-eslint";
 import unicorn from "eslint-plugin-unicorn";
-import plugin from "./plugin.ts";
-import { builtOnce, installMessage, loadPeerPlugin } from "./peer-plugin.ts";
-import { ALL_FILES, PLUGIN_PREFIX, PROMISE_RULES, TEST_FILES, TS_FILES, TYPESCRIPT_EXTENDED_RULES, TYPESCRIPT_TYPE_CHECKED_RULES, pluginRules, pluginSettings, prefixed } from "./configs.ts";
+import tseslint from "typescript-eslint";
+
+import { ALL_FILES, PLUGIN_PREFIX, pluginRules, pluginSettings, prefixed,PROMISE_RULES, TEST_FILES, TS_FILES, TYPESCRIPT_EXTENDED_RULES, TYPESCRIPT_TYPE_CHECKED_RULES } from "./configs.ts";
 import {
-  AI_RULES, AI_TEST_FILE_OFF, JSDOC_RULES, JSDOC_SYNTAX_RULES, JSDOC_TS_RULES, NODE_EXTENDED_RULES, NODE_RULES, REACT_FILES, REACT_HOOKS_RULES, REACT_HOOK_FILES,
-  REACT_HOOK_TS_FILES, REACT_TS_FILES, REACT_JSX_RULES, REACT_RULES,
-} from "./opt-in-rules.ts";
+  AI_RULES, AI_TEST_FILE_OFF, JSDOC_RULES, JSDOC_SYNTAX_RULES, JSDOC_TS_RULES, NODE_EXTENDED_RULES, NODE_RULES, REACT_FILES, REACT_HOOK_FILES,
+  REACT_HOOK_TS_FILES, REACT_HOOKS_RULES, REACT_JSX_RULES, REACT_RULES,
+REACT_TS_FILES, } from "./opt-in-rules.ts";
 import { PACKAGE_JSON_FILES, PACKAGE_JSON_RULES, PACKAGE_JSON_SYNTAX_RULES } from "./package-json-rules.ts";
+import { builtOnce, installMessage, loadPeerPlugin } from "./peer-plugin.ts";
+import plugin from "./plugin.ts";
 import { BROWSER_RULES, NODE_UNICORN_RULES } from "./unicorn-rules.ts";
 
 export const ai: Linter.Config[] = [

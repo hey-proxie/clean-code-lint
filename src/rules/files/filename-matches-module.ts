@@ -1,9 +1,11 @@
-import { basename, dirname } from "node:path";
+import path from "node:path";
+
 import type { Rule } from "eslint";
+
 import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { defineRule } from "../../lib/define-rule.ts";
-import { words } from "../../lib/words.ts";
 import { pathNames } from "../../lib/path-names.ts";
+import { words } from "../../lib/words.ts";
 import type { Options, OwnExport } from "./filename-matches-module.types.ts";
 
 /** File names that say what part a file plays and not what it exports: a directory's index, a program's entry point, a test, a test's fixture or harness, a tool's configuration, a declaration file. */
@@ -75,7 +77,7 @@ export default defineRule<Options>({
   defaultOptions: [{ ignore: [], severalExports: false }],
   create(context: Rule.RuleContext) {
     const { ignore = [], severalExports = false } = (context.options[0] as Options[0] | undefined) ?? {};
-    if (isNamedForItsPart(context) || ignore.some((pattern) => new RegExp(pattern).test(basename(context.filename)))) return {};
+    if (isNamedForItsPart(context) || ignore.some((pattern) => new RegExp(pattern).test(path.basename(context.filename)))) return {};
     return {
       Program(node) {
         const { body } = asTs<TSESTree.Program>(node);
@@ -90,7 +92,7 @@ export default defineRule<Options>({
 /** Whether the file `context` lints is named for the part it plays, or is in a directory of test fixtures. */
 function isNamedForItsPart(context: Rule.RuleContext): boolean {
   const { filename, cwd } = context;
-  return NAMED_FOR_ITS_PART.test(basename(filename)) || pathNames(filename, cwd).some(({ name, messageId }) => messageId === "directory" && FIXTURES.test(name));
+  return NAMED_FOR_ITS_PART.test(path.basename(filename)) || pathNames(filename, cwd).some(({ name, messageId }) => messageId === "directory" && FIXTURES.test(name));
 }
 
 /** Reports the file `context` lints when its name shares no word with `exports`. */
@@ -98,12 +100,12 @@ function reportUnrelatedName(context: Rule.RuleContext, exports: OwnExport[]): v
   const names = exports.map((exported) => exported.name);
   if (sharesAWord(context.filename, names)) return;
   const listed = names.slice(0, 3).map((name) => `\`${name}\``).join(", ");
-  context.report({ node: context.sourceCode.ast, messageId: "unrelated", data: { name: basename(context.filename), exports: listed } });
+  context.report({ node: context.sourceCode.ast, messageId: "unrelated", data: { name: path.basename(context.filename), exports: listed } });
 }
 
 /** Whether a word of the name of the file at `filename`, or of its directory, is also in one of `names`: `board-load/sweep.ts` may export `syncBoardLoad`. */
 function sharesAWord(filename: string, names: string[]): boolean {
-  const fileWords = [basename(dirname(filename)), ...basename(filename).split(".").slice(0, -1)].flatMap(words);
+  const fileWords = [path.basename(path.dirname(filename)), ...path.basename(filename).split(".").slice(0, -1)].flatMap(words);
   return names.flatMap(words).some((word) => fileWords.some((fileWord) => areAlike(word, fileWord)));
 }
 

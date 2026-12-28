@@ -7,7 +7,7 @@ The rules catch what makes code hard to read, test and change: names that mislea
 - 37 rules of its own, and the built-in rules that check size and shape (function length, parameters, nesting, complexity, file length), with the defaults explained in the [catalog](docs/catalog.md).
 - One codebase for ESLint and Oxlint: every rule's tests run under both.
 - TypeScript, JavaScript, JSX and TSX.
-- 262 rules of `eslint-plugin-unicorn`, each chosen for the clean code principle it protects: no abbreviations, early returns, no hand-written index loops, no hidden mutation, and more.
+- 281 rules of `eslint-plugin-unicorn`, each chosen for the clean code principle it protects: no abbreviations, early returns, no hand-written index loops, no hidden mutation, and more.
 - An opt-in `ai` config, with five more rules for the habits of AI-generated code. `recommended` does not turn it on.
 - Five rules for the TypeScript type system, one of which keeps types in types files, and strict equality. They are in `recommended`, and in a `typescript` config of their own. Opt-in `typescript-extended` and `typescript-extended-type-checked` companions that add typescript-eslint's and `eslint-plugin-promise`'s rules for type assertions, `any`, directives and promises.
 - An opt-in `node` config, with four rules for Node's event loop and error model, and a `node-extended` companion that adds four rules of `eslint-plugin-n` and `eslint-plugin-unicorn`.
@@ -22,7 +22,7 @@ The rules catch what makes code hard to read, test and change: names that mislea
 - Node.js 22.18 or later.
 - ESLint 10.4 or later, with flat config, **or** Oxlint 1.92 or later.
 - With ESLint: typescript-eslint 8.72.1 or later in 8.x, for `recommended` too, since it parses the TypeScript files. `recommended-type-checked` also needs a `tsconfig.json`.
-- With Oxlint: nothing else. `eslint-plugin-unicorn` comes with this package, and npm installs the ESLint that plugin asks for with it.
+- With Oxlint: nothing else. `eslint-plugin-unicorn` and the three other plugins of `recommended` come with this package, and npm installs the ESLint they ask for with it.
 - For `typescript-extended` and `typescript-extended-type-checked` with ESLint only: `eslint-plugin-promise` 7.2 or later. Nothing else needs it, and Oxlint runs the same rule natively. `typescript-extended-type-checked` also needs a `tsconfig.json`.
 - For `node-extended` with ESLint only: `eslint-plugin-n` 17 or later, whose rule Oxlint runs natively.
 - For `react-extended` with ESLint only: `eslint-plugin-react-hooks` 6 or later and `eslint-plugin-react` 7.37 or later. Nothing else needs them, and Oxlint runs the same rules natively.
@@ -93,7 +93,7 @@ and run `oxlint -c oxlint.config.ts`. The Oxlint config has the same rules as ES
 
 ## The rules of `eslint-plugin-unicorn` in `recommended`
 
-`recommended` includes 262 rules of `eslint-plugin-unicorn`. They ask for full names instead of abbreviations, guard clauses instead of nesting, `for…of` instead of index loops, and copies instead of changes to a caller's value. [`docs/catalog-unicorn.md`](docs/catalog-unicorn.md) gives the principle behind each, and the reason for every rule of the plugin that is left out. The plugin comes with this package, so there is nothing to install. If your own config also loads it as `unicorn`, use the same version, because ESLint refuses two different plugins under one name.
+`recommended` includes 281 rules of `eslint-plugin-unicorn`. They ask for full names instead of abbreviations, guard clauses instead of nesting, `for…of` instead of index loops, and copies instead of changes to a caller's value. [`docs/catalog-unicorn.md`](docs/catalog-unicorn.md) gives the principle behind each, and the reason for every rule of the plugin that is left out. The plugin comes with this package, so there is nothing to install. If your own config also loads it as `unicorn`, use the same version, because ESLint refuses two different plugins under one name.
 
 In Oxlint the rules are named `unicorn-js/<name>`, because Oxlint reserves `unicorn`.
 
@@ -533,6 +533,18 @@ All from `eslint-plugin-unicorn`. The [catalog](docs/catalog-unicorn.md) lists e
 | EXT-09 | No dead or needless code | 33 | `no-useless-coercion`, `no-unused-builtin-method-return` |
 | EXT-10 | Use the language's own words | 50 | `prefer-structured-clone`, `prefer-string-slice` |
 | EXT-11 | Code does what it appears to do | 37 | `require-array-sort-compare`, `no-unsafe-string-replacement` |
+| EXT-12 | One way to write it | 19 | `no-barrel-files`, `filename-case` |
+
+### In `recommended`, from other plugins
+
+Each plugin comes with this package. The [catalog](docs/catalog-basics.md#entries-from-small-plugins) says why each rule is on.
+
+| Rule | In Oxlint | Entry |
+| --- | --- | --- |
+| `simple-import-sort/imports` | `simple-import-sort/imports` | BAS-13 |
+| `simple-import-sort/exports` | `simple-import-sort/exports` | BAS-13 |
+| `import-x/extensions` | `import-x-js/extensions` | BAS-14 |
+| `@eslint-community/eslint-comments/require-description` | `eslint-comments-js/require-description` | BAS-15 |
 
 ### In `ai`
 

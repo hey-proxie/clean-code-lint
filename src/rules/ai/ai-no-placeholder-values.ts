@@ -1,6 +1,7 @@
 import type { Rule } from "eslint";
-import { defineAiRule } from "../../lib/define-rule.ts";
+
 import { asTs, type TSESTree } from "../../lib/ast.ts";
+import { defineAiRule } from "../../lib/define-rule.ts";
 import { shortQuote } from "../../lib/quote.ts";
 import type { ModuleSourceNode, Options, StringCheck } from "./ai-no-placeholder-values.types.ts";
 

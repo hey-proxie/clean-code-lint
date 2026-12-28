@@ -1,5 +1,5 @@
-import { defineAiRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
+import { defineAiRule } from "../../lib/define-rule.ts";
 import type { Options } from "./ai-no-ceremonial-catch.types.ts";
 
 /** The last names of a callee that make a call a logging call, besides any call on `console`. */

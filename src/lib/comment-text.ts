@@ -4,10 +4,11 @@
  * triple-slash directive, or make it a directive comment (or stop it being one).
  */
 import type { Rule, SourceCode } from "eslint";
-import { commentsIn } from "./comments.ts";
-import { hasLineBreak, isDirectiveComment, isDocumentComment, removeComment, wholeLinesRange } from "./safe-fix.ts";
+
 import type { Comment, Range } from "./ast.types.ts";
 import type { CommentEdit, CommentFilter, CommentLine, CommentTest, Location } from "./comment-text.types.ts";
+import { commentsIn } from "./comments.ts";
+import { hasLineBreak, isDirectiveComment, isDocumentComment, removeComment, wholeLinesRange } from "./safe-fix.ts";
 
 /**
  * The comments of `sourceCode` in groups: a run of line comments, each alone on its line, on consecutive lines, is one

@@ -1,9 +1,10 @@
 import type { Rule, SourceCode } from "eslint";
-import { defineRule } from "../../lib/define-rule.ts";
+
 import { asTs, isFunction, type TSESTree } from "../../lib/ast.ts";
+import type { FunctionNode, Node } from "../../lib/ast.types.ts";
+import { defineRule } from "../../lib/define-rule.ts";
 import { predicateCandidateName, unwrapTypeScript } from "../../lib/naming.ts";
 import { lookUp } from "../../lib/scopes.ts";
-import type { FunctionNode, Node } from "../../lib/ast.types.ts";
 import type { VariableT } from "../../lib/scopes.types.ts";
 import type { WriteTarget } from "./no-side-effects-in-predicates.types.ts";
 

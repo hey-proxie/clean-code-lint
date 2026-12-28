@@ -8,14 +8,15 @@
  * - `semicolons/`: code without semicolons where fixes remove or move code next to a line that starts with `;`. Every such `;`
  *   survives, and the fixed code gives the same results as the original.
  */
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { join } from "node:path";
+import path from "node:path";
+import { describe, it } from "node:test";
 import vm from "node:vm";
-import plugin from "../src/index.ts";
-import { ROOT, copyFixtures, fixWithEslint, readTree, runEslint, runOxlint } from "./support.ts";
 
-const FIXTURES = join(ROOT, "test", "fixtures", "regression");
+import plugin from "../src/index.ts";
+import { copyFixtures, fixWithEslint, readTree, ROOT, runEslint, runOxlint } from "./support.ts";
+
+const FIXTURES = path.join(ROOT, "test", "fixtures", "regression");
 const OXLINT_FIX_MODES = [["--fix"], ["--fix", "--fix-suggestions"], ["--fix-dangerously"]];
 
 function sourceFiles(tree: Record<string, string>): Record<string, string> {
@@ -46,25 +47,25 @@ function evaluate(code: string, expression: string): string {
 
 describe("regression cases under ESLint with --fix", () => {
   it("unchanged/: every fix applied, the import stays type-only and no constructor or overload is removed", async () => {
-    const work = copyFixtures(join(FIXTURES, "unchanged"));
+    const work = copyFixtures(path.join(FIXTURES, "unchanged"));
     try {
       await fixWithEslint(work.dir, plugin.configs.recommended);
-      assert.deepEqual(sourceFiles(readTree(work.dir)), readTree(join(FIXTURES, "unchanged")));
+      assert.deepEqual(sourceFiles(readTree(work.dir)), readTree(path.join(FIXTURES, "unchanged")));
     } finally {
       work.dispose();
     }
   });
 
   it("no-report/: recommended reports nothing", async () => {
-    const reports = await runEslint(join(FIXTURES, "no-report"), plugin.configs.recommended);
+    const reports = await runEslint(path.join(FIXTURES, "no-report"), plugin.configs.recommended);
     assert.deepEqual(reports.filter((report) => report.rules.length > 0), []);
   });
 
   it("semicolons/: every leading ; survives and the code behaves the same", async () => {
-    const work = copyFixtures(join(FIXTURES, "semicolons"));
+    const work = copyFixtures(path.join(FIXTURES, "semicolons"));
     try {
       await fixWithEslint(work.dir, plugin.configs.recommended);
-      assertSemicolonsSurvive(readTree(join(FIXTURES, "semicolons")), readTree(work.dir));
+      assertSemicolonsSurvive(readTree(path.join(FIXTURES, "semicolons")), readTree(work.dir));
     } finally {
       work.dispose();
     }
@@ -74,20 +75,20 @@ describe("regression cases under ESLint with --fix", () => {
 describe("regression cases under Oxlint", () => {
   for (const mode of OXLINT_FIX_MODES) {
     it(`unchanged/ with ${mode.join(" ")}: the files are the same`, () => {
-      const work = copyFixtures(join(FIXTURES, "unchanged"));
+      const work = copyFixtures(path.join(FIXTURES, "unchanged"));
       try {
         runOxlint(work.dir, mode);
-        assert.deepEqual(sourceFiles(readTree(work.dir)), readTree(join(FIXTURES, "unchanged")));
+        assert.deepEqual(sourceFiles(readTree(work.dir)), readTree(path.join(FIXTURES, "unchanged")));
       } finally {
         work.dispose();
       }
     });
 
     it(`semicolons/ with ${mode.join(" ")}: every leading ; survives and the code behaves the same`, () => {
-      const work = copyFixtures(join(FIXTURES, "semicolons"));
+      const work = copyFixtures(path.join(FIXTURES, "semicolons"));
       try {
         runOxlint(work.dir, mode);
-        assertSemicolonsSurvive(readTree(join(FIXTURES, "semicolons")), sourceFiles(readTree(work.dir)));
+        assertSemicolonsSurvive(readTree(path.join(FIXTURES, "semicolons")), sourceFiles(readTree(work.dir)));
       } finally {
         work.dispose();
       }
@@ -95,7 +96,7 @@ describe("regression cases under Oxlint", () => {
   }
 
   it("no-report/: recommended reports nothing", () => {
-    const work = copyFixtures(join(FIXTURES, "no-report"));
+    const work = copyFixtures(path.join(FIXTURES, "no-report"));
     try {
       assert.deepEqual(runOxlint(work.dir), []);
     } finally {

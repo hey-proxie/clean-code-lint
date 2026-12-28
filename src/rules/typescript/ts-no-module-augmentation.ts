@@ -1,5 +1,5 @@
-import { defineTypescriptRule } from "../../lib/define-rule.ts";
 import { asTs, isModule, type TSESTree } from "../../lib/ast.ts";
+import { defineTypescriptRule } from "../../lib/define-rule.ts";
 
 export default defineTypescriptRule({
   name: "ts-no-module-augmentation",

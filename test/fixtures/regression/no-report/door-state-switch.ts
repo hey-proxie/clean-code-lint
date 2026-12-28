@@ -3,19 +3,23 @@ export class Door {
 
   label(): string {
     switch (this.state) {
-      case "open":
+      case "open": {
         return "Open";
-      case "closed":
+      }
+      case "closed": {
         return "Closed";
+      }
     }
   }
 
   canEnter(): boolean {
     switch (this.state) {
-      case "open":
+      case "open": {
         return true;
-      case "closed":
+      }
+      case "closed": {
         return false;
+      }
     }
   }
 }

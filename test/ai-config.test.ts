@@ -3,16 +3,18 @@
  * and under Oxlint, on the files in `test/fixtures/ai/`, which hold one case for each scenario. Each linter loads the BUILT
  * package by its name, the way an installed project does.
  */
-import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import path from "node:path";
+import { describe, it } from "node:test";
+
 import { ESLint } from "eslint";
-import { ROOT, assertNoParseErrors, onFixtures, readmeBlock, runEslintWithConfigFile, runOxlint } from "./support.ts";
+
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
+import { assertNoParseErrors, onFixtures, readmeBlock, ROOT, runEslintWithConfigFile, runOxlint } from "./support.ts";
 import type { LintRun, Report } from "./support.types.ts";
 
-const FIXTURES = join(ROOT, "test", "fixtures", "ai");
+const FIXTURES = path.join(ROOT, "test", "fixtures", "ai");
 const AI_PREFIX = "clean-code/ai-";
 
 /**
@@ -45,7 +47,7 @@ async function onAiFixtures<T>(lint: LintRun<T>, eslintConfig?: string): Promise
 }
 
 function addTestFile(directory: string): void {
-  writeFileSync(join(directory, "src", "invoices.test.ts"), TEST_FILE);
+  writeFileSync(path.join(directory, "src", "invoices.test.ts"), TEST_FILE);
 }
 
 describe("the ai config", () => {
@@ -72,7 +74,7 @@ describe("the ai config", () => {
       assert.equal(comment.line, 2);
       assert.match(comment.message, /"Loop through the users"/);
       assert.match(comment.message, /clearer name.*extracted function.*JSDoc.*doc file/);
-      assert.match(readFileSync(join(directory, "src", "loop.ts"), "utf8"), /\n {2}\/\/ Loop through the users\n/);
+      assert.match(readFileSync(path.join(directory, "src", "loop.ts"), "utf8"), /\n {2}\/\/ Loop through the users\n/);
     }, readmeBlock("eslint-ai"));
   });
 

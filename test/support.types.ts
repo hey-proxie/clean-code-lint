@@ -7,7 +7,9 @@ export interface Report {
 
 export interface OxlintDiagnostic {
   filename: string;
-  code: string;
+  /** Missing when a plugin fails. */
+  code?: string;
+  message: string;
   severity: string;
 }
 

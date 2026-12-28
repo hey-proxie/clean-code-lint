@@ -7,7 +7,7 @@ import type { Run } from "./no-position-markers.types.ts";
 const RUN_CHARACTERS = new Set(["/", "*", "-", "=", "#"]);
 
 /** Box-drawing characters (U+2500 to U+257F): the line is part of a diagram. */
-const BOX_DRAWING = /[\u{2500}-\u{257f}]/u;
+const BOX_DRAWING = /[\u{2500}-\u{257F}]/u;
 const DIAGRAM_EDGE = new Set(["+", "|"]);
 
 /** The runs of one punctuation character in `text` at least `length` long that are banners. */

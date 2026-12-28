@@ -3,18 +3,20 @@
  * files copied into `test/work/`, inside this package, so `@hey-proxie/clean-code-lint/…` resolves to the built package
  * the way it does in a project that installed it.
  */
-import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
-import { spawnSync, type SpawnSyncReturns } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
+import { spawnSync, type SpawnSyncReturns } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 import { ESLint, type Linter } from "eslint";
+
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import type { FixtureSetup, LintRun, OxlintDiagnostic, OxlintOutput, Report, WorkDirectory } from "./support.types.ts";
 
 export const ROOT = fileURLToPath(new URL("../", import.meta.url));
-const WORK = join(ROOT, "test", "work");
-const OXLINT = join(ROOT, "node_modules", ".bin", "oxlint");
+const WORK = path.join(ROOT, "test", "work");
+const OXLINT = path.join(ROOT, "node_modules", ".bin", "oxlint");
 
 const SOURCE_PATTERNS = ["**/*.{js,jsx,ts,tsx}"];
 
@@ -25,7 +27,7 @@ export const OXLINT_CONFIG = `import { recommended } from "@hey-proxie/clean-cod
  * returns what it reported per file.
  */
 export function runOxlint(directory: string, extraArguments: string[] = [], config = OXLINT_CONFIG): Report[] {
-  writeFileSync(join(directory, "oxlint.config.ts"), config);
+  writeFileSync(path.join(directory, "oxlint.config.ts"), config);
   const commandArguments = ["-c", "oxlint.config.ts", "--no-ignore", "--format", "json", ...extraArguments, ...oxlintSourceFiles(directory)];
   const result = spawnSync(OXLINT, commandArguments, { cwd: directory, encoding: "utf8" });
   if (result.error) throw result.error;
@@ -55,6 +57,7 @@ function reportsByFile(diagnostics: OxlintDiagnostic[]): Report[] {
 }
 
 function addToReport(byFile: Map<string, Report>, diagnostic: OxlintDiagnostic): void {
+  if (!diagnostic.code) throw new Error(`Oxlint stopped: ${diagnostic.message}`);
   const report = byFile.get(diagnostic.filename) ?? { file: diagnostic.filename, rules: [], warnings: [] };
   const rule = oxlintRuleName(diagnostic.code);
   report.rules.push(rule);
@@ -66,11 +69,19 @@ export function readTree(directory: string): Record<string, string> {
   const files: Record<string, string> = {};
   const entries = readdirSync(directory, { recursive: true, withFileTypes: true }).filter((found) => found.isFile());
   for (const entry of entries) {
-    const path = join(entry.parentPath, entry.name);
-    files[relative(directory, path)] = readFileSync(path, "utf8");
+    const file = path.join(entry.parentPath, entry.name);
+    files[path.relative(directory, file)] = readFileSync(file, "utf8");
   }
   return files;
 }
+
+/** The prefix in ESLint of the plugins that have another in Oxlint. */
+const ESLINT_PREFIXES: Record<string, string> = {
+  "typescript-eslint": "@typescript-eslint",
+  typescript: "@typescript-eslint",
+  "import-x-js": "import-x",
+  "eslint-comments-js": "@eslint-community/eslint-comments",
+};
 
 /**
  * The rule name in an Oxlint diagnostic's `code`: `eslint(max-params)` gives `max-params`, `clean-code(stepdown-order)`
@@ -81,8 +92,7 @@ function oxlintRuleName(code: string): string {
   if (!match) return code;
   const [, plugin, rule] = match;
   if (plugin === "eslint") return rule;
-  if (plugin === "typescript-eslint" || plugin === "typescript") return `@typescript-eslint/${rule}`;
-  return `${plugin}/${rule}`;
+  return `${ESLINT_PREFIXES[plugin] ?? plugin}/${rule}`;
 }
 
 /** Runs ESLint with `config` on every source file in `directory`, or on the files matching `patterns`. */
@@ -107,13 +117,13 @@ function toReports(directory: string, results: ESLint.LintResult[]): Report[] {
   return results.map((result) => {
     const rules = result.messages.map((message) => message.ruleId ?? `fatal: ${message.message}`);
     const warnings = result.messages.filter((message) => message.severity === 1).map((message) => message.ruleId ?? "");
-    return { file: relative(directory, result.filePath), rules, warnings };
+    return { file: path.relative(directory, result.filePath), rules, warnings };
   });
 }
 
 /** The code block of README.md that follows `<!-- setup: <name> -->` with `name` filled in: the setup a project copies, run as written. */
 export function readmeBlock(name: string): string {
-  const readme = readFileSync(join(ROOT, "README.md"), "utf8");
+  const readme = readFileSync(path.join(ROOT, "README.md"), "utf8");
   const match = new RegExp(`<!-- setup: ${name} -->\\n\`\`\`\\w+\\n([\\s\\S]*?)\`\`\`\\n`).exec(readme);
   if (!match) throw new Error(`README.md has no setup block named ${name}`);
   return match[1];
@@ -131,7 +141,7 @@ export async function onFixtures<T>(fixtureDirectory: string, lint: LintRun<T>, 
 }
 
 function prepareFixtures(directory: string, { eslintConfig, prepare }: FixtureSetup): void {
-  if (eslintConfig) writeFileSync(join(directory, "eslint.config.js"), eslintConfig);
+  if (eslintConfig) writeFileSync(path.join(directory, "eslint.config.js"), eslintConfig);
   prepare?.(directory);
 }
 
@@ -145,10 +155,10 @@ export function copyFixtures(fixtureDirectory: string): WorkDirectory {
 /** A fresh directory under `test/work/` holding `files`, removed by `dispose`. */
 export function workDirectory(files: Record<string, string>): WorkDirectory {
   mkdirSync(WORK, { recursive: true });
-  const directory = mkdtempSync(join(WORK, "case-"));
+  const directory = mkdtempSync(path.join(WORK, "case-"));
   for (const [name, text] of Object.entries(files)) {
-    mkdirSync(join(directory, name, ".."), { recursive: true });
-    writeFileSync(join(directory, name), text);
+    mkdirSync(path.join(directory, name, ".."), { recursive: true });
+    writeFileSync(path.join(directory, name), text);
   }
   return { dir: directory, dispose: () => rmSync(directory, { recursive: true, force: true }) };
 }

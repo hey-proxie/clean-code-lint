@@ -123,7 +123,7 @@ function buildRule<Options extends unknown[]>(spec: SpecBase<Options>, documenta
 /** The `fixable` and `defaultOptions` of a rule's meta, each only when `spec` gives it. */
 function optionalMeta<Options extends unknown[]>(spec: SpecBase<Options>): Pick<SpecBase<Options>, "fixable" | "defaultOptions"> {
   return {
-    ...(spec.fixable ? { fixable: spec.fixable } : {}),
-    ...(spec.defaultOptions ? { defaultOptions: spec.defaultOptions } : {}),
+    ...(spec.fixable && { fixable: spec.fixable }),
+    ...(spec.defaultOptions && { defaultOptions: spec.defaultOptions }),
   };
 }

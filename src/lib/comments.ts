@@ -1,5 +1,6 @@
 /** The comments of a file, each with the position it was read from. ESLint's own types leave the position out for comments that a program makes. */
 import type { SourceCode } from "eslint";
+
 import type { Comment, Node } from "./ast.types.ts";
 
 /** Every comment of `sourceCode`, a hashbang included, in source order. */

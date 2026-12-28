@@ -37,6 +37,18 @@
       "types": "./dist/unicorn-plugin.d.ts",
       "default": "./dist/unicorn-plugin.mjs"
     },
+    "./import-sort": {
+      "types": "./dist/import-sort-plugin.d.ts",
+      "default": "./dist/import-sort-plugin.mjs"
+    },
+    "./import-path": {
+      "types": "./dist/import-path-plugin.d.ts",
+      "default": "./dist/import-path-plugin.mjs"
+    },
+    "./comments": {
+      "types": "./dist/comment-plugin.d.ts",
+      "default": "./dist/comment-plugin.mjs"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -50,6 +62,9 @@
     "access": "public"
   },
   "dependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
+    "eslint-plugin-import-x": "^4.20.5",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
     "eslint-plugin-unicorn": "^81.0.2",
     "espree": "11.2.0",
     "semver": "^7.8.6"

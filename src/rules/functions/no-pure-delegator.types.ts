@@ -1,4 +1,5 @@
 import type { Scope } from "eslint";
+
 import type { TSESTree } from "../../lib/ast.ts";
 
 export type Parameter = TSESTree.Parameter;

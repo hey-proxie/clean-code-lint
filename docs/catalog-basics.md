@@ -180,3 +180,32 @@ A lone expression, an empty constructor or a computed `delete` is a mistake or a
 | [`@typescript-eslint/no-dynamic-delete`](https://typescript-eslint.io/rules/no-dynamic-delete) | TypeScript | on | `typescript/no-dynamic-delete` | Disallow using the `delete` operator on computed key expressions. |
 | [`@typescript-eslint/no-unused-expressions`](https://typescript-eslint.io/rules/no-unused-expressions) | TypeScript | on | `no-unused-expressions` | Disallow unused expressions. |
 | [`@typescript-eslint/no-useless-constructor`](https://typescript-eslint.io/rules/no-useless-constructor) | TypeScript | on | `no-useless-constructor` | Disallow unnecessary constructors. |
+
+## Entries from small plugins
+
+ESLint has no rule for these, so `recommended` brings the plugins that do. Oxlint loads the same plugins through `jsPlugins`.
+
+### BAS-13 · Imports are in one order
+
+A sorted list has one place for each import, so nobody searches it and two branches rarely conflict in it. The fix sorts it.
+
+| Rule | Files | Setting | Oxlint | What it reports |
+| --- | --- | --- | --- | --- |
+| [`simple-import-sort/imports`](https://github.com/lydell/eslint-plugin-simple-import-sort#readme) | every file | on | `simple-import-sort/imports` | Imports that are not in order. |
+| [`simple-import-sort/exports`](https://github.com/lydell/eslint-plugin-simple-import-sort#readme) | every file | on | `simple-import-sort/exports` | `export … from` statements that are not in order. |
+
+### BAS-14 · An import names the file
+
+Node and the browser load `./load.ts` and not `./load`. With the extension there, a reader and every tool find the file without guessing. A package keeps its own name.
+
+| Rule | Files | Setting | Oxlint | What it reports |
+| --- | --- | --- | --- | --- |
+| [`import-x/extensions`](https://github.com/un-ts/eslint-plugin-import-x/blob/master/docs/rules/extensions.md) | every file | `"ignorePackages"`, `{ checkTypeImports: true }` | `import-x-js/extensions` | An import of a file without its extension. |
+
+### BAS-15 · Turning a rule off needs a reason
+
+`eslint-disable` without a reason leaves the next reader to guess whether it is still needed.
+
+| Rule | Files | Setting | Oxlint | What it reports |
+| --- | --- | --- | --- | --- |
+| [`@eslint-community/eslint-comments/require-description`](https://eslint-community.github.io/eslint-plugin-eslint-comments/rules/require-description.html) | every file | on | `eslint-comments-js/require-description` | A comment that turns a rule off and does not say why. |

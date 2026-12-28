@@ -1,13 +1,15 @@
+import { gte } from "semver";
+
 import { UNICORN_MEANING_RULES } from "./unicorn-meaning-rules.ts";
 import { UNICORN_READING_RULES } from "./unicorn-reading-rules.ts";
-import { gte } from "semver";
+import { UNICORN_STYLE_RULES } from "./unicorn-style-rules.ts";
 
 /**
  * The rules of `eslint-plugin-unicorn` that `recommended` turns on, listed one by one under their entry
  * in `docs/catalog-unicorn.md`, by their names without the plugin's `unicorn/` prefix. The catalog also says where
  * every other rule of the plugin goes, and why (ADR 0006). None of the plugin's presets is used.
  */
-export const UNICORN_RULES = { ...UNICORN_READING_RULES, ...UNICORN_MEANING_RULES } as const;
+export const UNICORN_RULES = { ...UNICORN_READING_RULES, ...UNICORN_MEANING_RULES, ...UNICORN_STYLE_RULES } as const;
 
 /**
  * The rules of `eslint-plugin-unicorn` that are right only with type information, in `recommended-type-checked` only.
@@ -45,11 +47,13 @@ export const NEWER_NODE_RULES = {
  * - `consistent-boolean-name` (EXT-01): a function's name says what it does or asks, so `closeRow` that answers whether it closed is not
  *   `didCloseRow`. `prohibit` keeps the other half: a function named with a question word answers a boolean.
  * - `no-useless-undefined` (EXT-09): an `undefined` passed to a required parameter cannot be left out in TypeScript.
+ * - `filename-case` (EXT-12): a file is named `order-list.ts`, or `OrderList.tsx` after the component or class it holds.
  */
 const UNICORN_OPTIONS = {
   "name-replacements": { replacements: { application: false, applications: false, configuration: false, i: false, j: false, props: false, ref: false, refs: false } },
   "consistent-boolean-name": { checkFunctions: "prohibit" },
   "no-useless-undefined": { checkArguments: false },
+  "filename-case": { cases: { kebabCase: true, pascalCase: true } },
 } as const;
 
 /**

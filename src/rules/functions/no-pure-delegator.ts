@@ -1,9 +1,10 @@
 import type { Rule, Scope, SourceCode } from "eslint";
-import { defineRule } from "../../lib/define-rule.ts";
+
 import { asTs, type TSESTree } from "../../lib/ast.ts";
+import type { Node } from "../../lib/ast.types.ts";
+import { defineRule } from "../../lib/define-rule.ts";
 import { isDirectEval, isExported, nameVariable, resolveAt } from "../../lib/functions.ts";
 import { delegatorRemoval } from "./delegator-removal.ts";
-import type { Node } from "../../lib/ast.types.ts";
 import type { CalledByName, DelegatedCall, FoundDelegator, Parameter } from "./no-pure-delegator.types.ts";
 
 /**
@@ -35,7 +36,7 @@ class DelegatorScan {
         node: delegation.fn.id as never,
         messageId: "pureDelegator",
         data: { name: self.name, target: delegation.target.name },
-        ...(fix ? { fix } : {}),
+        ...(fix && { fix }),
       });
     }
   }

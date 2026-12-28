@@ -4,6 +4,7 @@
  * ESLint and Oxlint.
  */
 import type { Scope, SourceCode } from "eslint";
+
 import { hasUseStrictDirective, type TSESTree } from "./ast.ts";
 import type { FunctionNode, Node } from "./ast.types.ts";
 

@@ -1,10 +1,11 @@
 import type { Rule } from "eslint";
-import { defineRule } from "../../lib/define-rule.ts";
+
 import { asTs, type TSESTree } from "../../lib/ast.ts";
-import { words } from "../../lib/words.ts";
+import type { Node } from "../../lib/ast.types.ts";
+import { defineRule } from "../../lib/define-rule.ts";
 import { keyName } from "../../lib/naming.ts";
 import { declaredVariables } from "../../lib/scopes.ts";
-import type { Node } from "../../lib/ast.types.ts";
+import { words } from "../../lib/words.ts";
 import type { ClassNode, MaybeAnnotated, NoiseReport, Property, TypeSuffix } from "./no-noise-words.types.ts";
 
 const CLASS_NOISE = new Map([

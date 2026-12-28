@@ -1,8 +1,9 @@
 import * as espree from "espree";
+
+import type { Comment } from "../../lib/ast.types.ts";
+import { commentGroups, commentLines, groupLocation, isWarningComment, removeGroup } from "../../lib/comment-text.ts";
 import { defineRule } from "../../lib/define-rule.ts";
 import { isDirectiveComment, isDocumentComment } from "../../lib/safe-fix.ts";
-import { commentGroups, commentLines, groupLocation, isWarningComment, removeGroup } from "../../lib/comment-text.ts";
-import type { Comment } from "../../lib/ast.types.ts";
 import type { Parsed, SyntaxNode, WithTokens } from "./no-commented-out-code.types.ts";
 
 /** Module code first, then JSX, then script code with a top-level `return` (a commented-out function body). */

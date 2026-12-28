@@ -1,8 +1,9 @@
 import type { Rule } from "eslint";
+
 import { defineRule } from "../../lib/define-rule.ts";
-import { words } from "../../lib/words.ts";
 import { isNumberedTerm } from "../../lib/numbered-terms.ts";
 import { pathNames } from "../../lib/path-names.ts";
+import { words } from "../../lib/words.ts";
 import type { Options } from "./no-number-series-paths.types.ts";
 
 /** A version or a date: two or more numbers joined by `.`, `-` or `_` (`4.1.2`, `2-1-348`, `2026-12-23`). */

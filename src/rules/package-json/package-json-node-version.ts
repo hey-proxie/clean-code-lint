@@ -1,4 +1,5 @@
 import type { Rule } from "eslint";
+
 import { definePackageJsonRule } from "../../lib/define-rule.ts";
 import { oldestVersionIn } from "../../lib/node-version.ts";
 import { propertyOf, rootOf } from "./json-nodes.ts";

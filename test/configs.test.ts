@@ -1,16 +1,18 @@
 /** What `recommended`, `ai` and the TypeScript configs turn on, and that the Oxlint configs match ESLint's. */
-import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
 import type { Linter } from "eslint";
-import plugin from "../src/index.ts";
-import oxlintConfigs, { ai as oxlintAi, jsdoc as oxlintJsdoc, node as oxlintNode, nodeExtended as oxlintNodeExtended, react as oxlintReact, reactExtended as oxlintReactExtended, recommended as oxlintRecommended, typescript as oxlintTypescript, typescriptExtended as oxlintTypescriptExtended } from "../src/oxlint.ts";
-import * as oxlintModule from "../src/oxlint.ts";
+
 import { PLUGIN_PREFIX, SYNTAX_RULES, TEST_FILE_RULES, TYPE_CHECKED_RULES, TYPESCRIPT_RULES } from "../src/configs.ts";
-import { AI_RULES } from "../src/opt-in-rules.ts";
+import plugin from "../src/index.ts";
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { AI_RULE_PREFIX, PACKAGE_NAME, TYPESCRIPT_RULE_PREFIX } from "../src/lib/define-rule.ts";
-import { isAiRule, isTypescriptRule, rules, rulesOf, oxlintRulesOf } from "./plugin-support.ts";
+import { AI_RULES } from "../src/opt-in-rules.ts";
+import * as oxlintModule from "../src/oxlint.ts";
+import oxlintConfigs, { ai as oxlintAi, jsdoc as oxlintJsdoc, node as oxlintNode, nodeExtended as oxlintNodeExtended, react as oxlintReact, reactExtended as oxlintReactExtended, recommended as oxlintRecommended, typescript as oxlintTypescript, typescriptExtended as oxlintTypescriptExtended } from "../src/oxlint.ts";
 import type { RuleSetting } from "./configs.types.ts";
+import { isAiRule, isTypescriptRule, oxlintRulesOf,rules, rulesOf } from "./plugin-support.ts";
 
 /** Each rule setting of each ESLint config, with the config's name. */
 function ruleSettings(): RuleSetting[] {

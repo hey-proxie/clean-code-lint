@@ -1,8 +1,9 @@
 import type { Rule, Scope, SourceCode } from "eslint";
-import { defineRule } from "../../lib/define-rule.ts";
+
 import { asTs, isFunction, type TSESTree } from "../../lib/ast.ts";
-import { removeRange } from "../../lib/safe-fix.ts";
 import type { Node, Token } from "../../lib/ast.types.ts";
+import { defineRule } from "../../lib/define-rule.ts";
+import { removeRange } from "../../lib/safe-fix.ts";
 import type { Candidate, Declarator, StatementHolder } from "./loop-variable-in-loop.types.ts";
 
 const STATEMENT_LISTS = new Set(["Program", "BlockStatement", "StaticBlock", "TSModuleBlock", "SwitchCase"]);

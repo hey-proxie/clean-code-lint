@@ -1,13 +1,14 @@
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import path from "node:path";
+import { describe, it } from "node:test";
+
 import { oldestNodeOf, oldestVersionIn } from "./node-version.ts";
 
 /** What `oldestNodeOf` reads in `packages/app` of a project whose root `package.json` is `manifest`. */
 function oldestIn(manifest: string): string | null {
-  const project = mkdtempSync(join(tmpdir(), "node-version-"));
+  const project = mkdtempSync(path.join(tmpdir(), "node-version-"));
   try {
     return oldestNodeOf(nestedPackage(project, manifest));
   } finally {
@@ -17,8 +18,8 @@ function oldestIn(manifest: string): string | null {
 
 /** Writes `manifest` as the `package.json` of `project`, and makes `packages/app` in it. */
 function nestedPackage(project: string, manifest: string): string {
-  writeFileSync(join(project, "package.json"), manifest);
-  const nested = join(project, "packages", "app");
+  writeFileSync(path.join(project, "package.json"), manifest);
+  const nested = path.join(project, "packages", "app");
   mkdirSync(nested, { recursive: true });
   return nested;
 }

@@ -1,6 +1,7 @@
 import type { Rule, Scope, SourceCode } from "eslint";
-import { defineRule } from "../../lib/define-rule.ts";
+
 import { asTs, type TSESTree } from "../../lib/ast.ts";
+import { defineRule } from "../../lib/define-rule.ts";
 import { isSkipped, isTodo, readTestCall } from "../../lib/test-calls.ts";
 import { assertionBindings } from "./assertion-imports.ts";
 import type { NamePattern, Options, TestWalk } from "./test-asserts.types.ts";

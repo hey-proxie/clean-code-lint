@@ -1,8 +1,9 @@
 import type { Rule, Scope, SourceCode } from "eslint";
-import { defineRule } from "../../lib/define-rule.ts";
+
 import { asTs, isFunction, type TSESTree } from "../../lib/ast.ts";
-import { hookCallback, readTestCall } from "../../lib/test-calls.ts";
 import type { FunctionNode } from "../../lib/ast.types.ts";
+import { defineRule } from "../../lib/define-rule.ts";
+import { hookCallback, readTestCall } from "../../lib/test-calls.ts";
 import type { MaybeRanged, OuterWrite, Owner, Ranged, Write, Writes } from "./no-shared-test-state.types.ts";
 
 /** Hooks that run around every test, so a variable they assign is reset for each one. */

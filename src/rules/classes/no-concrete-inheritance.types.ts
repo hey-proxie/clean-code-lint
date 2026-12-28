@@ -1,4 +1,5 @@
 import type ts from "typescript";
+
 import type { TSESTree } from "../../lib/ast.ts";
 
 export type ClassNode = TSESTree.ClassDeclaration | TSESTree.ClassExpression;

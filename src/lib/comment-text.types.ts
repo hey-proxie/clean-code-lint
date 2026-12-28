@@ -1,4 +1,5 @@
 import type { Rule, SourceCode } from "eslint";
+
 import type { Comment } from "./ast.types.ts";
 
 export type Location = NonNullable<Comment["loc"]>;

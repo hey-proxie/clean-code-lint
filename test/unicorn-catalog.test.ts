@@ -1,13 +1,15 @@
 /** `docs/catalog-unicorn.md` against the configs: it places every rule of the installed `eslint-plugin-unicorn` once, and names the ones that are on, those for newer Node versions included. */
-import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { join } from "node:path";
+import path from "node:path";
+import { describe, it } from "node:test";
+
 import unicorn from "eslint-plugin-unicorn";
+
 import plugin from "../src/index.ts";
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { BROWSER_RULES, NEWER_NODE_RULES, NODE_UNICORN_RULES, UNICORN_RULES, UNICORN_SETTINGS, UNICORN_TYPE_CHECKED_RULES, unicornSettings } from "../src/unicorn-rules.ts";
-import { readme, unicornCatalog, rulesOf, tableCells } from "./plugin-support.ts";
+import { readme, rulesOf, tableCells,unicornCatalog } from "./plugin-support.ts";
 import { workDirectory } from "./support.ts";
 import { row, unicornNames } from "./unicorn-rules.support.ts";
 
@@ -42,7 +44,7 @@ console.log(JSON.stringify([eslint, recommended.rules].map((rules) => Object.key
 function newerRulesFor(manifest: string): string[][] {
   const work = workDirectory({ "print-rules.mjs": PRINT_RULES, "project/package.json": manifest });
   try {
-    return configuredIn(join(work.dir, "project")).map((names) => names.map((name) => name.split("/", 2)[1]).filter((name) => NODE_26_RULES.some((newer) => newer === name)));
+    return configuredIn(path.join(work.dir, "project")).map((names) => names.map((name) => name.split("/", 2)[1]).filter((name) => NODE_26_RULES.some((newer) => newer === name)));
   } finally {
     work.dispose();
   }

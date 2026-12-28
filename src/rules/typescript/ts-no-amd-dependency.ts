@@ -1,5 +1,5 @@
-import { defineTypescriptRule } from "../../lib/define-rule.ts";
 import { commentsIn } from "../../lib/comments.ts";
+import { defineTypescriptRule } from "../../lib/define-rule.ts";
 
 /** A `///` comment whose text opens with the `amd-dependency` tag: `/// <amd-dependency path="legacy" />`. */
 const AMD_DEPENDENCY = /^\/\s*<amd-dependency\b/;

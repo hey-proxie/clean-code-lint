@@ -1,9 +1,11 @@
 /** `auto-arm.yml` runs each of its jobs on the events it should and on no other, and mints only as the auto-arm identity (A11-536). */
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
 import { parse } from "yaml";
+
+import { AUTO_ARM, evaluate,pullRequestEvent, pushEvent, SELF, TARGET, workflowText } from "./workflows.support.ts";
 import type { Job, ReviewOverrides, Workflow } from "./workflows.types.ts";
-import { AUTO_ARM, TARGET, SELF, workflowText, pullRequestEvent, pushEvent, evaluate } from "./workflows.support.ts";
 
 const MINTING_JOBS = ["arm", "arm-approved"];
 

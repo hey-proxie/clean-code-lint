@@ -1,8 +1,9 @@
 import type { Rule, SourceCode } from "eslint";
+
+import type { Comment } from "../../lib/ast.types.ts";
+import { commentGroups, commentLines, groupLocation, joinLines, keepInRun, replaceCommentText, withoutLines } from "../../lib/comment-text.ts";
 import { defineRule } from "../../lib/define-rule.ts";
 import { isDirectiveComment } from "../../lib/safe-fix.ts";
-import { commentGroups, commentLines, groupLocation, joinLines, keepInRun, replaceCommentText, withoutLines } from "../../lib/comment-text.ts";
-import type { Comment } from "../../lib/ast.types.ts";
 import type { Line } from "./no-journal-comments.types.ts";
 
 const DEFAULT_DATED_LINES = 3;

@@ -3,10 +3,11 @@
  * `moves.ts`).
  */
 import type { SourceCode } from "eslint";
-import { commentsIn } from "./comments.ts";
-import { isDirectiveComment } from "./safe-fix.ts";
+
 import type { Comment, Range } from "./ast.types.ts";
+import { commentsIn } from "./comments.ts";
 import type { Block } from "./moves.types.ts";
+import { isDirectiveComment } from "./safe-fix.ts";
 
 /** Directives that cover the code from them to their closing comment, or to the end of the file. */
 const REGION_DIRECTIVE = /^\s*(eslint|oxlint)-(disable|enable)(?![-\w])|^\s*(istanbul|c8|v8|node:coverage)\s+(ignore\s+)?(start|stop|disable|enable)\b|^\s*#(region|endregion)\b/;

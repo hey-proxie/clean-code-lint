@@ -1,5 +1,6 @@
 /** Finds the assertions a test file imports or requires, by module and by export, for `test-asserts`. */
 import type { Scope, SourceCode } from "eslint";
+
 import type { TSESTree } from "../../lib/ast.ts";
 
 /** Modules whose every export is an assertion: `node:assert` and its forms, and chai. */

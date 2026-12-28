@@ -1,4 +1,5 @@
 import type { Rule } from "eslint";
+
 import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { defineTypescriptRule } from "../../lib/define-rule.ts";
 

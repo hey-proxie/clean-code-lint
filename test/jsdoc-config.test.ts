@@ -3,15 +3,16 @@
  * `test/fixtures/jsdoc/`. `src/doc.ts` holds one case for each rule of `eslint-plugin-jsdoc`, `src/unnamed.ts` a doc comment that
  * skips a parameter (DOC-05), `src/plain.js` a `{type}` that JavaScript needs, and `src/clean.ts` a well-formed doc comment. Each linter loads the BUILT package by its name, the way an installed project does.
  */
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { join } from "node:path";
-import { ROOT, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint } from "./support.ts";
+import path from "node:path";
+import { describe, it } from "node:test";
+
 import type { WithoutPluginJsdoc } from "./jsdoc-config.types.ts";
+import { assertNoParseErrors, onFixtures, readmeBlock, relatedReports, ROOT, runEslintWithConfigFile, runOxlint } from "./support.ts";
 import type { Report } from "./support.types.ts";
 
-const FIXTURES = join(ROOT, "test", "fixtures", "jsdoc");
+const FIXTURES = path.join(ROOT, "test", "fixtures", "jsdoc");
 
 /**
  * Under ESLint every rule of `eslint-plugin-jsdoc` reports `src/doc.ts` and DOC-05 reports `src/unnamed.ts`; `no-types` leaves the

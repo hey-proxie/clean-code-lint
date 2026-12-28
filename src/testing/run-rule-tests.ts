@@ -7,13 +7,15 @@
  *    (a case whose fix is partial names the reports that remain in `outputErrors`),
  * 3. the code before and after, run on the same inputs, gives the same results (`behaviour`).
  */
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { stripTypeScriptTypes } from "node:module";
+import { describe, it } from "node:test";
 import vm from "node:vm";
-import { RuleTester as EslintRuleTester, type Rule } from "eslint";
-import { RuleTester as OxlintRuleTester } from "oxlint/plugins-dev";
+
 import tsParser from "@typescript-eslint/parser";
+import { type Rule,RuleTester as EslintRuleTester } from "eslint";
+import { RuleTester as OxlintRuleTester } from "oxlint/plugins-dev";
+
 import type { CaseBase, CaseLists, CaseMaker, InvalidCase, RuleCases, ValidCase, WithItOnly, WithOutput } from "./run-rule-tests.types.ts";
 
 const DEFAULT_FILENAME = "file.ts";
@@ -54,8 +56,8 @@ function eslintCase(testCase: CaseBase): Record<string, unknown> {
   const { code, name, options } = testCase;
   return {
     code,
-    ...(name ? { name } : {}),
-    ...(options ? { options } : {}),
+    ...(name && { name }),
+    ...(options && { options }),
     filename: testCase.filename ?? DEFAULT_FILENAME,
     languageOptions: languageOptions(testCase),
   };
@@ -73,8 +75,8 @@ function oxlintCase(testCase: CaseBase): Record<string, unknown> {
   const { code, name, options } = testCase;
   return {
     code,
-    ...(name ? { name } : {}),
-    ...(options ? { options } : {}),
+    ...(name && { name }),
+    ...(options && { options }),
     filename: testCase.filename ?? DEFAULT_FILENAME,
     languageOptions: { sourceType: testCase.sourceType ?? "module" },
   };

@@ -1,4 +1,5 @@
 import type ts from "typescript";
+
 import type { TSESTree } from "../../lib/ast.ts";
 
 /** `a.b()` in `a.b().c()`: a call of a method, made on the result of another method call. */

@@ -1,7 +1,7 @@
-import { defineRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
-import { unwrapTs } from "../../lib/classes.ts";
 import type { Node } from "../../lib/ast.types.ts";
+import { unwrapTs } from "../../lib/classes.ts";
+import { defineRule } from "../../lib/define-rule.ts";
 import type { Options } from "./no-getter-chains.types.ts";
 
 const DEFAULT_CHAIN_LENGTH = 2;

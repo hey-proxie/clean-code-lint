@@ -3,6 +3,7 @@
  * naming rules of chapter 4: the bindings a file declares, where each is visible, and whether a name is free there.
  */
 import type { SourceCode } from "eslint";
+
 import { asTs } from "./ast.ts";
 import type { Node } from "./ast.types.ts";
 import type { ScopeT, VariableT } from "./scopes.types.ts";

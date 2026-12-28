@@ -3,6 +3,7 @@
  * syntax tree only, so it works the same under ESLint and Oxlint.
  */
 import type { Rule } from "eslint";
+
 import { asTs, type TSESTree } from "../ast.ts";
 import type { FunctionNode, Node } from "../ast.types.ts";
 import type { ExpressionWrapper, FunctionExit, TrackedFunction } from "./function-usage.types.ts";

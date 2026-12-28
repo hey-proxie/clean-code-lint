@@ -1,7 +1,8 @@
-import { defineRule } from "../../lib/define-rule.ts";
 import type { Rule } from "eslint";
+
 import { asTs, isFunction, type TSESTree } from "../../lib/ast.ts";
 import type { FunctionNode, Node } from "../../lib/ast.types.ts";
+import { defineRule } from "../../lib/define-rule.ts";
 import type { Statement } from "./error-handling-is-one-thing.types.ts";
 
 /**

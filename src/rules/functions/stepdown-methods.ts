@@ -1,5 +1,6 @@
 /** The methods of a class for `stepdown-order`: which member calls which method, and the report of a method above its first caller. */
 import type { Rule } from "eslint";
+
 import type { TSESTree } from "../../lib/ast.ts";
 import type { Node } from "../../lib/ast.types.ts";
 import { addEdge, firstCaller } from "./stepdown-call-graph.ts";
