@@ -132,7 +132,7 @@ function testReason(name: string, rule: Rule, sourceCatalog: string): void {
 
 /** The text of `entry` in `sourceCatalog`, from its heading to the next one. */
 function catalogEntry(sourceCatalog: string, entry: string): string {
-  const start = sourceCatalog.indexOf(`\n#### ${entry} · `);
+  const start = sourceCatalog.search(new RegExp(String.raw`\n#{3,4} ${entry} · `));
   assert.notEqual(start, -1, `the catalog has no entry ${entry}`);
   return sourceCatalog.slice(start + 1).split(/\n#{2,4} /, 1)[0];
 }

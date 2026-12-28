@@ -24,9 +24,9 @@ PROMISE_RULES, SYNTAX_RULES, TEST_FILE_OFF, TEST_FILE_RULES, TEST_FILES, TS_FILE
 import { PACKAGE_NAME } from "./lib/define-rule.ts";
 import { oldestNodeOf } from "./lib/node-version.ts";
 import {
-  AI_RULES, AI_TEST_FILE_OFF, CALLBACK_ERROR_PATTERN, JSDOC_SYNTAX_RULES, NODE_RULES, OXLINT_JSDOC_RULES, REACT_FILES, REACT_HOOK_FILES, REACT_HOOKS_RULES, REACT_JSX_RULES,
-  REACT_RULES,
-} from "./opt-in-rules.ts";
+  AI_RULES, AI_TEST_FILE_OFF, CALLBACK_ERROR_PATTERN, JSDOC_SYNTAX_RULES, NODE_RULES, OXLINT_JSDOC_RULES, QUERY_RULES, REACT_FILES, REACT_HOOK_FILES, REACT_HOOKS_RULES, REACT_JSX_RULES,
+REACT_REFRESH_RULES,
+  REACT_RULES, } from "./opt-in-rules.ts";
 import { BROWSER_RULES, NODE_UNICORN_RULES, OXLINT_NATIVE_BROWSER_DEFAULTS, OXLINT_NATIVE_DEFAULTS, UNICORN_TEST_FILE_OFF, unicornSettings } from "./unicorn-rules.ts";
 
 /**
@@ -131,12 +131,18 @@ export const react = {
   overrides: [{ files: REACT_FILES, rules: prefixed(REACT_RULES) }],
 };
 
-/** RCT-01 to RCT-04 under Oxlint's native `react` plugin, where the hooks rules are `react/rules-of-hooks` and `react/exhaustive-deps`. */
+/** RCT-01 to RCT-04 and RCT-12 under Oxlint's native `react` plugin, where the hooks rules are `react/rules-of-hooks` and `react/exhaustive-deps`. */
 export const reactExtended = {
   overrides: [
     { files: REACT_HOOK_FILES, plugins: ["react"], rules: pluginRules("react", REACT_HOOKS_RULES) },
-    { files: REACT_FILES, plugins: ["react"], rules: pluginRules("react", REACT_JSX_RULES) },
+    { files: REACT_FILES, plugins: ["react"], rules: { ...pluginRules("react", REACT_JSX_RULES), ...pluginSettings("react", REACT_REFRESH_RULES) } },
   ],
+};
+
+/** QRY-01 to QRY-03. The project installs `@tanstack/eslint-plugin-query`, so Oxlint loads it by its own name. */
+export const tanstackQuery = {
+  jsPlugins: [{ name: "tanstack-query", specifier: "@tanstack/eslint-plugin-query" }],
+  rules: pluginRules("tanstack-query", Object.values(QUERY_RULES).flat()),
 };
 
 /** DOC-02 and DOC-03 under Oxlint's native `jsdoc` plugin, and DOC-05 through `jsPlugins`, on every file. DOC-01 and DOC-04 are ESLint only. */
@@ -146,4 +152,4 @@ export const jsdoc = {
   rules: { ...pluginRules("jsdoc", OXLINT_JSDOC_RULES), ...prefixed(JSDOC_SYNTAX_RULES) },
 };
 
-export default { recommended, ai, typescript, "typescript-extended": typescriptExtended, node, "node-extended": nodeExtended, browser, react, "react-extended": reactExtended, jsdoc };
+export default { recommended, ai, typescript, "typescript-extended": typescriptExtended, node, "node-extended": nodeExtended, browser, react, "react-extended": reactExtended, "tanstack-query": tanstackQuery, jsdoc };

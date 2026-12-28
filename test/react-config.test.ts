@@ -19,10 +19,10 @@ import type { Report } from "./support.types.ts";
 const FIXTURES = path.join(ROOT, "test", "fixtures", "react");
 
 /**
- * The rules this ticket is about: the `react-` rules, the four `react-extended` rules (under the same names in either linter's
+ * The rules this ticket is about: the `react-` rules, the five `react-extended` rules (under the same names in either linter's
  * report), and FN-01's `max-lines-per-function`, which `react` keeps.
  */
-const REACT_RELATED = /^(clean-code\/react-|react-hooks\/(rules-of-hooks|exhaustive-deps)$|react\/(jsx-key|no-array-index-key)$|max-lines-per-function$)/;
+const REACT_RELATED = /^(clean-code\/react-|react-hooks\/(rules-of-hooks|exhaustive-deps)$|react\/(jsx-key|no-array-index-key)$|(react|react-refresh)\/only-export-components$|max-lines-per-function$)/;
 
 /** What `recommended` and `react` report in each fixture file, under either linter. */
 const REACT_EXPECTED: Record<string, string[]> = {
@@ -34,6 +34,7 @@ const REACT_EXPECTED: Record<string, string[]> = {
 /** `react-extended` adds the rules of hooks, on components and on the `useChecked.ts` hook, and the list-key rules on `.tsx`. */
 const EXTENDED_EXPECTED: Record<string, string[]> = {
   ...REACT_EXPECTED,
+  "src/Badge.tsx": ["react-refresh/only-export-components"],
   "src/Dialog.tsx": ["react-hooks/rules-of-hooks"],
   "src/Orders.tsx": ["react/no-array-index-key"],
   "src/Profile.tsx": ["react-hooks/exhaustive-deps"],
@@ -144,7 +145,7 @@ describe("the react config", () => {
   it("ESLint: without the React plugins, every config can be listed and react lints, and linting with react-extended says to install them", () => {
     const result = withoutReactPlugins();
     assert.deepEqual(Object.keys(result.lengths), [
-      "recommended", "recommended-type-checked", "ai", "typescript", "typescript-extended", "typescript-extended-type-checked", "node", "node-extended", "browser", "react", "react-extended", "jsdoc", "package-json", "css", "json", "html",
+      "recommended", "recommended-type-checked", "ai", "typescript", "typescript-extended", "typescript-extended-type-checked", "node", "node-extended", "browser", "react", "react-extended", "tanstack-query", "jsdoc", "package-json", "css", "json", "html", "markdown",
     ]);
     assert.ok(Object.values(result.lengths).every((length) => length > 0), JSON.stringify(result.lengths));
     assert.equal(result.recommendedLint, "ok");

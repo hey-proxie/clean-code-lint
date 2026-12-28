@@ -28,7 +28,7 @@ A rule of a small plugin that `recommended` brings goes in `src/borrowed-rules.t
 
 ## A rule of `eslint-plugin-unicorn`
 
-The rules `recommended` takes from `eslint-plugin-unicorn` are configuration ([ADR 0006](docs/adr/0006-unicorn-rules-by-principle-and-language.md)). A rule goes in `UNICORN_READING_RULES` (`src/unicorn-reading-rules.ts`) `UNICORN_MEANING_RULES` (`src/unicorn-meaning-rules.ts`) or `UNICORN_STYLE_RULES` (`src/unicorn-style-rules.ts`), under the entry of [`docs/catalog-unicorn.md`](docs/catalog-unicorn.md) whose principle it protects, and in that entry's table. That list builds the config for both linters. A rule that contradicts one of ours, or belongs to one language or runtime, goes in the catalog's other tables, with the reason. When an upgrade of the plugin adds a rule, a test fails until the catalog places it.
+The rules `recommended` takes from `eslint-plugin-unicorn` are configuration ([ADR 0006](docs/adr/0006-unicorn-rules-by-principle-and-language.md)). A rule goes in `UNICORN_READING_RULES` (`src/unicorn/unicorn-reading-rules.ts`) `UNICORN_MEANING_RULES` (`src/unicorn/unicorn-meaning-rules.ts`) or `UNICORN_STYLE_RULES` (`src/unicorn/unicorn-style-rules.ts`), under the entry of [`docs/catalog-unicorn.md`](docs/catalog-unicorn.md) whose principle it protects, and in that entry's table. That list builds the config for both linters. A rule that contradicts one of ours, or belongs to one language or runtime, goes in the catalog's other tables, with the reason. When an upgrade of the plugin adds a rule, a test fails until the catalog places it.
 
 ## A rule for `node`
 

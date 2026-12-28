@@ -58,6 +58,19 @@ export const REACT_RULES = ["react-no-state-mutation", "react-no-untyped-empty-s
 export const REACT_HOOKS_RULES = ["rules-of-hooks", "exhaustive-deps"] as const;
 export const REACT_JSX_RULES = ["jsx-key", "no-array-index-key"] as const;
 
+/** `eslint-plugin-react-refresh`'s rule in `react-extended` (RCT-12), on component files. A constant beside a component does not stop fast refresh. */
+export const REACT_REFRESH_RULES = { "only-export-components": ["error", { allowConstantExport: true }] } as const;
+
+/** `@tanstack/eslint-plugin-query`'s rules in the opt-in `tanstack-query` config, by their entry in `docs/catalog-tanstack-query.md`. */
+export const QUERY_RULES = {
+  /** The cache knows what it holds */
+  "QRY-01": ["exhaustive-deps", "stable-query-client", "prefer-query-options"],
+  /** A component renders only when its data changes */
+  "QRY-02": ["no-rest-destructuring", "no-unstable-deps", "no-unfiltered-cache-subscribe"],
+  /** TypeScript can work out the types */
+  "QRY-03": ["infinite-query-property-order", "mutation-property-order"],
+} as const;
+
 /**
  * The opt-in `jsdoc` config: the `third-party` entries of `docs/catalog-jsdoc.md`, `eslint-plugin-jsdoc`'s rules that check a
  * doc comment is well-formed, listed one by one, each `"error"` with its default options, by their names without the plugin's

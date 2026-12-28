@@ -25,12 +25,14 @@ The rules catch what makes code hard to read, test and change: names that mislea
 - With Oxlint: nothing else. `eslint-plugin-unicorn` and the three other plugins of `recommended` come with this package, and npm installs the ESLint they ask for with it.
 - For `typescript-extended` and `typescript-extended-type-checked` with ESLint only: `eslint-plugin-promise` 7.2 or later. Nothing else needs it, and Oxlint runs the same rule natively. `typescript-extended-type-checked` also needs a `tsconfig.json`.
 - For `node-extended` with ESLint only: `eslint-plugin-n` 17 or later, whose rule Oxlint runs natively.
-- For `react-extended` with ESLint only: `eslint-plugin-react-hooks` 6 or later and `eslint-plugin-react` 7.37 or later. Nothing else needs them, and Oxlint runs the same rules natively.
+- For `react-extended` with ESLint only: `eslint-plugin-react-hooks` 6 or later, `eslint-plugin-react` 7.37 or later and `eslint-plugin-react-refresh` 0.5 or later. Nothing else needs them, and Oxlint runs the same rules natively.
 - For `jsdoc` with ESLint only: `eslint-plugin-jsdoc` 65 or later. Nothing else needs it, and Oxlint runs two of its four rules natively.
 - For `package-json`, which needs ESLint: `eslint-plugin-package-json` 1.15 or later. That plugin itself needs Node 22.22.2 or later in 22.x, or 24.15 or later.
 - For `css`, which needs ESLint: `@eslint/css` 2.0.1 or later.
 - For `json`, which needs ESLint: `@eslint/json` 2.1.2 or later.
 - For `html`, which needs ESLint: `@html-eslint/eslint-plugin` 0.70 or later.
+- For `markdown`, which needs ESLint: `@eslint/markdown` 9.1 or later.
+- For `tanstack-query`: `@tanstack/eslint-plugin-query` 5.109 or later.
 
 ## Setup with ESLint
 
@@ -305,12 +307,12 @@ export default { extends: [recommended, react] };
 
 ### `react-extended`
 
-`react-extended` adds four rules of other plugins, each an `error`: `react-hooks/rules-of-hooks` and `react-hooks/exhaustive-deps` from `eslint-plugin-react-hooks`, and `react/jsx-key` and `react/no-array-index-key` from `eslint-plugin-react`. It lists them one by one rather than using the plugins' presets, so `exhaustive-deps` is an error, not the preset's warning. The two hooks rules also run on `.js` and `.ts` files whose name starts with `use`, so a custom hook such as `useChecked.ts` is checked; the two `react/` rules run on `.jsx` and `.tsx` files only.
+`react-extended` adds five rules of other plugins, each an `error`: `react-hooks/rules-of-hooks` and `react-hooks/exhaustive-deps` from `eslint-plugin-react-hooks`, `react/jsx-key` and `react/no-array-index-key` from `eslint-plugin-react`, and `react-refresh/only-export-components` from `eslint-plugin-react-refresh`, so that saving a component keeps the state on screen. It lists them one by one rather than using the plugins' presets, so `exhaustive-deps` is an error, not the preset's warning. The two hooks rules also run on `.js` and `.ts` files whose name starts with `use`, so a custom hook such as `useChecked.ts` is checked; the two `react/` rules run on `.jsx` and `.tsx` files only.
 
-With ESLint, install the two plugins, optional peer dependencies that only `react-extended` needs:
+With ESLint, install the three plugins, optional peer dependencies that only `react-extended` needs:
 
 ```sh
-npm install --save-dev eslint-plugin-react-hooks eslint-plugin-react
+npm install --save-dev eslint-plugin-react-hooks eslint-plugin-react eslint-plugin-react-refresh
 ```
 
 and add `react-extended` after `react`:
@@ -322,7 +324,7 @@ import cleanCode from "@hey-proxie/clean-code-lint";
 export default [...cleanCode.configs.recommended, ...cleanCode.configs.react, ...cleanCode.configs["react-extended"]];
 ```
 
-Oxlint runs the same four rules natively, in its `react` plugin, so nothing more is installed. There the hooks rules are named `react/rules-of-hooks` and `react/exhaustive-deps`:
+Oxlint runs the same five rules natively, in its `react` plugin, so nothing more is installed. There the hooks rules are named `react/rules-of-hooks` and `react/exhaustive-deps`, and the last `react/only-export-components`:
 
 <!-- setup: oxlint-react-extended -->
 ```ts
@@ -331,7 +333,31 @@ import { react, reactExtended, recommended } from "@hey-proxie/clean-code-lint/o
 export default { extends: [recommended, react, reactExtended] };
 ```
 
-Turning on Oxlint's `react` plugin also turns on that plugin's rules in Oxlint's `correctness` category, as warnings, unless your config sets `categories`. `react-extended` itself turns on only the four rules above.
+Turning on Oxlint's `react` plugin also turns on that plugin's rules in Oxlint's `correctness` category, as warnings, unless your config sets `categories`. `react-extended` itself turns on only the five rules above.
+
+## The `tanstack-query` config
+
+`tanstack-query` is an opt-in config for a project that uses TanStack Query. It finds a query key that leaves out a value the query uses, a client made inside a component, and code that renders a component more often than it needs. [`docs/catalog-tanstack-query.md`](docs/catalog-tanstack-query.md) lists its eight rules.
+
+Install the plugin, for either linter:
+
+```sh
+npm install --save-dev @tanstack/eslint-plugin-query
+```
+
+<!-- setup: eslint-tanstack-query -->
+```js
+import cleanCode from "@hey-proxie/clean-code-lint";
+
+export default [...cleanCode.configs.recommended, ...cleanCode.configs["tanstack-query"]];
+```
+
+<!-- setup: oxlint-tanstack-query -->
+```ts
+import { recommended, tanstackQuery } from "@hey-proxie/clean-code-lint/oxlint";
+
+export default { extends: [recommended, tanstackQuery] };
+```
 
 ## The `jsdoc` config
 
@@ -369,7 +395,7 @@ export default { extends: [recommended, jsdoc] };
 { "engines": { "node": ">=24" } }
 ```
 
-It also reports a key written twice, a comment or a trailing comma, a version or a dependency range npm cannot read, and a dependency declared in two places. [`docs/catalog-package-json.md`](docs/catalog-package-json.md) gives the reason for each rule, and for each one left out.
+It also reports a key written twice, a comment or a trailing comma, a version or a dependency range npm cannot read, a dependency declared in two places, fields and dependencies out of order, and a dev dependency without an exact version. [`docs/catalog-package-json.md`](docs/catalog-package-json.md) gives the reason for each rule, and for each one left out.
 
 It works in ESLint only, because Oxlint does not lint JSON files. Install `eslint-plugin-package-json`, an optional peer dependency that only `package-json` needs:
 
@@ -386,29 +412,30 @@ import cleanCode from "@hey-proxie/clean-code-lint";
 export default [...cleanCode.configs.recommended, ...cleanCode.configs["package-json"]];
 ```
 
-## The `css`, `json` and `html` configs
+## The `css`, `json`, `html` and `markdown` configs
 
-Three opt-in configs, one for each kind of file. Take the ones you need:
+Four opt-in configs, one for each kind of file. Take the ones you need:
 
 - **`css`** finds what a browser silently skips (`colr: red`), a value the next line resets, `!important`, `transition: all`, and names that are abbreviations.
 - **`json`** finds a key written twice, an empty key, and a number that changes when it is read. It leaves `package.json` to the `package-json` config.
 - **`html`** finds invalid markup, what stops someone who uses a keyboard or a screen reader, and a security policy that has no effect.
+- **`markdown`** finds a link that goes nowhere, a skipped heading level, an image without text, and a table row that is cut off.
 
 [`docs/catalog-files.md`](docs/catalog-files.md) lists the rules by what they protect, and gives the reason for each one left out.
 
-They work in ESLint only, because Oxlint does not lint these files. The plugins are optional peer dependencies. For all three configs:
+They work in ESLint only, because Oxlint does not lint these files. The plugins are optional peer dependencies. For all four configs:
 
 ```sh
-npm install --save-dev @eslint/css @eslint/json @html-eslint/eslint-plugin
+npm install --save-dev @eslint/css @eslint/json @html-eslint/eslint-plugin @eslint/markdown
 ```
 
 <!-- setup: eslint-files -->
 ```js
 import cleanCode from "@hey-proxie/clean-code-lint";
 
-const { recommended, css, json, html } = cleanCode.configs;
+const { recommended, css, json, html, markdown } = cleanCode.configs;
 
-export default [...recommended, ...css, ...json, ...html];
+export default [...recommended, ...css, ...json, ...html, ...markdown];
 ```
 
 ## Changing a rule
@@ -614,7 +641,7 @@ Every rule is one of `eslint-plugin-unicorn`'s, listed in the [catalog](docs/cat
 | BRW-04 | Say it with the DOM's own words | 12 |
 | BRW-05 | No needless work | 5 |
 
-### In `css`, `json` and `html`
+### In `css`, `json`, `html` and `markdown`
 
 Every rule comes from another plugin, and is listed in the [catalog](docs/catalog-files.md).
 
@@ -629,6 +656,9 @@ Every rule comes from another plugin, and is listed in the [catalog](docs/catalo
 | HTM-02 | Everyone can use it | 17 |
 | HTM-03 | It is as safe as it looks | 4 |
 | HTM-04 | It reads clearly | 5 |
+| MDN-01 | Every link and heading leads somewhere | 10 |
+| MDN-02 | Everyone can read it | 5 |
+| MDN-03 | It shows what was meant | 4 |
 
 ### In `react`
 
@@ -645,6 +675,11 @@ Every rule comes from another plugin, and is listed in the [catalog](docs/catalo
 | `react-hooks/exhaustive-deps` | `.jsx`, `.tsx`, and `use*.js`, `use*.ts` | `react/exhaustive-deps` | RCT-02, RCT-03 |
 | `react/jsx-key` | `.jsx`, `.tsx` | `react/jsx-key` | RCT-04 |
 | `react/no-array-index-key` | `.jsx`, `.tsx` | `react/no-array-index-key` | RCT-04 |
+| `react-refresh/only-export-components` | `.jsx`, `.tsx` | `react/only-export-components` | RCT-12 |
+
+### In `tanstack-query`
+
+Every rule comes from `@tanstack/eslint-plugin-query`, and is listed in the [catalog](docs/catalog-tanstack-query.md).
 
 ### In `jsdoc`
 
@@ -668,7 +703,7 @@ Every rule comes from another plugin, and is listed in the [catalog](docs/catalo
 | [`package-json-node-version`](docs/rules/package-json/package-json-node-version.md) | `engines.node` is a range that names the oldest Node version the code runs on. | no |
 | [`package-json-strict-json`](docs/rules/package-json/package-json-strict-json.md) | The file is strict JSON, and no key is written twice. | no |
 
-`package-json` also turns on rules of `eslint-plugin-package-json`, listed in the [catalog](docs/catalog-package-json.md): every `valid-` rule, five `require-` rules, `unique-dependencies`, `no-redundant-files`, `no-redundant-publishConfig` and `specify-peers-locally`.
+`package-json` also turns on rules of `eslint-plugin-package-json`, listed in the [catalog](docs/catalog-package-json.md): every `valid-` rule, five `require-` rules, `unique-dependencies`, `no-redundant-files`, `no-redundant-publishConfig`, `specify-peers-locally`, `order-properties`, `sort-collections` and `restrict-dependency-ranges`.
 
 ### Built-in rules
 

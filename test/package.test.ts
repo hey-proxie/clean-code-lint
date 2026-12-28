@@ -65,8 +65,8 @@ describe("the published package", () => {
     assert.deepEqual(packageJson.peerDependenciesMeta["typescript-eslint"], { optional: true });
   });
 
-  it("lists eslint-plugin-react-hooks and eslint-plugin-react as optional peer dependencies, and tests with them as dev dependencies", () => {
-    for (const name of ["eslint-plugin-react-hooks", "eslint-plugin-react"]) assertOptionalPeerDependency(name);
+  it("lists eslint-plugin-react-hooks, eslint-plugin-react and eslint-plugin-react-refresh as optional peer dependencies, and tests with them as dev dependencies", () => {
+    for (const name of ["eslint-plugin-react-hooks", "eslint-plugin-react", "eslint-plugin-react-refresh"]) assertOptionalPeerDependency(name);
     assert.equal(packageJson.peerDependencies["eslint-plugin-react-hooks"], ">=6.0.0", "version 6 or later, as the catalog asks");
   });
 

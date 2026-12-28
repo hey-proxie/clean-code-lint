@@ -1,12 +1,13 @@
-# Catalog: the `css`, `json` and `html` configs
+# Catalog: the `css`, `json`, `html` and `markdown` configs
 
-This catalog is the specification for three opt-in configs, one for each kind of file. They take the rules of that language's own ESLint plugin, and the rules of `eslint-plugin-unicorn` that are about it ([ADR 0006](adr/0006-unicorn-rules-by-principle-and-language.md)). Each language's plugin is an optional peer dependency, and `eslint-plugin-unicorn` is a dependency of this package.
+This catalog is the specification for four opt-in configs, one for each kind of file. They take the rules of that language's own ESLint plugin, and the rules of `eslint-plugin-unicorn` that are about it ([ADR 0006](adr/0006-unicorn-rules-by-principle-and-language.md)). Each language's plugin is an optional peer dependency, and `eslint-plugin-unicorn` is a dependency of this package.
 
 | Config | Files | Plugins |
 | --- | --- | --- |
 | `css` | `.css` | `@eslint/css`, `eslint-plugin-unicorn` |
 | `json` | `.json`, `.jsonc`, `.json5` | `@eslint/json` |
 | `html` | `.html` | `@html-eslint/eslint-plugin`, `eslint-plugin-unicorn` |
+| `markdown` | `.md` | `@eslint/markdown`, `eslint-plugin-unicorn` |
 
 Rules are listed one by one, and no preset is used. The configs are for ESLint only, because Oxlint does not lint these files.
 
@@ -146,6 +147,46 @@ Markup says what the page is. Style and shorthand belong elsewhere.
 | `html/no-script-style-type` | Enforce to omit type attributes for style sheets and scripts. |
 | `unicorn/prefer-named-character-references` | Prefer named character references over numeric references. |
 
+### MDN-01 · Every link and heading leads somewhere
+
+A broken link shows as plain text or goes nowhere, and only the reader who needs it finds out.
+
+| Rule | What it checks |
+| --- | --- |
+| `markdown/no-duplicate-definitions` | Disallow duplicate definitions. |
+| `markdown/no-empty-definitions` | Disallow empty definitions. |
+| `markdown/no-empty-links` | Disallow empty links. |
+| `markdown/no-invalid-label-refs` | Disallow invalid label references. |
+| `markdown/no-missing-label-refs` | Disallow missing label references. |
+| `markdown/no-missing-link-fragments` | Disallow link fragments that do not reference valid headings. |
+| `markdown/no-reference-like-urls` | Disallow URLs that match defined reference identifiers. |
+| `markdown/no-reversed-media-syntax` | Disallow reversed link and image syntax. |
+| `markdown/no-unused-definitions` | Disallow unused definitions. |
+| `unicorn/no-javascript-url` | Disallow `javascript:` URLs in Markdown. |
+
+### MDN-02 · Everyone can read it
+
+A screen reader moves through a page by its headings, and reads an image's text and a link's text aloud.
+
+| Rule | What it checks |
+| --- | --- |
+| `markdown/heading-increment` | Enforce heading levels increment by one. |
+| `markdown/no-empty-images` | Disallow empty images. |
+| `markdown/no-multiple-h1` | Disallow multiple H1 headings in the same document. |
+| `markdown/require-alt-text` | Require alternative text for images. |
+| `unicorn/no-empty-link-text` | Disallow empty link text in Markdown. |
+
+### MDN-03 · It shows what was meant
+
+Markdown has no errors: a heading without a space or a table row with too many cells is shown as something else, or cut off.
+
+| Rule | What it checks |
+| --- | --- |
+| `markdown/fenced-code-language` | Require languages for fenced code blocks. |
+| `markdown/no-missing-atx-heading-space` | Disallow headings without a space after the hash characters. |
+| `markdown/no-space-in-emphasis` | Disallow spaces around emphasis markers. |
+| `markdown/table-column-count` | Disallow data rows in a GitHub Flavored Markdown table from having more cells than the header row. |
+
 `unicorn/name-replacements` and `unicorn/consistent-compound-words` report a class or a custom property and do not rename it, because other files use the name.
 
 ## Left out
@@ -185,6 +226,10 @@ Markup says what the page is. Style and shorthand belong elsewhere.
 | `html/sort-attrs` | Layout, which a formatter sets. |
 | `html/svg-require-viewbox` | An SVG that is never scaled does not need one. |
 | `html/use-baseline` | Which browsers a project supports is its own decision. |
+| `markdown/fenced-code-meta` | Metadata such as a title is for the site that shows the page. |
+| `markdown/no-bare-urls` | GitHub turns a bare URL into a link. |
+| `markdown/no-duplicate-headings` | A changelog has `Added` under every version. |
+| `markdown/no-html` | GitHub's Markdown needs HTML for a folded section or a picture's size. |
 | `json/sort-keys` | The order of keys often groups them by meaning. |
 | `unicorn/comma-spacing` | Layout, which a formatter sets. |
 | `unicorn/indent` | Layout, which a formatter sets. |

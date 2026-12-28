@@ -81,6 +81,7 @@ const ESLINT_PREFIXES: Record<string, string> = {
   typescript: "@typescript-eslint",
   "import-x-js": "import-x",
   "eslint-comments-js": "@eslint-community/eslint-comments",
+  "tanstack-query": "@tanstack/query",
 };
 
 /**
@@ -92,6 +93,7 @@ function oxlintRuleName(code: string): string {
   if (!match) return code;
   const [, plugin, rule] = match;
   if (plugin === "eslint") return rule;
+  if (rule === "only-export-components") return `react-refresh/${rule}`;
   return `${ESLINT_PREFIXES[plugin] ?? plugin}/${rule}`;
 }
 

@@ -1,6 +1,6 @@
 /**
- * The rules of the opt-in `css`, `json` and `html` configs, by their entry in `docs/catalog-files.md`, which also says why every
- * other rule of the three plugins is left out. The configs are for ESLint only: Oxlint does not lint these files.
+ * The rules of the opt-in `css`, `json`, `html` and `markdown` configs, by their entry in `docs/catalog-files.md`, which also says why every
+ * other rule of the four plugins is left out. The configs are for ESLint only: Oxlint does not lint these files.
  */
 import { UNICORN_SETTINGS } from "./unicorn-rules.ts";
 
@@ -106,6 +106,37 @@ export const HTML_RULES = {
  * The settings that differ from the plugins' defaults, by rule. `css/no-invalid-properties` reads one file, so it cannot know a
  * custom property that another file defines.
  */
+export const MARKDOWN_RULES = {
+  /** Every link and heading leads somewhere */
+  "MDN-01": [
+    "markdown/no-duplicate-definitions",
+    "markdown/no-empty-definitions",
+    "markdown/no-empty-links",
+    "markdown/no-invalid-label-refs",
+    "markdown/no-missing-label-refs",
+    "markdown/no-missing-link-fragments",
+    "markdown/no-reference-like-urls",
+    "markdown/no-reversed-media-syntax",
+    "markdown/no-unused-definitions",
+    "unicorn/no-javascript-url",
+  ],
+  /** Everyone can read it */
+  "MDN-02": [
+    "markdown/heading-increment",
+    "markdown/no-empty-images",
+    "markdown/no-multiple-h1",
+    "markdown/require-alt-text",
+    "unicorn/no-empty-link-text",
+  ],
+  /** It shows what was meant */
+  "MDN-03": [
+    "markdown/fenced-code-language",
+    "markdown/no-missing-atx-heading-space",
+    "markdown/no-space-in-emphasis",
+    "markdown/table-column-count",
+  ],
+} as const;
+
 export const FILE_RULE_SETTINGS: Record<string, unknown> = {
   "css/no-invalid-properties": ["error", { allowUnknownVariables: true }],
   "unicorn/name-replacements": UNICORN_SETTINGS["name-replacements"],

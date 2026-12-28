@@ -52,7 +52,7 @@ function assertFixAsTheCellSays(name: string, fix: string): void {
 
 /** The ai catalog has an `entry` for the row's rule `name`, naming its AI pattern, its harm and its Language basis. */
 function assertAiEntry({ name, entry }: RuleEntry): void {
-  const start = aiCatalog.indexOf(`\n#### ${entry} · `);
+  const start = aiCatalog.indexOf(`\n### ${entry} · `);
   assert.notEqual(start, -1, `docs/catalog-ai.md has no entry ${entry} for ${name}`);
   const body = aiCatalog.slice(start + 1).split(/\n#{2,4} /, 1)[0];
   assert.match(body, new RegExp(`\\*\\*Rule:\\*\\* \`${name}\``), `${entry} names ${name}`);

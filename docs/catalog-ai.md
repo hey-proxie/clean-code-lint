@@ -26,7 +26,7 @@ Every rule in `ai` is set to `error`. The config stands alone: use it after `rec
 
 ## Entries
 
-#### AI-01 · Narrating comments
+### AI-01 · Narrating comments
 
 - **Rule:** `ai-no-inline-comments`
 - **AI pattern:** a `//` or `/* */` comment above or beside each step, saying what the next line does (`// Loop through the users`, `// Return the result`). Or the same comment written as `/** */` to pass for documentation: a doc comment counts only on a declaration outside any function body, or as the file's overview before the first statement. Documentation lives on declarations, and inside a function body only an empty block says why it is empty.
@@ -44,7 +44,7 @@ Every rule in `ai` is set to `error`. The config stands alone: use it after `rec
   - comments that match one of the `allow` regular expressions.
 - **Fix:** no fix. Deleting a comment can lose information that belongs somewhere else, such as a doc file or a JSDoc, and where it goes is a person's decision.
 
-#### AI-02 · Ceremonial catch
+### AI-02 · Ceremonial catch
 
 - **Rule:** `ai-no-ceremonial-catch`
 - **AI pattern:** a `try`/`catch` put around a call by reflex, whose `catch` only logs the error and then rethrows it (`catch (e) { console.error(e); throw e; }`), or only logs it and carries on (`catch (e) { logger.error(e); }`).
@@ -58,7 +58,7 @@ Every rule in `ai` is set to `error`. The config stands alone: use it after `rec
 - **Does not report:** an empty `catch`, which `no-empty` reports; a `catch` that only rethrows, which ESLint's `no-useless-catch` reports; a `catch` that does anything besides logging, such as returning a fallback, wrapping the error in a new one with `cause`, or throwing something else.
 - **Fix:** no fix. Removing the `try`/`catch` changes where the error is logged, and what a swallowing `catch` should do instead is a decision about the program's behaviour.
 
-#### AI-03 · Stub bodies
+### AI-03 · Stub bodies
 
 - **Rule:** `ai-no-placeholder-implementation`
 - **AI pattern:** a function written to complete a shape and left unfinished: `throw new Error("Not implemented")`, or `return null; // TODO`.
@@ -70,7 +70,7 @@ Every rule in `ai` is set to `error`. The config stands alone: use it after `rec
 - **Does not report:** `abstract` methods and interface signatures, which have no body; methods of a class whose name ends in `Stub`, `Fake` or `Mock`; test files (the `TEST_FILES` of `src/configs.ts`, where the `ai` config turns the rule off).
 - **Fix:** no fix. The rule cannot write the implementation, and deleting the function breaks its callers.
 
-#### AI-04 · Emoji in code
+### AI-04 · Emoji in code
 
 - **Rule:** `ai-no-emoji`
 - **AI pattern:** emoji used as decoration in log messages, comments and strings: `logger.info("✅ Invoices exported 🚀")`, `// 🔥 hot path`.
@@ -80,7 +80,7 @@ Every rule in `ai` is set to `error`. The config stands alone: use it after `rec
 - **Does not report:** arrows and marks such as `→` and `✓`, which are not pictographic; pictographic characters written without U+FE0F, which show as text (`©`, `™`, `↔`, `✔`); an emoji written as an escape (`"\u{1F680}"`); regular-expression literals.
 - **Fix:** no fix. Deleting an emoji changes a string the program shows or logs, and an emoji may stand for a word that should replace it.
 
-#### AI-05 · Placeholder values
+### AI-05 · Placeholder values
 
 - **Rule:** `ai-no-placeholder-values`
 - **AI pattern:** a value left for a person to fill in: `"YOUR_API_KEY"`, `"<insert token>"`, `"your-api-key-here"`, `"changeme"`, `"sk-..."`.
