@@ -1,0 +1,9 @@
+# pnpm settings only. `packages: ['.']` lists the root alone, so this makes no workspace.
+# A release less than a day old is not installed: a hijacked one is usually found and removed within that time, and a project with the same rule could not install this package.
+# Our own scopes are exempt, because only our own release workflows publish them.
+packages:
+  - '.'
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - '@a11ign/*'
+  - '@hey-proxie/*'
