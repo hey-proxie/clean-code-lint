@@ -1,6 +1,7 @@
 import type { Rule } from "eslint";
-import { defineRule } from "../../lib/define-rule.ts";
+
 import { asTs, type TSESTree } from "../../lib/ast.ts";
+import { defineRule } from "../../lib/define-rule.ts";
 import type { BlockCheck, Options } from "./max-block-statements.types.ts";
 
 const DEFAULT_MAX = 2;

@@ -1,4 +1,5 @@
 import type * as ts from "typescript";
+
 import type { FunctionNode, Node } from "../../lib/ast.types.ts";
 
 export interface Options {

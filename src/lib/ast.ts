@@ -4,6 +4,7 @@
  */
 import type { TSESTree } from "@typescript-eslint/types";
 import type { SourceCode } from "eslint";
+
 import type { FunctionNode, Node } from "./ast.types.ts";
 
 export type { TSESTree } from "@typescript-eslint/types";

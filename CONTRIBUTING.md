@@ -24,9 +24,11 @@ A `third-party` entry of the catalog is configuration: a typescript-eslint rule 
 
 The basic rules `recommended` takes from ESLint's and typescript-eslint's own presets are configuration. A rule goes in `src/basic-rules.ts`, under the entry of [`docs/catalog-basics.md`](docs/catalog-basics.md) whose reason it shares, in that entry's table, and in the README's "Built-in rules". List each rule one by one; never turn on a preset. Those lists build the config for both linters.
 
+A rule of a small plugin that `recommended` brings goes in `src/borrowed-rules.ts`. Oxlint loads such a plugin through an entry of this package, which `exports` in `package.json` names.
+
 ## A rule of `eslint-plugin-unicorn`
 
-The rules `recommended` takes from `eslint-plugin-unicorn` are configuration ([ADR 0006](docs/adr/0006-unicorn-rules-by-principle-and-language.md)). A rule goes in `UNICORN_READING_RULES` (`src/unicorn-reading-rules.ts`) or `UNICORN_MEANING_RULES` (`src/unicorn-meaning-rules.ts`), under the entry of [`docs/catalog-unicorn.md`](docs/catalog-unicorn.md) whose principle it protects, and in that entry's table. That list builds the config for both linters. A rule that contradicts one of ours, or belongs to one language or runtime, goes in the catalog's other tables, with the reason. When an upgrade of the plugin adds a rule, a test fails until the catalog places it.
+The rules `recommended` takes from `eslint-plugin-unicorn` are configuration ([ADR 0006](docs/adr/0006-unicorn-rules-by-principle-and-language.md)). A rule goes in `UNICORN_READING_RULES` (`src/unicorn-reading-rules.ts`) `UNICORN_MEANING_RULES` (`src/unicorn-meaning-rules.ts`) or `UNICORN_STYLE_RULES` (`src/unicorn-style-rules.ts`), under the entry of [`docs/catalog-unicorn.md`](docs/catalog-unicorn.md) whose principle it protects, and in that entry's table. That list builds the config for both linters. A rule that contradicts one of ours, or belongs to one language or runtime, goes in the catalog's other tables, with the reason. When an upgrade of the plugin adds a rule, a test fails until the catalog places it.
 
 ## A rule for `node`
 

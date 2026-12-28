@@ -1,10 +1,11 @@
 import type { Rule } from "eslint";
+
+import type { Comment } from "../../lib/ast.types.ts";
+import { commentLines, joinLines, replaceCommentText, sourceComments, withoutLines } from "../../lib/comment-text.ts";
+import type { CommentLine } from "../../lib/comment-text.types.ts";
 import { defineRule } from "../../lib/define-rule.ts";
 import { isDirectiveComment, isDocumentComment } from "../../lib/safe-fix.ts";
-import { commentLines, joinLines, replaceCommentText, sourceComments, withoutLines } from "../../lib/comment-text.ts";
 import { runsIn } from "./banner-runs.ts";
-import type { Comment } from "../../lib/ast.types.ts";
-import type { CommentLine } from "../../lib/comment-text.types.ts";
 import type { Banner, BannerOptions, CommentBody, CommentForm, LinePlace, Run, RunDescription } from "./no-position-markers.types.ts";
 
 const DEFAULT_LENGTH = 5;

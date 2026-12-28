@@ -1,7 +1,8 @@
-import type ts from "typescript";
 import type { Rule } from "eslint";
-import { defineRule } from "../../lib/define-rule.ts";
+import type ts from "typescript";
+
 import { asTs, type TSESTree } from "../../lib/ast.ts";
+import { defineRule } from "../../lib/define-rule.ts";
 import { hasBody, hasModifier, isProjectClass, isProjectDeclaration, typeServices } from "../../lib/type-services.ts";
 import type { MaybeNamed, TypeServices } from "../../lib/type-services.types.ts";
 import type { BaseClass, ClassNode, ConcreteOverride } from "./no-concrete-inheritance.types.ts";

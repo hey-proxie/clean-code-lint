@@ -1,8 +1,9 @@
 import type { Rule } from "eslint";
+
+import type { Comment } from "../../lib/ast.types.ts";
+import { lineBreakOf, replaceCommentText, sourceComments } from "../../lib/comment-text.ts";
 import { defineRule } from "../../lib/define-rule.ts";
 import { isDirectiveComment } from "../../lib/safe-fix.ts";
-import { lineBreakOf, replaceCommentText, sourceComments } from "../../lib/comment-text.ts";
-import type { Comment } from "../../lib/ast.types.ts";
 import type { TagPairing } from "./no-html-in-comments.types.ts";
 
 /** The formatting tags CMT-09 names, in lower case only: `<T>` and `<B>` are type parameters, not HTML. The group is the tag's name. */
@@ -27,7 +28,7 @@ function reportHtml(context: Rule.RuleContext, comment: Comment): void {
     loc: comment.loc,
     messageId: "html",
     data: { html: found[0][0] },
-    ...(isOneLevelFix(comment, found, value) ? { fix: (fixer: Rule.RuleFixer) => replaceCommentText({ fixer, sourceCode }, comment, value) } : {}),
+    ...(isOneLevelFix(comment, found, value) && { fix: (fixer: Rule.RuleFixer) => replaceCommentText({ fixer, sourceCode }, comment, value) }),
   });
 }
 

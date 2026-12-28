@@ -1,9 +1,10 @@
 import type { Rule, SourceCode } from "eslint";
+
+import { asTs, type TSESTree } from "../../lib/ast.ts";
+import type { Comment, Node } from "../../lib/ast.types.ts";
 import { commentsBefore } from "../../lib/comments.ts";
 import { defineJsdocRule } from "../../lib/define-rule.ts";
-import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { isDocumentComment } from "../../lib/safe-fix.ts";
-import type { Comment, Node } from "../../lib/ast.types.ts";
 import type { Binding, DocumentNames, Parameter, Signature } from "./jsdoc-names-every-parameter.types.ts";
 
 const SIGNATURES = ["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression", "TSDeclareFunction", "TSEmptyBodyFunctionExpression", "TSMethodSignature"];

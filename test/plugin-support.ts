@@ -2,32 +2,34 @@
  * What the tests of the plugin against its catalogs, configs and docs share: the docs they read, the registered rules, which
  * config a rule's prefix names, and how to read a markdown table and a config's rules.
  */
-import type { OxlintConfig } from "./configs.types.ts";
-import type { FixRow } from "./catalog.types.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import path from "node:path";
+
 import type { Linter } from "eslint";
+
 import plugin from "../src/index.ts";
 import { AI_RULE_PREFIX, JSDOC_RULE_PREFIX, NODE_RULE_PREFIX, PACKAGE_JSON_RULE_PREFIX, REACT_RULE_PREFIX, TYPESCRIPT_RULE_PREFIX } from "../src/lib/define-rule.ts";
+import type { FixRow } from "./catalog.types.ts";
+import type { OxlintConfig } from "./configs.types.ts";
+import type { RegisteredRule } from "./plugin-support.types.ts";
 import { ROOT } from "./support.ts";
 import type { OxlintRule } from "./unicorn-rules.types.ts";
-import type { RegisteredRule } from "./plugin-support.types.ts";
 
-const OXLINT = join(ROOT, "node_modules", "oxlint", "bin", "oxlint");
+const OXLINT = path.join(ROOT, "node_modules", "oxlint", "bin", "oxlint");
 
-export const catalog = readFileSync(join(ROOT, "docs", "catalog.md"), "utf8");
-export const aiCatalog = readFileSync(join(ROOT, "docs", "catalog-ai.md"), "utf8");
-export const typescriptCatalog = readFileSync(join(ROOT, "docs", "catalog-typescript.md"), "utf8");
-export const nodeCatalog = readFileSync(join(ROOT, "docs", "catalog-node.md"), "utf8");
-export const reactCatalog = readFileSync(join(ROOT, "docs", "catalog-react.md"), "utf8");
-export const jsdocCatalog = readFileSync(join(ROOT, "docs", "catalog-jsdoc.md"), "utf8");
-export const packageJsonCatalog = readFileSync(join(ROOT, "docs", "catalog-package-json.md"), "utf8");
-export const filesCatalog = readFileSync(join(ROOT, "docs", "catalog-files.md"), "utf8");
-export const browserCatalog = readFileSync(join(ROOT, "docs", "catalog-browser.md"), "utf8");
-export const unicornCatalog = readFileSync(join(ROOT, "docs", "catalog-unicorn.md"), "utf8");
-export const readme = readFileSync(join(ROOT, "README.md"), "utf8");
+export const catalog = readFileSync(path.join(ROOT, "docs", "catalog.md"), "utf8");
+export const aiCatalog = readFileSync(path.join(ROOT, "docs", "catalog-ai.md"), "utf8");
+export const typescriptCatalog = readFileSync(path.join(ROOT, "docs", "catalog-typescript.md"), "utf8");
+export const nodeCatalog = readFileSync(path.join(ROOT, "docs", "catalog-node.md"), "utf8");
+export const reactCatalog = readFileSync(path.join(ROOT, "docs", "catalog-react.md"), "utf8");
+export const jsdocCatalog = readFileSync(path.join(ROOT, "docs", "catalog-jsdoc.md"), "utf8");
+export const packageJsonCatalog = readFileSync(path.join(ROOT, "docs", "catalog-package-json.md"), "utf8");
+export const filesCatalog = readFileSync(path.join(ROOT, "docs", "catalog-files.md"), "utf8");
+export const browserCatalog = readFileSync(path.join(ROOT, "docs", "catalog-browser.md"), "utf8");
+export const unicornCatalog = readFileSync(path.join(ROOT, "docs", "catalog-unicorn.md"), "utf8");
+export const readme = readFileSync(path.join(ROOT, "README.md"), "utf8");
 export const rules = plugin.rules as unknown as Record<string, RegisteredRule>;
 export const isAiRule = (name: string) => name.startsWith(AI_RULE_PREFIX);
 export const isNodeRule = (name: string) => name.startsWith(NODE_RULE_PREFIX);

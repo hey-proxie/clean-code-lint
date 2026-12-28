@@ -1,11 +1,12 @@
 /** The plugin against the book's catalog and the `ai` catalog: every rule a table names is registered and in the config the table says, with the fix it says, and nothing else is. */
-import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import plugin from "../src/index.ts";
+import { describe, it } from "node:test";
+
 import { BUILT_IN_RULES } from "../src/configs.ts";
-import { aiCatalog, catalog, isAiRule, isLanguageRule, rules, rulesOf, tableCells, assertNoFix } from "./plugin-support.ts";
+import plugin from "../src/index.ts";
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import type { AiRow, RuleEntry, TableRow } from "./catalog.types.ts";
+import { aiCatalog, assertNoFix,catalog, isAiRule, isLanguageRule, rules, rulesOf, tableCells } from "./plugin-support.ts";
 
 const bookRuleNames = Object.keys(rules).filter((name) => !isAiRule(name) && !isLanguageRule(name));
 

@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
-import { defineConfig } from "@rslib/core";
-import { libraryPreset } from "@a11ign/toolchain/rslib-presets";
 
-const packageJson = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
+import { libraryPreset } from "@a11ign/toolchain/rslib-presets";
+import { defineConfig } from "@rslib/core";
+
+const packageJson = JSON.parse(readFileSync(new URL("package.json", import.meta.url), "utf8"));
 
 export default defineConfig({
   ...libraryPreset(packageJson, { dir: import.meta.dirname }),

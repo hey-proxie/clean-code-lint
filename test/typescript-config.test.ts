@@ -3,17 +3,19 @@
  * to end: the README's setup blocks, as written, under ESLint and under Oxlint, on the files in `test/fixtures/typescript/`, which
  * hold one case for each scenario. Each linter loads the BUILT package by its name, the way an installed project does.
  */
-import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { join } from "node:path";
+import path from "node:path";
+import { describe, it } from "node:test";
+
 import { ESLint } from "eslint";
-import { ROOT, assertErrorsWithoutFixOrSuggestion, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint } from "./support.ts";
+
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
+import { assertErrorsWithoutFixOrSuggestion, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, ROOT, runEslintWithConfigFile, runOxlint } from "./support.ts";
 import type { Report } from "./support.types.ts";
 import type { WithoutOptionalPlugins } from "./typescript-config.types.ts";
 
-const FIXTURES = join(ROOT, "test", "fixtures", "typescript");
+const FIXTURES = path.join(ROOT, "test", "fixtures", "typescript");
 
 /**
  * The rules this ticket is about: the `ts-` rules, `eqeqeq`, the `-extended` configs' rules (under the same names in either

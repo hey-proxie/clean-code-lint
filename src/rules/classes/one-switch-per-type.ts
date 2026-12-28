@@ -1,7 +1,8 @@
 import type { Rule } from "eslint";
-import { defineRule } from "../../lib/define-rule.ts";
+
 import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { className, classOfBody, thisMemberName, thisOwner, unwrapTs } from "../../lib/classes.ts";
+import { defineRule } from "../../lib/define-rule.ts";
 import type { FirstSwitches } from "./one-switch-per-type.types.ts";
 
 /** A member that holds a type code: `type`, `kind`, `typeCode`, or a name ending in `Type` or `Kind`. */

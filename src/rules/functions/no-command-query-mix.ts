@@ -1,11 +1,12 @@
 import type { Rule, Scope, SourceCode } from "eslint";
 import type * as ts from "typescript";
-import { defineRule } from "../../lib/define-rule.ts";
+
 import { asTs, isFunction, type TSESTree } from "../../lib/ast.ts";
-import { findMethod, returnedValues, thisOwner, unwrapTs } from "../../lib/classes.ts";
-import { findVariable, outerWrite } from "./outer-writes.ts";
 import type { FunctionNode, Node } from "../../lib/ast.types.ts";
+import { findMethod, returnedValues, thisOwner, unwrapTs } from "../../lib/classes.ts";
+import { defineRule } from "../../lib/define-rule.ts";
 import type { CommandWriteFinder, ConditionCheck, Options, TypeServices } from "./no-command-query-mix.types.ts";
+import { findVariable, outerWrite } from "./outer-writes.ts";
 
 const COMPARISON = new Set(["==", "!=", "===", "!==", "<", ">", "<=", ">=", "instanceof", "in"]);
 

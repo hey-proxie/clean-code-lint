@@ -4,9 +4,9 @@ This catalog is the specification for the part of `recommended` that comes from 
 
 **The test for each rule is which principle it protects**, not how many reports it makes. Many of these principles are in [`docs/catalog.md`](catalog.md) as "not lintable" as a whole: no linter can tell whether a name reveals its intent. These rules check a part of one that can be seen in the code, such as an abbreviation in a name.
 
-`eslint-plugin-unicorn` 81.0.2 has 386 rules, and this catalog places every one: 262 are always on in `recommended`, 1 is on only [with type information](#with-type-information), 10 are on [for newer Node versions](#for-newer-node-versions), 59 are [left out, with the reason](#left-out), and 54 [belong to another language or runtime](#for-other-configs). A test fails when a new version of the plugin adds a rule that is not placed here.
+`eslint-plugin-unicorn` 81.0.2 has 386 rules, and this catalog places every one: 281 are always on in `recommended`, 1 is on only [with type information](#with-type-information), 10 are on [for newer Node versions](#for-newer-node-versions), 40 are [left out, with the reason](#left-out), and 54 [belong to another language or runtime](#for-other-configs). A test fails when a new version of the plugin adds a rule that is not placed here.
 
-Every rule is set to `error` with its default options, except the three under [Settings](#settings) and the one that is off in test files (EXT-05). The plugin's own fixes apply under `--fix`. This package's promise that a fix keeps behaviour unchanged covers its own rules; it does not cover these, so read the diff after a fix.
+Every rule is set to `error` with its default options, except the four under [Settings](#settings) and the one that is off in test files (EXT-05). The plugin's own fixes apply under `--fix`. This package's promise that a fix keeps behaviour unchanged covers its own rules; it does not cover these, so read the diff after a fix.
 
 ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its native copy, which has only some of the rules, so there the same plugin loads through `jsPlugins` as `unicorn-js/<name>`, with every rule.
 
@@ -25,6 +25,7 @@ ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its nativ
 | EXT-09 | No dead or needless code | HRM-01, CD-06, FP-06 | 33 |
 | EXT-10 | Use the language's own words | CD-06, FP-02, FP-03 | 50 |
 | EXT-11 | Code does what it appears to do | — | 37 |
+| EXT-12 | One way to write it | FMT-08 | 19 |
 
 ## Entries
 
@@ -378,10 +379,38 @@ ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its nativ
 | `unicorn/require-proxy-trap-boolean-return` | Require boolean-returning Proxy traps to return booleans. |
 | `unicorn/require-text-decoder-streaming` | Require streaming decoding of fetch-body chunks with `TextDecoder`. |
 
+### EXT-12 · One way to write it
+
+- **Principle:** FMT-08: a team picks one style, and everyone writes it.
+- **Why:** Where two spellings mean the same, a reader looks for a difference that is not there. A barrel file, which only exports what other files export, gives each thing a second place to be imported from.
+
+| Rule | What it asks for |
+| --- | --- |
+| `unicorn/consistent-conditional-object-spread` | Enforce consistent conditional object spread style. |
+| `unicorn/consistent-empty-array-spread` | Prefer consistent types when spreading a ternary in an array literal. |
+| `unicorn/consistent-export-decorator-position` | Enforce consistent decorator position on exported classes. |
+| `unicorn/consistent-json-file-read` | Enforce consistent JSON file reads before `JSON.parse()`. |
+| `unicorn/consistent-template-literal-escape` | Enforce consistent style for escaping `${` in template literals. |
+| `unicorn/default-export-style` | Enforce consistent default export declarations. |
+| `unicorn/empty-brace-spaces` | Enforce no spaces between braces. |
+| `unicorn/escape-case` | Require escape sequences to use uppercase or lowercase values. |
+| `unicorn/filename-case` | Enforce a case style for filenames and directory names. |
+| `unicorn/import-style` | Enforce specific import styles per module. |
+| `unicorn/no-adjacent-block-comments` | Disallow adjacent plain block comments that can be merged. |
+| `unicorn/no-barrel-files` | Disallow barrel files. |
+| `unicorn/no-leading-empty-lines` | Disallow empty lines at the beginning of a file. |
+| `unicorn/no-zero-fractions` | Require consistent decimal numbers without redundant zeros. |
+| `unicorn/numeric-separators-style` | Enforce the style of numeric separators by correctly grouping digits. |
+| `unicorn/prefer-type-literal-last` | Require type literals to be last in union types. |
+| `unicorn/relative-url-style` | Enforce consistent relative URL style. |
+| `unicorn/switch-case-braces` | Enforce consistent brace style for `case` clauses. |
+| `unicorn/switch-case-break-position` | Enforce consistent `break`/`return`/`continue`/`throw` position in `case` clauses. |
+
 ## Settings
 
 - **`unicorn/name-replacements`**: `application` → `app` and `configuration` → `config` are off, because they ask for the abbreviation this rule is against. `i` and `j` are off, because NAM-02 allows a one-letter name in a very short scope, and `name-length-matches-scope` reports the others. `props` and `ref` are off, because they are React's own words (NAM-18).
 - **`unicorn/consistent-boolean-name`**: `checkFunctions: "prohibit"`. A function's name says what it does or asks, so `closeRow` that answers whether it closed is not `didCloseRow`. A function named with a question word must still answer a boolean.
+- **`unicorn/filename-case`**: `order-list.ts` or `OrderList.tsx`. The second is usual for a file that holds one component or class.
 - **`unicorn/no-useless-undefined`**: `checkArguments: false`. In TypeScript, an `undefined` passed to a required parameter cannot be left out.
 
 ## With type information
@@ -437,37 +466,19 @@ The config reads the `package.json` nearest to the folder the linter runs in. Wi
 | `unicorn/try-complexity` | `error-handling-is-one-thing` and `max-block-statements` (FH-06, FH-07). |
 | `unicorn/prefer-short-arrow-method` | A matter of style, and `max-lines-per-function` already keeps methods short. |
 
-### Formatting or a team's style, which FMT-08 leaves to a formatter or the team
+### Formatting, or a matter of taste with no gain for the reader
 
 | Rule | Why |
 | --- | --- |
 | `unicorn/consistent-arrow-return-style` | Enforce a consistent return style for multiline arrow function bodies. |
-| `unicorn/consistent-conditional-object-spread` | Enforce consistent conditional object spread style. |
 | `unicorn/consistent-destructuring` | Use destructured variables over properties. |
-| `unicorn/consistent-empty-array-spread` | Prefer consistent types when spreading a ternary in an array literal. |
-| `unicorn/consistent-export-decorator-position` | Enforce consistent decorator position on exported classes. |
 | `unicorn/consistent-function-style` | Enforce function syntax by role. |
-| `unicorn/consistent-json-file-read` | Enforce consistent JSON file reads before `JSON.parse()`. |
-| `unicorn/consistent-template-literal-escape` | Enforce consistent style for escaping `${` in template literals. |
-| `unicorn/default-export-style` | Enforce consistent default export declarations. |
-| `unicorn/empty-brace-spaces` | Enforce no spaces between braces. |
-| `unicorn/escape-case` | Require escape sequences to use uppercase or lowercase values. |
-| `unicorn/filename-case` | Enforce a case style for filenames and directory names. |
-| `unicorn/import-style` | Enforce specific import styles per module. |
 | `unicorn/iteration-fallback-style` | Enforce a consistent style for optional loop sources. |
-| `unicorn/no-adjacent-block-comments` | Disallow adjacent plain block comments that can be merged. |
-| `unicorn/no-asterisk-prefix-in-documentation-comments` | Disallow asterisk prefixes and shared indentation in multiline comments. |
-| `unicorn/no-leading-empty-lines` | Disallow empty lines at the beginning of a file. |
+| `unicorn/no-asterisk-prefix-in-documentation-comments` | JSDoc comments start each line with an asterisk, and editors write it. |
 | `unicorn/no-manually-wrapped-comments` | Disallow manually wrapped comments. |
-| `unicorn/no-zero-fractions` | Require consistent decimal numbers without redundant zeros. |
-| `unicorn/number-literal-case` | Enforce proper case for numeric literals. |
-| `unicorn/numeric-separators-style` | Enforce the style of numeric separators by correctly grouping digits. |
-| `unicorn/prefer-type-literal-last` | Require type literals to be last in union types. |
-| `unicorn/relative-url-style` | Enforce consistent relative URL style. |
+| `unicorn/number-literal-case` | It writes `0xFF`, and Prettier writes `0xff`. |
 | `unicorn/single-line-block-comment-style` | Enforce a consistent style for single-line block comments. |
-| `unicorn/switch-case-braces` | Enforce consistent brace style for `case` clauses. |
-| `unicorn/switch-case-break-position` | Enforce consistent `break`/`return`/`continue`/`throw` position in `case` clauses. |
-| `unicorn/template-indent` | Fix whitespace-insensitive template indentation. |
+| `unicorn/template-indent` | Prettier indents the same templates, its own way. |
 
 ### Needs a feature no released Node version has
 
@@ -487,7 +498,6 @@ The config reads the `package.json` nearest to the folder the linter runs in. Wi
 | `unicorn/id-match` | Require identifiers to match a specified regular expression. |
 | `unicorn/no-array-front-mutation` | Disallow front-of-array mutation. |
 | `unicorn/no-async-promise-finally` | Disallow async functions as `Promise#finally()` callbacks. |
-| `unicorn/no-barrel-files` | Disallow barrel files. |
 | `unicorn/no-caught-error-message-rewrite` | Disallow rewriting the message of a caught error before rethrowing it. |
 | `unicorn/no-missing-local-resource` | Disallow references to missing local resources. |
 | `unicorn/no-repeated-call-wrappers` | Disallow repeating the same wrapper at every call to a function. |

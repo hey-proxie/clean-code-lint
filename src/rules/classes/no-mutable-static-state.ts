@@ -1,10 +1,11 @@
 import type { Rule } from "eslint";
-import { defineRule } from "../../lib/define-rule.ts";
+
 import { asTs, type TSESTree } from "../../lib/ast.ts";
-import { className, classOfBody, keyName, memberFunction, memberName, thisOwner, unwrapTs } from "../../lib/classes.ts";
-import { walkIntoFunctions } from "../../lib/walks/node-walk.ts";
 import type { Node } from "../../lib/ast.types.ts";
+import { className, classOfBody, keyName, memberFunction, memberName, thisOwner, unwrapTs } from "../../lib/classes.ts";
 import type { ClassMember, ClassNode } from "../../lib/classes.types.ts";
+import { defineRule } from "../../lib/define-rule.ts";
+import { walkIntoFunctions } from "../../lib/walks/node-walk.ts";
 import type { Body, StaticWrite } from "./no-mutable-static-state.types.ts";
 
 /** Reports, through `context`, each static field in the class `body` at the first method that assigns it. */

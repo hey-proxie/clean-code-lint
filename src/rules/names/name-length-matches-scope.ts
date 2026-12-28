@@ -1,6 +1,7 @@
 import type { Rule } from "eslint";
-import { defineRule } from "../../lib/define-rule.ts";
+
 import { asTs } from "../../lib/ast.ts";
+import { defineRule } from "../../lib/define-rule.ts";
 import { isExportedDeclaration, isInImportOrExport, lineSpan } from "../../lib/naming.ts";
 import { declaredVariables, variableIdentifiers } from "../../lib/scopes.ts";
 import type { VariableT } from "../../lib/scopes.types.ts";

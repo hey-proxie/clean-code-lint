@@ -1,12 +1,13 @@
 import type { Rule } from "eslint";
-import { defineRule } from "../../lib/define-rule.ts";
+
 import { asTs, type TSESTree } from "../../lib/ast.ts";
-import { declaredVariables, isNameFree, usesEval, variableIdentifiers } from "../../lib/scopes.ts";
-import { isAmbient, isAnonymousFunctionOrClass, isBindableName, isEsModuleFile, isExportedDeclaration, isInImportOrExport, isShorthand, lowerFirstWord, receivesNamedFunction, renameAll } from "../../lib/naming.ts";
-import { privateRename } from "./private-field-rename.ts";
 import type { Node } from "../../lib/ast.types.ts";
+import { defineRule } from "../../lib/define-rule.ts";
+import { isAmbient, isAnonymousFunctionOrClass, isBindableName, isEsModuleFile, isExportedDeclaration, isInImportOrExport, isShorthand, lowerFirstWord, receivesNamedFunction, renameAll } from "../../lib/naming.ts";
+import { declaredVariables, isNameFree, usesEval, variableIdentifiers } from "../../lib/scopes.ts";
 import type { VariableT } from "../../lib/scopes.types.ts";
 import type { Candidate, Encoding, LintedFile, MaybeWithParameters, Member, NamedKey, RenameTarget } from "./no-encodings.types.ts";
+import { privateRename } from "./private-field-rename.ts";
 
 const MEMBER_PREFIX = /^m_(?=.)/;
 const HUNGARIAN = /^(str|sz)(?=[A-Z])/;
@@ -138,7 +139,7 @@ function reportAll(context: Rule.RuleContext, all: Candidate[]): void {
   for (const candidate of byStart.values()) if (candidate.rename) counts.set(candidate.newName, (counts.get(candidate.newName) ?? 0) + 1);
   for (const candidate of byStart.values()) {
     const rename = counts.get(candidate.newName) === 1 ? candidate.rename : null;
-    context.report({ node: candidate.node as never, messageId: candidate.messageId, data: candidate.data, ...(rename ? { fix: rename } : {}) });
+    context.report({ node: candidate.node as never, messageId: candidate.messageId, data: candidate.data, ...(rename && { fix: rename }) });
   }
 }
 

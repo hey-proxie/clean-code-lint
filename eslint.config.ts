@@ -5,6 +5,7 @@
  */
 import type { Linter } from "eslint";
 import globals from "globals";
+
 import cleanCode from "./src/index.ts";
 
 const config: Linter.Config[] = [

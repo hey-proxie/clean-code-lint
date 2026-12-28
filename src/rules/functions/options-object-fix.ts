@@ -1,8 +1,9 @@
 /** The fix of `no-flag-argument`: turns a flag into a named property of an options object, in the function and in every call of it. */
 import type { Rule, Scope, SourceCode } from "eslint";
+
 import { isModule, type TSESTree } from "../../lib/ast.ts";
-import { constDeclaratorOf, directCall, hasOtherDeclarations, hasSpread, hasUseStrict, isExported, methodOf, nameVariable, overloadSignatures, ownNameVariable } from "../../lib/functions.ts";
 import type { FunctionNode, Node } from "../../lib/ast.types.ts";
+import { constDeclaratorOf, directCall, hasOtherDeclarations, hasSpread, hasUseStrict, isExported, methodOf, nameVariable, overloadSignatures, ownNameVariable } from "../../lib/functions.ts";
 import type { Flag, FlaggedParameter, Parameter, SignatureEdit } from "./no-flag-argument.types.ts";
 
 /** The options-object fix for the flag in `found`, or `null` when one of the catalog's conditions does not hold in `sourceCode` (FH-01). */

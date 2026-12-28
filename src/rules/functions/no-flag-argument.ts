@@ -1,12 +1,13 @@
 import type { Rule, SourceCode } from "eslint";
-import { defineRule } from "../../lib/define-rule.ts";
+
 import { functionName, type TSESTree } from "../../lib/ast.ts";
+import type { FunctionNode } from "../../lib/ast.types.ts";
+import { defineRule } from "../../lib/define-rule.ts";
 import { classOf, isDirectEval, methodOf } from "../../lib/functions.ts";
 import { trackFunctionUsage } from "../../lib/walks/function-usage.ts";
-import { optionsObjectFix } from "./options-object-fix.ts";
-import type { FunctionNode } from "../../lib/ast.types.ts";
 import type { FunctionUsage } from "../../lib/walks/function-usage.types.ts";
 import type { Flag, FlaggedParameter, Method, Parameter } from "./no-flag-argument.types.ts";
+import { optionsObjectFix } from "./options-object-fix.ts";
 
 /** The flags of `functionNode` the rule reports, read through `sourceCode`, each carrying the `usage` of `functionNode`. */
 function flaggedParameters(sourceCode: SourceCode, functionNode: FunctionNode, usage: FunctionUsage): FlaggedParameter[] {
@@ -114,7 +115,7 @@ function reportFlag(context: Rule.RuleContext, { fn: functionNode, flag }: Flagg
     node: flag.parameter as never,
     messageId: "flagArgument",
     data: { name: flag.name, function: functionName(functionNode) ?? "(anonymous)" },
-    ...(fix ? { fix } : {}),
+    ...(fix && { fix }),
   });
 }
 

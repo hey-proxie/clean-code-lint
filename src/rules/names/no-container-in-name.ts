@@ -1,10 +1,11 @@
-import type ts from "typescript";
 import type { Rule } from "eslint";
-import { defineRule } from "../../lib/define-rule.ts";
+import type ts from "typescript";
+
 import { asTs, type TSESTree } from "../../lib/ast.ts";
-import { classOrInterfaceOf, directSupertypes, isTopType, nonNullableTypeAt, unionMembers, typeServices } from "../../lib/type-services.ts";
-import type { TypeServices } from "../../lib/type-services.types.ts";
 import type { Node } from "../../lib/ast.types.ts";
+import { defineRule } from "../../lib/define-rule.ts";
+import { classOrInterfaceOf, directSupertypes, isTopType, nonNullableTypeAt, typeServices,unionMembers } from "../../lib/type-services.ts";
+import type { TypeServices } from "../../lib/type-services.types.ts";
 import type { Container, NameCheck } from "./no-container-in-name.types.ts";
 
 /** `accountList`, `idMap`, `SEEN_SET`: the container word as the last camel-case or snake-case word of the name. */

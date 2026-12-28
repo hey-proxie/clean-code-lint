@@ -1,4 +1,5 @@
 import type { Rule } from "eslint";
+
 import { defineRule } from "../../lib/define-rule.ts";
 import { pathNames } from "../../lib/path-names.ts";
 import type { Options } from "./no-vague-paths.types.ts";

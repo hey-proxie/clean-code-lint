@@ -4,14 +4,15 @@
  * - every message gives the problem, why it matters (for an `ai` rule, the AI pattern and its harm) and the refactor;
  * - no message, page or guide presents the rules as a book's: a source is one short line on a page, and a list in the README.
  */
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import path from "node:path";
+import { describe, it } from "node:test";
+
 import { PACKAGE_NAME } from "../src/lib/define-rule.ts";
-import { LANGUAGES, catalog, documentPath, isAiRule, isLanguageRule, readme, rules } from "./plugin-support.ts";
-import { ROOT } from "./support.ts";
+import { catalog, documentPath, isAiRule, isLanguageRule, LANGUAGES, readme, rules } from "./plugin-support.ts";
 import type { LanguageRule, Rule } from "./rule-documentation.types.ts";
+import { ROOT } from "./support.ts";
 
 function languageRules(): LanguageRule[] {
   return LANGUAGES.flatMap((language) => Object.entries(rules).filter(([ruleName]) => language.isRule(ruleName)).map(([name, rule]) => ({ language, name, rule })));
@@ -21,9 +22,9 @@ describe("the rule docs and messages", () => {
   const aiRules = Object.entries(rules).filter(([ruleName]) => isAiRule(ruleName));
   for (const [name, rule] of aiRules) {
     it(`${name} has its doc page under docs/rules/ai/, with the ai sections`, () => {
-      const path = join(ROOT, "docs", "rules", "ai", `${name}.md`);
-      assert.ok(existsSync(path), `docs/rules/ai/${name}.md is missing`);
-      const document = readFileSync(path, "utf8");
+      const page = path.join(ROOT, "docs", "rules", "ai", `${name}.md`);
+      assert.ok(existsSync(page), `docs/rules/ai/${name}.md is missing`);
+      const document = readFileSync(page, "utf8");
       assert.match(document, new RegExp(String.raw`^# clean-code/${name}\n`));
       assert.match(document, /\n- \*\*Config:\*\* `ai`\n/);
       assert.match(document, /\n## The AI pattern\n/);
@@ -43,7 +44,7 @@ describe("the rule docs and messages", () => {
   }
 
   it("ai-no-ceremonial-catch's doc explains where it departs from its source's Java delete() example", () => {
-    const document = readFileSync(join(ROOT, "docs", "rules", "ai", "ai-no-ceremonial-catch.md"), "utf8");
+    const document = readFileSync(path.join(ROOT, "docs", "rules", "ai", "ai-no-ceremonial-catch.md"), "utf8");
     const start = document.indexOf("\n## Where this departs from its source\n");
     assert.notEqual(start, -1, "the doc has no \"Where this departs from its source\" section");
     const section = document.slice(start);
@@ -54,7 +55,7 @@ describe("the rule docs and messages", () => {
 
   for (const [name, rule] of Object.entries(rules)) {
     it(`${name}: its page and its description present no book, and its page quotes none`, () => {
-      const document = readFileSync(join(ROOT, documentPath(name)), "utf8");
+      const document = readFileSync(path.join(ROOT, documentPath(name)), "utf8");
       assert.doesNotMatch(document, /\bbooks?\b|bookCTX/i);
       assert.doesNotMatch(document, /^>/m);
       assertNamesNoSource(rule.meta.docs.description);
@@ -72,9 +73,9 @@ describe("the rule docs and messages", () => {
   const otherRules = Object.entries(rules).filter(([ruleName]) => !isAiRule(ruleName) && !isLanguageRule(ruleName));
   for (const [name, rule] of otherRules) {
     it(`${name} has its doc page, with the sections its fix calls for`, () => {
-      const path = join(ROOT, "docs", "rules", `${name}.md`);
-      assert.ok(existsSync(path), `docs/rules/${name}.md is missing`);
-      const document = readFileSync(path, "utf8");
+      const page = path.join(ROOT, "docs", "rules", `${name}.md`);
+      assert.ok(existsSync(page), `docs/rules/${name}.md is missing`);
+      const document = readFileSync(page, "utf8");
       assert.match(document, new RegExp(String.raw`^# clean-code/${name}\n`));
       assertReasonAndSource(document);
       assert.match(document, /\n## What it reports\n/);
@@ -91,9 +92,9 @@ describe("the rule docs and messages", () => {
 /** The tests of the language rule `rule` named `name`: its doc page under the config of `language`, its messages and its source. */
 function testLanguageRule({ language, name, rule }: LanguageRule): void {
   it(`${name} has its doc page under docs/rules/${language.config}/, with its reason and its source`, () => {
-    const path = join(ROOT, documentPath(name));
-    assert.ok(existsSync(path), `${documentPath(name)} is missing`);
-    const document = readFileSync(path, "utf8");
+    const page = path.join(ROOT, documentPath(name));
+    assert.ok(existsSync(page), `${documentPath(name)} is missing`);
+    const document = readFileSync(page, "utf8");
     assert.match(document, new RegExp(String.raw`^# clean-code/${name}\n`));
     assert.match(document, new RegExp(`\\n- \\*\\*Config:\\*\\* \`${language.config}\`\\n`));
     assert.match(document, new RegExp(String.raw`\n- \*\*Catalog entry:\*\* ${language.entry.source} in `));

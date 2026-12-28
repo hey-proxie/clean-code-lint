@@ -1,6 +1,8 @@
 import { existsSync, readdirSync } from "node:fs";
-import { basename, dirname, relative } from "node:path";
+import path from "node:path";
+
 import type { Rule } from "eslint";
+
 import { compareCodeUnits } from "../../lib/code-unit-order.ts";
 import { defineRule } from "../../lib/define-rule.ts";
 import type { Options } from "./max-files-per-directory.types.ts";
@@ -38,12 +40,12 @@ export default defineRule<Options>({
   defaultOptions: [{ max: DEFAULT_MAX, ignore: [] }],
   create(context: Rule.RuleContext) {
     const { max = DEFAULT_MAX, ignore = [] } = (context.options[0] as Options[0] | undefined) ?? {};
-    const directory = relative(context.cwd, dirname(context.physicalFilename)).replaceAll("\\", "/") || ".";
+    const directory = path.relative(context.cwd, path.dirname(context.physicalFilename)).replaceAll("\\", "/") || ".";
     if (ignore.some((pattern) => new RegExp(pattern).test(directory))) return {};
     return {
       Program(node) {
-        const files = codeFilesIn(dirname(context.physicalFilename));
-        const isReportedHere = basename(context.physicalFilename) === files[0];
+        const files = codeFilesIn(path.dirname(context.physicalFilename));
+        const isReportedHere = path.basename(context.physicalFilename) === files[0];
         if (isReportedHere && files.length > max) context.report({ node, messageId: "tooMany", data: { directory, count: String(files.length), max: String(max) } });
       },
     };

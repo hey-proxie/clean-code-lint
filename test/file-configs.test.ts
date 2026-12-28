@@ -2,18 +2,20 @@
  * The opt-in `css`, `json` and `html` configs, under ESLint (Oxlint does not lint these files): what each reports, that the README's
  * setup block works as written, what a missing plugin says, and their catalog, which places every rule of the three plugins once.
  */
-import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { describe, it } from "node:test";
+
 import css from "@eslint/css";
 import json from "@eslint/json";
 import html from "@html-eslint/eslint-plugin";
 import { ESLint, Linter } from "eslint";
-import plugin from "../src/index.ts";
+
 import { CSS_RULES, HTML_RULES, JSON_RULES } from "../src/file-rules.ts";
+import plugin from "../src/index.ts";
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { filesCatalog, readme, rulesOf, tableCells } from "./plugin-support.ts";
-import { ROOT, readmeBlock, workDirectory } from "./support.ts";
+import { readmeBlock, ROOT, workDirectory } from "./support.ts";
 
 const ENTRIES: Record<string, readonly string[]> = { ...CSS_RULES, ...JSON_RULES, ...HTML_RULES };
 const GOOD_PAGE = '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Orders</title></head><body><h1>Orders</h1>BODY</body></html>\n';

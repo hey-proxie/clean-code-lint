@@ -1,8 +1,9 @@
 import type { Rule } from "eslint";
+
+import type { Comment } from "../../lib/ast.types.ts";
+import { commentLines, sourceComments } from "../../lib/comment-text.ts";
 import { defineRule } from "../../lib/define-rule.ts";
 import { isDirectiveComment, removeComment } from "../../lib/safe-fix.ts";
-import { commentLines, sourceComments } from "../../lib/comment-text.ts";
-import type { Comment } from "../../lib/ast.types.ts";
 
 const WORD = String.raw`\p{Lu}[\p{L}'’-]*\.?`;
 /** Two or more capitalised words, an email or an `@handle`. One word is a tool or a class (`Created by ConnectionPool`), not a person. */
@@ -29,7 +30,7 @@ function reportByline(context: Rule.RuleContext, comment: Comment): void {
   context.report({
     loc: comment.loc,
     messageId: "byline",
-    ...(isOnlyBylines(comment) ? { fix: (fixer: Rule.RuleFixer) => removeComment(fixer, sourceCode, comment) } : {}),
+    ...(isOnlyBylines(comment) && { fix: (fixer: Rule.RuleFixer) => removeComment(fixer, sourceCode, comment) }),
   });
 }
 

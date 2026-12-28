@@ -3,14 +3,15 @@
  * TypeScript and Oxlint, each loading the BUILT package by its name. Only parameters are exempt, and a `_` parameter that is
  * read is reported, because its prefix then says something untrue.
  */
-import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint, workDirectory } from "./support.ts";
-import { recommended as oxlintRecommended } from "../src/oxlint.ts";
+import path from "node:path";
+import { describe, it } from "node:test";
+
 import cleanCode from "../src/index.ts";
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
+import { recommended as oxlintRecommended } from "../src/oxlint.ts";
+import { readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint, workDirectory } from "./support.ts";
 import type { LintRun } from "./support.types.ts";
 
 const UNUSED = /^(@typescript-eslint\/)?no-unused-vars$/;
@@ -46,7 +47,7 @@ async function reportedFiles(lint: LintRun<Record<string, string[]>>): Promise<s
 describe("TS-09: a parameter prefixed with _ is unused on purpose", () => {
   it("ESLint (JavaScript and TypeScript): only the unprefixed parameter, the used _ parameter, and non-parameters are reported", async () => {
     const files = await reportedFiles(async (directory) => {
-      writeFileSync(join(directory, "eslint.config.js"), readmeBlock("eslint"));
+      writeFileSync(path.join(directory, "eslint.config.js"), readmeBlock("eslint"));
       return relatedReports(await runEslintWithConfigFile(directory), UNUSED);
     });
     assert.deepEqual(files, EXPECTED);

@@ -8,15 +8,15 @@
  */
 import type { Rule } from "eslint";
 import type ts from "typescript";
+
 import type { Node } from "./ast.types.ts";
 import type { DeclaredType, MaybeInheriting, MaybeModified, MaybeNamed, MaybeWithBody, MaybeWithParameters, TypeServices, WithParserServices } from "./type-services.types.ts";
 
 /** The program and checker of the file `context` lints, or `null` when the file was parsed without type information (then a rule reports nothing). */
 export function typeServices(context: Rule.RuleContext): TypeServices | null {
   const services = (context.sourceCode as WithParserServices).parserServices;
-  const program = services?.program;
-  const map = services?.esTreeNodeToTSNodeMap;
-  if (!program || !map) return null;
+  if (!services?.program) return null;
+  const { program, esTreeNodeToTSNodeMap: map } = services;
   return { program, checker: program.getTypeChecker(), tsNode: (node) => map.get(node) };
 }
 

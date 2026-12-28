@@ -1,10 +1,11 @@
 /** The fix of `no-pure-delegator`: removes the delegator and calls its target instead, where that does the same thing. */
 import type { Rule, Scope, SourceCode } from "eslint";
-import { commentsBefore, commentsIn } from "../../lib/comments.ts";
+
 import { isModule, type TSESTree } from "../../lib/ast.ts";
-import { isDirectiveComment, isDocumentComment, removeRange } from "../../lib/safe-fix.ts";
-import { directCall, hasOtherDeclarations, hasSpread, overloadSignatures, resolveAt } from "../../lib/functions.ts";
 import type { Comment, Node } from "../../lib/ast.types.ts";
+import { commentsBefore, commentsIn } from "../../lib/comments.ts";
+import { directCall, hasOtherDeclarations, hasSpread, overloadSignatures, resolveAt } from "../../lib/functions.ts";
+import { isDirectiveComment, isDocumentComment, removeRange } from "../../lib/safe-fix.ts";
 import type { Delegation } from "./no-pure-delegator.types.ts";
 
 /** The literals that take their type from the parameter they are passed to. */
@@ -94,16 +95,9 @@ function isContextuallyTyped(argument: Node): boolean {
 
 /** The expressions the value of `argument` comes from: the branches of `?:`, both sides of `&&`, `||` or `??`, the last of a sequence. */
 function valueBranches(argument: Node): Node[] {
-  switch (argument.type) {
-    case "ConditionalExpression":
-      return [argument.consequent, argument.alternate];
-    case "LogicalExpression":
-      return [argument.left, argument.right];
-    case "SequenceExpression":
-      return [argument.expressions.at(-1) as Node];
-    default:
-      return [];
-  }
+  if (argument.type === "ConditionalExpression") return [argument.consequent, argument.alternate];
+  if (argument.type === "LogicalExpression") return [argument.left, argument.right];
+  return argument.type === "SequenceExpression" ? argument.expressions.slice(-1) : [];
 }
 
 /** The doc comment directly above `functionNode` in `sourceCode`, which goes with it; `null` when there is none. */

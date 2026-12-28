@@ -1,8 +1,9 @@
 import type { Rule, Scope } from "eslint";
-import { defineReactRule } from "../../lib/define-rule.ts";
+
 import { asTs, type TSESTree } from "../../lib/ast.ts";
-import { hookCalled } from "./react-hooks.ts";
 import type { Node } from "../../lib/ast.types.ts";
+import { defineReactRule } from "../../lib/define-rule.ts";
+import { hookCalled } from "./react-hooks.ts";
 import type { StateWrite } from "./react-no-state-mutation.types.ts";
 
 const STATE_HOOKS = new Set(["useState", "useReducer"]);

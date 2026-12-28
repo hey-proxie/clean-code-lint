@@ -1,13 +1,14 @@
 import type { Rule, SourceCode } from "eslint";
-import { commentsBefore } from "../../lib/comments.ts";
-import { defineRule } from "../../lib/define-rule.ts";
+
 import { asTs, type TSESTree } from "../../lib/ast.ts";
-import { isDirectiveComment, isDocumentComment, removeComment } from "../../lib/safe-fix.ts";
-import { commentLines, joinLines, nameWords, proseWords, replaceCommentText, withoutLines } from "../../lib/comment-text.ts";
 import type { Comment } from "../../lib/ast.types.ts";
 import type { KeyForm } from "../../lib/classes.types.ts";
+import { commentLines, joinLines, nameWords, proseWords, replaceCommentText, withoutLines } from "../../lib/comment-text.ts";
 import type { CommentLine } from "../../lib/comment-text.types.ts";
-import type { DocumentParts, Documented, MaybeComputed, MaybeIdentified, Named } from "./no-redundant-comments.types.ts";
+import { commentsBefore } from "../../lib/comments.ts";
+import { defineRule } from "../../lib/define-rule.ts";
+import { isDirectiveComment, isDocumentComment, removeComment } from "../../lib/safe-fix.ts";
+import type { Documented, DocumentParts, MaybeComputed, MaybeIdentified, Named } from "./no-redundant-comments.types.ts";
 
 /** Words a comment may add without saying anything the name does not: stop words and accessor verbs (CMT-03). */
 const IGNORED_WORDS = new Set(["the", "a", "an", "this", "of", "for", "to", "returns", "gets", "sets"]);
@@ -52,7 +53,7 @@ function reportRedundantParameters(context: Rule.RuleContext, documented: Docume
   const start = documented.comment.loc.start.line;
   for (const [index, parameter] of documented.parts.redundantParams.entries()) {
     const loc = { start: { line: start + parameter.lines[0], column: 0 }, end: documented.comment.loc.end };
-    context.report({ loc, messageId: "restatesParam", data: { name: parameter.name }, ...(index === 0 ? { fix: parametersFix(context.sourceCode, documented) } : {}) });
+    context.report({ loc, messageId: "restatesParam", data: { name: parameter.name }, ...((index === 0) && { fix: parametersFix(context.sourceCode, documented) }) });
   }
 }
 

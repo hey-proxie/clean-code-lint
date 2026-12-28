@@ -1,10 +1,11 @@
 import type { Rule } from "eslint";
 import type ts from "typescript";
-import { defineRule } from "../../lib/define-rule.ts";
+
 import { asTs, functionName } from "../../lib/ast.ts";
+import type { FunctionNode, Node } from "../../lib/ast.types.ts";
+import { defineRule } from "../../lib/define-rule.ts";
 import { isTopType, typeServices } from "../../lib/type-services.ts";
 import type { TypeServices } from "../../lib/type-services.types.ts";
-import type { FunctionNode, Node } from "../../lib/ast.types.ts";
 
 /** The predicate prefixes of NAM-12, followed by the start of the next camel-case word: `isEmpty`, `hasItems`, `canRetry`, `shouldStop`. */
 const PREDICATE_NAME = /^(is|has|can|should)[A-Z]/;

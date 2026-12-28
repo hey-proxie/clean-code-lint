@@ -1,14 +1,15 @@
 import type { Rule } from "eslint";
-import { defineRule } from "../../lib/define-rule.ts";
+
 import { asTs, isFunction, type TSESTree } from "../../lib/ast.ts";
 import type { Node } from "../../lib/ast.types.ts";
+import { defineRule } from "../../lib/define-rule.ts";
 import { firstCaller } from "./stepdown-call-graph.ts";
 import { listFix } from "./stepdown-fix.ts";
 import { listGraph } from "./stepdown-list-graph.ts";
 import { checkClass, collectReference } from "./stepdown-methods.ts";
 import { movableBlock } from "./stepdown-movable-block.ts";
-import { declaredName, statementsOf, unitsOf, unwrap } from "./stepdown-statements.ts";
 import type { List, MisplacedFunction, Siblings, StatementList, Unit } from "./stepdown-order.types.ts";
+import { declaredName, statementsOf, unitsOf, unwrap } from "./stepdown-statements.ts";
 
 /** Reports to `context` each function declared directly in `container` above its first caller. */
 function checkList(context: Rule.RuleContext, container: StatementList): void {

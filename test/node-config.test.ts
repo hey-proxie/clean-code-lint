@@ -3,16 +3,18 @@
  * under ESLint and under Oxlint, on the files in `test/fixtures/node/`, which hold one case for each scenario. Each linter loads
  * the BUILT package by its name, the way an installed project does.
  */
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { join } from "node:path";
+import path from "node:path";
+import { describe, it } from "node:test";
+
 import { ESLint } from "eslint";
-import { ROOT, assertErrorsWithoutFixOrSuggestion, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint } from "./support.ts";
+
 import type { WithoutPluginN } from "./node-config.types.ts";
+import { assertErrorsWithoutFixOrSuggestion, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, ROOT, runEslintWithConfigFile, runOxlint } from "./support.ts";
 import type { Report } from "./support.types.ts";
 
-const FIXTURES = join(ROOT, "test", "fixtures", "node");
+const FIXTURES = path.join(ROOT, "test", "fixtures", "node");
 
 /** The rules this ticket is about: the `node-` rules, the callback-error rule under either linter, and the two `node-extended` leaves out. */
 const NODE_RELATED = /^(clean-code\/node-|n\/|node\/)|unicorn(-js)?\/(no-new-buffer|prefer-import-meta-properties|prefer-node-protocol)$|no-process-exit|no-sync/;

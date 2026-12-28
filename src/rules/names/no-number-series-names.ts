@@ -1,10 +1,11 @@
 import type { Rule } from "eslint";
-import { defineRule } from "../../lib/define-rule.ts";
+
 import { asTs } from "../../lib/ast.ts";
-import { words } from "../../lib/words.ts";
-import { allScopes } from "../../lib/scopes.ts";
+import { defineRule } from "../../lib/define-rule.ts";
 import { isNumberedTerm } from "../../lib/numbered-terms.ts";
+import { allScopes } from "../../lib/scopes.ts";
 import type { VariableT } from "../../lib/scopes.types.ts";
+import { words } from "../../lib/words.ts";
 
 const NUMBERED = /^(.*?[A-Za-z$])_?(\d+)$/;
 

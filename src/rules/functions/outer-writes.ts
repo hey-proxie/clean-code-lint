@@ -1,8 +1,9 @@
 /** Finds where a function writes to state outside itself, for `no-command-query-mix`: such a function is a command. */
 import type { Scope, SourceCode } from "eslint";
+
+import type { FunctionNode, Node } from "../../lib/ast.types.ts";
 import { unwrapTs } from "../../lib/classes.ts";
 import { walkIntoFunctions } from "../../lib/walks/node-walk.ts";
-import type { FunctionNode, Node } from "../../lib/ast.types.ts";
 import type { MaybeRanged } from "./no-command-query-mix.types.ts";
 
 /** The first write in `functionNode` (including the functions nested in it) to state outside `functionNode`, judged through the scopes of `sourceCode`. */

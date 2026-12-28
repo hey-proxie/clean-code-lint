@@ -1,10 +1,11 @@
 /** The opt-in `css`, `json` and `html` configs, for ESLint only. Their rules are in `src/file-rules.ts`. */
 import type { ESLint, Linter } from "eslint";
 import unicorn from "eslint-plugin-unicorn";
-import { CSS_RULES, FILE_RULE_SETTINGS, HTML_RULES, JSON_FILES_LEFT_ALONE, JSON_RULES, JSON_WITH_COMMENTS_FILES } from "./file-rules.ts";
+
 import { PLUGIN_PREFIX } from "./configs.ts";
-import { builtOnce, installMessage, loadPeerPlugin } from "./peer-plugin.ts";
 import type { FileKind } from "./file-configs.types.ts";
+import { CSS_RULES, FILE_RULE_SETTINGS, HTML_RULES, JSON_FILES_LEFT_ALONE, JSON_RULES, JSON_WITH_COMMENTS_FILES } from "./file-rules.ts";
+import { builtOnce, installMessage, loadPeerPlugin } from "./peer-plugin.ts";
 
 const CSS: FileKind = { name: "css", packageName: "@eslint/css", rules: Object.values(CSS_RULES).flat() };
 const JSON_KIND: FileKind = { name: "json", packageName: "@eslint/json", rules: Object.values(JSON_RULES).flat() };

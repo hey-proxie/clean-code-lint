@@ -1,6 +1,6 @@
 import { runRuleTests } from "../../testing/run-rule-tests.ts";
-import rule from "./no-flag-argument.ts";
 import type { InvalidCase } from "../../testing/run-rule-tests.types.ts";
+import rule from "./no-flag-argument.ts";
 
 /**
  * Makes `testCase` an ES module with an `export`, which the fix requires (`isModule`), so that each no-fix case tests

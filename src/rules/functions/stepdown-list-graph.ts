@@ -1,11 +1,12 @@
 /** Which functions declared directly in a list of statements call which others in it, for `stepdown-order`. */
 import type { Scope } from "eslint";
+
 import { asTs, isFunction } from "../../lib/ast.ts";
 import type { Node } from "../../lib/ast.types.ts";
 import { childOf } from "../../lib/moves.ts";
 import { addEdge } from "./stepdown-call-graph.ts";
-import { unwrap } from "./stepdown-statements.ts";
 import type { ListGraph, Siblings, Statement } from "./stepdown-order.types.ts";
+import { unwrap } from "./stepdown-statements.ts";
 
 /** Who calls whom among the functions declared directly in the list of statements `siblings`. */
 export function listGraph(siblings: Siblings): ListGraph {

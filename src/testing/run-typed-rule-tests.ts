@@ -5,14 +5,16 @@
  */
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { RuleTester, type Rule } from "eslint";
+
 import tsParser from "@typescript-eslint/parser";
+import { type Rule,RuleTester } from "eslint";
+
 import type { TypedCase, TypedRuleCases } from "./run-typed-rule-tests.types.ts";
 
 RuleTester.describe = describe;
 RuleTester.it = it;
 
-const FIXTURE_DIR = fileURLToPath(new URL("./typed-fixture/", import.meta.url));
+const FIXTURE_DIR = fileURLToPath(new URL("typed-fixture/", import.meta.url));
 
 export function runTypedRuleTests(ruleName: string, rule: Rule.RuleModule, cases: TypedRuleCases): void {
   const tester = typedRuleTester();

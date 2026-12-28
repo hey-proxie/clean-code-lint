@@ -1,13 +1,14 @@
 /** What the `node`, `react` and `jsdoc` configs turn on, and that the Oxlint configs match ESLint's. */
-import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import plugin from "../src/index.ts";
-import { ai as oxlintAi, jsdoc as oxlintJsdoc, node as oxlintNode, nodeExtended as oxlintNodeExtended, react as oxlintReact, reactExtended as oxlintReactExtended, recommended as oxlintRecommended, typescript as oxlintTypescript, typescriptExtended as oxlintTypescriptExtended } from "../src/oxlint.ts";
+import { describe, it } from "node:test";
+
 import { PLUGIN_PREFIX } from "../src/configs.ts";
-import { JSDOC_RULES, JSDOC_SYNTAX_RULES, JSDOC_TS_RULES, NODE_RULES, REACT_RULES } from "../src/opt-in-rules.ts";
+import plugin from "../src/index.ts";
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { JSDOC_RULE_PREFIX, NODE_RULE_PREFIX, PACKAGE_NAME, REACT_RULE_PREFIX } from "../src/lib/define-rule.ts";
-import { isNodeRule, isReactRule, rules, rulesOf, oxlintRulesOf } from "./plugin-support.ts";
+import { JSDOC_RULES, JSDOC_SYNTAX_RULES, JSDOC_TS_RULES, NODE_RULES, REACT_RULES } from "../src/opt-in-rules.ts";
+import { ai as oxlintAi, jsdoc as oxlintJsdoc, node as oxlintNode, nodeExtended as oxlintNodeExtended, react as oxlintReact, reactExtended as oxlintReactExtended, recommended as oxlintRecommended, typescript as oxlintTypescript, typescriptExtended as oxlintTypescriptExtended } from "../src/oxlint.ts";
+import { isNodeRule, isReactRule, oxlintRulesOf,rules, rulesOf } from "./plugin-support.ts";
 
 describe("the configs", () => {
   it("node turns on exactly the node- rules, and they are in no other config of either linter", () => {

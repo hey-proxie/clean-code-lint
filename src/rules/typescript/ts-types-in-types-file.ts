@@ -1,12 +1,14 @@
-import { basename } from "node:path";
+import path from "node:path";
+
 import type { Rule } from "eslint";
+
 import { asTs, type TSESTree } from "../../lib/ast.ts";
+import type { Node } from "../../lib/ast.types.ts";
 import { defineTypescriptRule } from "../../lib/define-rule.ts";
-import { lookUp } from "../../lib/scopes.ts";
 import { pathNames } from "../../lib/path-names.ts";
 import { shortQuote } from "../../lib/quote.ts";
+import { lookUp } from "../../lib/scopes.ts";
 import type { InlineShape, TypeDeclaration, TypeDefinition } from "./ts-types-in-types-file.types.ts";
-import type { Node } from "../../lib/ast.types.ts";
 
 /** A file that is there for types: `invoice.types.ts`, `index.types.ts`, `types.ts` or a declaration file. */
 const TYPES_FILE = /(?:^|\.)(?:types\.[cm]?tsx?|d\.[cm]?ts)$/;
@@ -47,7 +49,7 @@ export default defineTypescriptRule({
 });
 
 function isTypesFile(context: Rule.RuleContext): boolean {
-  if (TYPES_FILE.test(basename(context.filename))) return true;
+  if (TYPES_FILE.test(path.basename(context.filename))) return true;
   return pathNames(context.filename, context.cwd).some(({ name, messageId }) => messageId === "directory" && name === TYPES_DIRECTORY);
 }
 
@@ -98,7 +100,7 @@ function readsOwnValue(context: Rule.RuleContext, query: TSESTree.TSTypeQuery): 
 }
 
 function report(context: Rule.RuleContext, definition: TypeDefinition): void {
-  const file = basename(context.filename);
+  const file = path.basename(context.filename);
   const typesFile = typesFileFor(file);
   if (isDeclaration(definition)) context.report({ node: definition.id as never, messageId: "declaration", data: { name: definition.id.name, file, typesFile } });
   else context.report({ node: definition as never, messageId: "inline", data: { type: shortQuote(context.sourceCode.getText(definition as never)), typesFile } });

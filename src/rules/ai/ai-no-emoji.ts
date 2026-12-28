@@ -1,7 +1,8 @@
-import { defineAiRule } from "../../lib/define-rule.ts";
-import { commentsIn } from "../../lib/comments.ts";
 import type { Rule, SourceCode } from "eslint";
+
 import { asTs, type TSESTree } from "../../lib/ast.ts";
+import { commentsIn } from "../../lib/comments.ts";
+import { defineAiRule } from "../../lib/define-rule.ts";
 import type { Options, Range, RangeCheck } from "./ai-no-emoji.types.ts";
 
 /**
@@ -58,7 +59,7 @@ function commentAndStringVisitors(sourceCode: SourceCode, checkRange: RangeCheck
       if (typeof asTs<TSESTree.Literal>(node).value === "string") checkNode(node);
     },
     TemplateElement: checkNode,
-    ...(options.checkJsxText ? { JSXText: checkNode } : {}),
+    ...(options.checkJsxText && { JSXText: checkNode }),
   };
 }
 

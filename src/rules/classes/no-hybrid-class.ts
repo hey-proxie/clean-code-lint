@@ -1,6 +1,6 @@
-import { defineRule } from "../../lib/define-rule.ts";
 import { asTs, isFunction, type TSESTree } from "../../lib/ast.ts";
 import { className, classOfBody, constructorOf, isHidden, memberFunction, memberName, parameterProperties, parameterPropertyName, returnsOnlyThis, thisMemberName } from "../../lib/classes.ts";
+import { defineRule } from "../../lib/define-rule.ts";
 import { walk } from "../../lib/walks/node-walk.ts";
 import type { Body } from "./no-hybrid-class.types.ts";
 

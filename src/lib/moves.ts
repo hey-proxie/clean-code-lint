@@ -5,10 +5,11 @@
  * `continuesStatement`.
  */
 import type { Rule, SourceCode } from "eslint";
-import { commentsAfter, commentsBefore } from "./comments.ts";
-import { continuesStatement, isDirectiveComment, removeRange, semicolonGuard, wholeLinesRange } from "./safe-fix.ts";
+
 import type { Comment, Node, Range, Token } from "./ast.types.ts";
+import { commentsAfter, commentsBefore } from "./comments.ts";
 import type { Block, SurplusBlankLine } from "./moves.types.ts";
+import { continuesStatement, isDirectiveComment, removeRange, semicolonGuard, wholeLinesRange } from "./safe-fix.ts";
 
 /** Directive comments that apply to the code right after them, so they belong to it and move with it. */
 const NEXT_LINE_DIRECTIVE = /-next-line\b|^\s*@ts-(expect-error|ignore)\b|prettier-ignore|\bignore\s+next\b|biome-ignore|deno-lint-ignore|deno-fmt-ignore|dprint-ignore/;

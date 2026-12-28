@@ -1,7 +1,8 @@
 import type { Rule, SourceCode } from "eslint";
+
+import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { commentsIn } from "../../lib/comments.ts";
 import { defineRule } from "../../lib/define-rule.ts";
-import { asTs, type TSESTree } from "../../lib/ast.ts";
 import type { Expression, ReturnForm, Statement } from "./return-boolean-directly.types.ts";
 
 const COMPARISON = new Set(["==", "!=", "===", "!==", "<", ">", "<=", ">=", "instanceof", "in"]);

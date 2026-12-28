@@ -15,18 +15,19 @@
  * `check-tag-names` and `empty-tags` but no `check-param-names` or `no-types`, so those two rules of ESLint's `jsdoc` (DOC-01 and
  * DOC-04) have no Oxlint equivalent.
  */
-import {
-  BUILT_IN_RULES, PLUGIN_PREFIX, PROMISE_RULES, SYNTAX_RULES, TEST_FILES, TEST_FILE_OFF, TEST_FILE_RULES, TS_FILES, TYPESCRIPT_BUILT_IN_RULES, TYPESCRIPT_EXTENDED_RULES,
-  TYPESCRIPT_RULES, UNUSED_PARAMETER_OPTIONS, pluginRules, pluginSettings, prefixed,
-} from "./configs.ts";
-import {
-  AI_RULES, AI_TEST_FILE_OFF, CALLBACK_ERROR_PATTERN, JSDOC_SYNTAX_RULES, NODE_RULES, OXLINT_JSDOC_RULES, REACT_FILES, REACT_HOOKS_RULES, REACT_HOOK_FILES, REACT_JSX_RULES,
-  REACT_RULES,
-} from "./opt-in-rules.ts";
 import { BASIC_TYPESCRIPT_RULES, OXLINT_CORE_NAMES, SHARED_BASIC_RULES, SHARED_TYPESCRIPT_SETTINGS } from "./basic-rules.ts";
+import { borrowedSettings } from "./borrowed-rules.ts";
+import {
+  BUILT_IN_RULES, PLUGIN_PREFIX, pluginRules, pluginSettings, prefixed,
+PROMISE_RULES, SYNTAX_RULES, TEST_FILE_OFF, TEST_FILE_RULES, TEST_FILES, TS_FILES, TYPESCRIPT_BUILT_IN_RULES, TYPESCRIPT_EXTENDED_RULES,
+  TYPESCRIPT_RULES, UNUSED_PARAMETER_OPTIONS, } from "./configs.ts";
 import { PACKAGE_NAME } from "./lib/define-rule.ts";
 import { oldestNodeOf } from "./lib/node-version.ts";
-import { BROWSER_RULES, NODE_UNICORN_RULES, OXLINT_NATIVE_DEFAULTS, OXLINT_NATIVE_BROWSER_DEFAULTS, UNICORN_TEST_FILE_OFF, unicornSettings } from "./unicorn-rules.ts";
+import {
+  AI_RULES, AI_TEST_FILE_OFF, CALLBACK_ERROR_PATTERN, JSDOC_SYNTAX_RULES, NODE_RULES, OXLINT_JSDOC_RULES, REACT_FILES, REACT_HOOK_FILES, REACT_HOOKS_RULES, REACT_JSX_RULES,
+  REACT_RULES,
+} from "./opt-in-rules.ts";
+import { BROWSER_RULES, NODE_UNICORN_RULES, OXLINT_NATIVE_BROWSER_DEFAULTS, OXLINT_NATIVE_DEFAULTS, UNICORN_TEST_FILE_OFF, unicornSettings } from "./unicorn-rules.ts";
 
 /**
  * HRM-01 under Oxlint: its `no-unused-vars` covers JavaScript and TypeScript. Its fixes are suggestions, which
@@ -48,8 +49,18 @@ const oldestNode = oldestNodeOf(process.cwd());
 /** typescript-eslint's rules under the names Oxlint's native copies have. */
 const BASIC_TYPESCRIPT_NATIVE = Object.fromEntries(Object.entries(BASIC_TYPESCRIPT_RULES).map(([name, setting]) => [OXLINT_CORE_NAMES.has(name) ? name : `typescript/${name}`, setting]));
 
+/** The plugins of `BORROWED_RULES`, each through this package's own entry. */
+const BORROWED_JS = [
+  { name: "simple-import-sort", specifier: `${PACKAGE_NAME}/import-sort` },
+  { name: "import-x-js", specifier: `${PACKAGE_NAME}/import-path` },
+  { name: "eslint-comments-js", specifier: `${PACKAGE_NAME}/comments` },
+];
+
+/** The prefixes in Oxlint of the plugins whose own names it could take for a native plugin's. */
+const BORROWED_PREFIXES = { "import-x": "import-x-js", "@eslint-community/eslint-comments": "eslint-comments-js" };
+
 export const recommended = {
-  jsPlugins: [{ name: PLUGIN_PREFIX, specifier: `${PACKAGE_NAME}/plugin` }, UNICORN_JS],
+  jsPlugins: [{ name: PLUGIN_PREFIX, specifier: `${PACKAGE_NAME}/plugin` }, UNICORN_JS, ...BORROWED_JS],
   rules: {
     ...SHARED_BASIC_RULES,
     ...BUILT_IN_RULES,
@@ -60,6 +71,7 @@ export const recommended = {
     ...prefixed(TYPESCRIPT_RULES),
     ...pluginSettings("unicorn-js", unicornSettings(oldestNode)),
     ...nativeCopiesOff(OXLINT_NATIVE_DEFAULTS),
+    ...borrowedSettings(BORROWED_PREFIXES),
   },
   overrides: [
     { files: TEST_FILES, rules: { ...TEST_FILE_OFF, ...pluginSettings("unicorn-js", UNICORN_TEST_FILE_OFF), ...prefixed(TEST_FILE_RULES) } },

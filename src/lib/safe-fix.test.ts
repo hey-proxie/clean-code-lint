@@ -1,10 +1,12 @@
-import { describe, it } from "node:test";
-import { commentsIn } from "./comments.ts";
 import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
 import type { Rule } from "eslint";
+
 import { runRuleTests } from "../testing/run-rule-tests.ts";
-import { continuesStatement, isDirectiveComment, removeComment, removeRange } from "./safe-fix.ts";
 import type { Comment, Token } from "./ast.types.ts";
+import { commentsIn } from "./comments.ts";
+import { continuesStatement, isDirectiveComment, removeComment, removeRange } from "./safe-fix.ts";
 
 const LINE_SEPARATOR = "\u{2028}";
 const PARAGRAPH_SEPARATOR = "\u{2029}";

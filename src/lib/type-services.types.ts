@@ -1,4 +1,5 @@
 import type ts from "typescript";
+
 import type { Node } from "./ast.types.ts";
 
 export interface TypeServices {
@@ -8,15 +9,20 @@ export interface TypeServices {
   tsNode: (node: Node) => ts.Node;
 }
 
-export interface ParserServicesShape {
-  // eslint-disable-next-line clean-code/ts-no-null-and-undefined -- typescript-eslint's shape: `null` without type information, and no `program` at all from another parser
-  program?: ts.Program | null;
-  esTreeNodeToTSNodeMap?: { get: (node: Node) => ts.Node };
+/** What typescript-eslint's parser provides with type information. */
+export interface TypedParserServices {
+  program: ts.Program;
+  esTreeNodeToTSNodeMap: { get: (node: Node) => ts.Node };
+}
+
+/** What it provides without. Another parser provides an object of its own, with no `program`. */
+export interface UntypedParserServices {
+  program: null;
 }
 
 /** Source code that may carry the services of the parser that read it. */
 export interface WithParserServices {
-  parserServices?: ParserServicesShape;
+  parserServices?: TypedParserServices | UntypedParserServices;
 }
 
 /** A class or an interface, with the type it declares. */

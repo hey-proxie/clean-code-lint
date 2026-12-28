@@ -1,18 +1,20 @@
 /** The rules of `eslint-plugin-unicorn` in `recommended`: the README's setup blocks, as written, under ESLint and under Oxlint, report one case for each catalog entry in `test/fixtures/unicorn/`, and nothing in `clean.ts`, which has what the catalog leaves out on purpose. */
-import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { join } from "node:path";
+import path from "node:path";
+import { describe, it } from "node:test";
+
 import { Linter } from "eslint";
-import plugin from "../src/index.ts";
+
 import { TEST_FILES } from "../src/configs.ts";
+import plugin from "../src/index.ts";
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { recommended as oxlintRecommended } from "../src/oxlint.ts";
 import { OXLINT_NATIVE_DEFAULTS, UNICORN_SETTINGS } from "../src/unicorn-rules.ts";
 import { nativeUnicornDefaults, rulesOf } from "./plugin-support.ts";
-import { ROOT, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint, workDirectory } from "./support.ts";
+import { assertNoParseErrors, onFixtures, readmeBlock, relatedReports, ROOT, runEslintWithConfigFile, runOxlint, workDirectory } from "./support.ts";
 import type { Report } from "./support.types.ts";
 
-const FIXTURES = join(ROOT, "test", "fixtures", "unicorn");
+const FIXTURES = path.join(ROOT, "test", "fixtures", "unicorn");
 
 /** The rule each fixture file breaks, by its name without a prefix. `clean.ts` breaks none. */
 const EXPECTED: Record<string, string[]> = {
@@ -27,6 +29,7 @@ const EXPECTED: Record<string, string[]> = {
   "src/names.ts": ["name-replacements"],
   "src/needless.ts": ["no-unused-builtin-method-return", "no-useless-coercion"],
   "src/promises.ts": ["no-await-in-promise-methods"],
+  "src/style.ts": ["no-zero-fractions", "switch-case-braces"],
 };
 
 function expectedAs(prefix: string): Record<string, string[]> {

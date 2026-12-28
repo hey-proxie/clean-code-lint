@@ -3,17 +3,18 @@
  * entry of `docs/catalog-browser.md` in `test/fixtures/browser/`, and nothing in `clean.ts`; and the catalog and the README list
  * exactly the rules both linters turn on.
  */
-import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { join } from "node:path";
+import path from "node:path";
+import { describe, it } from "node:test";
+
 import plugin from "../src/index.ts";
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { browser as oxlintBrowser } from "../src/oxlint.ts";
 import { BROWSER_RULES, OXLINT_NATIVE_BROWSER_DEFAULTS } from "../src/unicorn-rules.ts";
 import { browserCatalog, nativeUnicornDefaults, readme, rulesOf, tableCells } from "./plugin-support.ts";
-import { ROOT, assertNoParseErrors, onFixtures, readmeBlock, relatedReports, runEslintWithConfigFile, runOxlint } from "./support.ts";
+import { assertNoParseErrors, onFixtures, readmeBlock, relatedReports, ROOT, runEslintWithConfigFile, runOxlint } from "./support.ts";
 
-const FIXTURES = join(ROOT, "test", "fixtures", "browser");
+const FIXTURES = path.join(ROOT, "test", "fixtures", "browser");
 const NAMES: string[] = Object.values(BROWSER_RULES).flat();
 /** The rules of the `browser` config under either linter. The other rules of the plugin are in `recommended`. */
 const BROWSER_RELATED = new RegExp(`^unicorn(-js)?/(${NAMES.join("|")})$`);

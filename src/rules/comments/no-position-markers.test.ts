@@ -3,7 +3,7 @@ import rule from "./no-position-markers.ts";
 
 const HORIZONTAL = "\u{2500}";
 const SIDE = "\u{2502}";
-const TOP_LEFT = "\u{250c}";
+const TOP_LEFT = "\u{250C}";
 const TOP_RIGHT = "\u{2510}";
 const BOTTOM_LEFT = "\u{2514}";
 const BOTTOM_RIGHT = "\u{2518}";

@@ -1,13 +1,15 @@
 /** What the tests of `workflows.test.ts` and `auto-arm-workflow.test.ts` share. */
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import path from "node:path";
+
 import { parse } from "yaml";
+
 import { ROOT } from "./support.ts";
 import type { Policy, PullRequestOverrides } from "./workflows.types.ts";
 
-export const WORKFLOWS = join(ROOT, ".github", "workflows");
+export const WORKFLOWS = path.join(ROOT, ".github", "workflows");
 
-export const POLICY_FILE = join(ROOT, ".github", "chainguard", "auto-arm.sts.yaml");
+export const POLICY_FILE = path.join(ROOT, ".github", "chainguard", "auto-arm.sts.yaml");
 
 export const AUTO_ARM = "auto-arm.yml";
 
@@ -15,7 +17,7 @@ export const TARGET = "pull_request_target";
 
 export const SELF = "hey-proxie/clean-code-lint";
 
-export const workflowText = (name: string): string => readFileSync(join(WORKFLOWS, name), "utf8");
+export const workflowText = (name: string): string => readFileSync(path.join(WORKFLOWS, name), "utf8");
 
 export const policy = parse(readFileSync(POLICY_FILE, "utf8")) as Policy;
 
@@ -25,8 +27,8 @@ export const pullRequestEvent = (over: PullRequestOverrides = {}) => ({
   event: {
     action: over.action ?? "opened",
     pull_request: { draft: over.draft ?? false, base: { ref: "main" }, head: { repo: { full_name: over.head ?? SELF } }, number: 20 },
-    ...(over.labelName === undefined ? {} : { label: { name: over.labelName } }),
-    ...(over.baseChanged ? { changes: { base: { ref: { from: "agent/x" } } } } : {}),
+    ...(over.labelName !== undefined && { label: { name: over.labelName } }),
+    ...(over.baseChanged && { changes: { base: { ref: { from: "agent/x" } } } }),
   },
 });
 

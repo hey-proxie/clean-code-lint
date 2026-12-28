@@ -1,18 +1,21 @@
 /**
  * The README lists every rule under the config it is in, with its doc page and whether it fixes.
  */
-import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { join } from "node:path";
-import plugin from "../src/index.ts";
+import path from "node:path";
+import { describe, it } from "node:test";
+
+import { borrowedSettings } from "../src/borrowed-rules.ts";
 import { PLUGIN_PREFIX, SYNTAX_RULES, TEST_FILE_RULES, TYPE_CHECKED_RULES, TYPESCRIPT_RULES } from "../src/configs.ts";
+import plugin from "../src/index.ts";
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { AI_RULES, JSDOC_RULES, JSDOC_SYNTAX_RULES, JSDOC_TS_RULES, NODE_RULES, REACT_RULES } from "../src/opt-in-rules.ts";
+import { recommended as oxlintRecommended } from "../src/oxlint.ts";
 import { PACKAGE_JSON_SYNTAX_RULES } from "../src/package-json-rules.ts";
 import { documentPath, readme, rules, rulesOf, tableCells } from "./plugin-support.ts";
-import { ROOT } from "./support.ts";
 import type { ReadmeRow } from "./readme.types.ts";
+import { ROOT } from "./support.ts";
 
 /** The rule names in the README's table under the `heading` section (`### <heading>`), each with its link and its Fix cell. */
 function readmeTable(heading: string): ReadmeRow[] {
@@ -79,15 +82,24 @@ describe("the README", () => {
 
   it("lists exactly the built-in rules recommended turns on", () => {
     const listed = readmeTable("Built-in rules").map((row) => row.name).toSorted(compareCodeUnits);
-    const builtIns = Object.keys(rulesOf(plugin.configs.recommended)).filter((name) => !name.startsWith(`${PLUGIN_PREFIX}/`) && !name.startsWith("unicorn/"));
+    const builtIns = Object.keys(rulesOf(plugin.configs.recommended)).filter((name) => !name.startsWith(`${PLUGIN_PREFIX}/`) && !name.startsWith("unicorn/") && !Object.hasOwn(borrowedSettings(), name));
     const expected = builtIns.filter((name) => name !== "@typescript-eslint/no-unused-vars").toSorted(compareCodeUnits);
     assert.deepEqual(listed, expected);
+  });
+
+  it("lists the rules recommended takes from other plugins, with their names in Oxlint", () => {
+    const listed = readmeTable("In `recommended`, from other plugins").map((row) => row.name);
+    assert.deepEqual(listed, Object.keys(borrowedSettings()));
+    for (const name of listed) assert.ok(Object.hasOwn(rulesOf(plugin.configs.recommended), name), name);
+    const oxlintNames = Object.keys(oxlintRecommended.rules).filter((name) => /^(simple-import-sort|import-x-js|eslint-comments-js)\//.test(name));
+    for (const name of oxlintNames) assert.ok(readme.includes(`| \`${name}\` | BAS-`), name);
+    assert.equal(oxlintNames.length, listed.length);
   });
 });
 
 /** `row` links its rule's doc page, which exists, and its Fix cell says "no" exactly when the rule has no fix. */
 function assertLinkedWithItsFix(row: ReadmeRow): void {
   assert.equal(row.link, documentPath(row.name));
-  assert.ok(existsSync(join(ROOT, row.link)), row.link);
+  assert.ok(existsSync(path.join(ROOT, row.link)), row.link);
   assert.equal(row.fix === "no", !rules[row.name].meta.fixable, `${row.name}: the README says fix "${row.fix}"`);
 }

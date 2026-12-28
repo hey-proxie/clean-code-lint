@@ -4,9 +4,9 @@
  * work the same under ESLint and Oxlint.
  */
 import { isFunction, type TSESTree } from "./ast.ts";
-import { walk } from "./walks/node-walk.ts";
 import type { FunctionNode, Node } from "./ast.types.ts";
 import type { ClassMember, ClassNode, KeyForm, ThisOwner, TsWrapper } from "./classes.types.ts";
+import { walk } from "./walks/node-walk.ts";
 
 /** The member `expression` reads when it is `this.x`, `this["x"]`, `this.#x` or `(this as T).x`, or null for anything else. */
 export function thisMemberName(expression: TSESTree.Node | null): string | null {

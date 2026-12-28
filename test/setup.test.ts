@@ -7,11 +7,12 @@
  * the way an installed project does, and reports one built-in rule (`max-params`) and one custom rule
  * (`return-boolean-directly`) in a file of each language.
  */
-import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { assertNoParseErrors, readmeBlock, runEslint, runEslintWithConfigFile, runOxlint, workDirectory } from "./support.ts";
+import { describe, it } from "node:test";
+
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import type { LoadedPlugin } from "./setup.types.ts";
+import { assertNoParseErrors, readmeBlock, runEslint, runEslintWithConfigFile, runOxlint, workDirectory } from "./support.ts";
 import type { Report } from "./support.types.ts";
 
 const BODY = `export function add(a, b, c, d) {\n  return a + b + c + d;\n}\n\nexport function isBig(n) {\n  if (n > 9) {\n    return true;\n  }\n  return false;\n}\n`;

@@ -1,12 +1,13 @@
 /** The plugin against its language catalogs: every `ts-`, `node-`, `react-` and `jsdoc-` rule is in its catalog's rule table, and each `third-party` row is in the config it names. */
-import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
-import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import plugin from "../src/index.ts";
+import { describe, it } from "node:test";
+
 import { PLUGIN_PREFIX, TYPESCRIPT_RULES } from "../src/configs.ts";
+import plugin from "../src/index.ts";
+import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { JSDOC_RULES, JSDOC_SYNTAX_RULES, JSDOC_TS_RULES } from "../src/opt-in-rules.ts";
-import { catalog, isJsdocRule, isNodeRule, isReactRule, isTypescriptRule, jsdocCatalog, nodeCatalog, reactCatalog, rules, rulesOf, tableCells, typescriptCatalog, assertNoFix } from "./plugin-support.ts";
 import type { ConfiguredRow, LanguageRow } from "./catalog.types.ts";
+import { assertNoFix,catalog, isJsdocRule, isNodeRule, isReactRule, isTypescriptRule, jsdocCatalog, nodeCatalog, reactCatalog, rules, rulesOf, tableCells, typescriptCatalog } from "./plugin-support.ts";
 
 /** The rows of the "The rule set at a glance" table in `languageCatalog` that name a rule. */
 function languageTable(languageCatalog: string): LanguageRow[] {

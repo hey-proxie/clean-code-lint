@@ -37,20 +37,25 @@
  *   and `eslint-plugin-unicorn` that `docs/catalog-files.md` grounds, listed one by one. The plugins are optional peer dependencies,
  *   each loaded only when a config that needs it is read.
  */
+import eslintComments from "@eslint-community/eslint-plugin-eslint-comments";
 import type { ESLint, Linter } from "eslint";
-import tseslint from "typescript-eslint";
+import importPath from "eslint-plugin-import-x";
+import importSort from "eslint-plugin-simple-import-sort";
 import unicorn from "eslint-plugin-unicorn";
-import plugin from "./plugin.ts";
-import { BASIC_TYPESCRIPT_RULES, ESLINT_ONLY_BASIC_RULES, ESLINT_ONLY_COMPILER_RULES, SHARED_BASIC_RULES, SHARED_TYPESCRIPT_SETTINGS, coreRules } from "./basic-rules.ts";
-import { css, html, json } from "./file-configs.ts";
+import tseslint from "typescript-eslint";
+
+import { BASIC_TYPESCRIPT_RULES, coreRules,ESLINT_ONLY_BASIC_RULES, ESLINT_ONLY_COMPILER_RULES, SHARED_BASIC_RULES, SHARED_TYPESCRIPT_SETTINGS } from "./basic-rules.ts";
+import { borrowedSettings } from "./borrowed-rules.ts";
 import {
-  ALL_FILES, BUILT_IN_RULES, JS_UNUSED_VARS, PLUGIN_PREFIX, SYNTAX_RULES, TEST_FILES, TEST_FILE_OFF, TEST_FILE_RULES, TS_FILES, TS_UNUSED_VARS, TYPE_CHECKED_OPTIONS,
-  TYPE_CHECKED_RULES, TYPESCRIPT_BUILT_IN_RULES, TYPESCRIPT_ESLINT_RULES, TYPESCRIPT_RULES, pluginRules, pluginSettings, prefixed, prefixedOptions,
-} from "./configs.ts";
-import { oldestNodeOf } from "./lib/node-version.ts";
-import { UNICORN_TEST_FILE_OFF, UNICORN_TYPE_CHECKED_RULES, unicornSettings } from "./unicorn-rules.ts";
+  ALL_FILES, BUILT_IN_RULES, JS_UNUSED_VARS, PLUGIN_PREFIX, pluginRules, pluginSettings, prefixed, prefixedOptions,
+SYNTAX_RULES, TEST_FILE_OFF, TEST_FILE_RULES, TEST_FILES, TS_FILES, TS_UNUSED_VARS, TYPE_CHECKED_OPTIONS,
+  TYPE_CHECKED_RULES, TYPESCRIPT_BUILT_IN_RULES, TYPESCRIPT_ESLINT_RULES, TYPESCRIPT_RULES, } from "./configs.ts";
+import { css, html, json } from "./file-configs.ts";
 import type { ConfigName, WithConfigs } from "./index.types.ts";
+import { oldestNodeOf } from "./lib/node-version.ts";
 import { ai, browser, jsdoc, node, nodeExtended, packageJson, react, reactExtended, typescriptExtended, typescriptExtendedTypeChecked } from "./opt-in-configs.ts";
+import plugin from "./plugin.ts";
+import { UNICORN_TEST_FILE_OFF, UNICORN_TYPE_CHECKED_RULES, unicornSettings } from "./unicorn-rules.ts";
 
 /** The rules of `docs/catalog.md`, on every file, with the test rules on test files. */
 const core: Linter.Config[] = [
@@ -87,7 +92,7 @@ const typescript: Linter.Config[] = [
 const oldestNode = oldestNodeOf(process.cwd());
 
 /**
- * EXT-01 to EXT-11 on every file, from `eslint-plugin-unicorn`, and the rules for newer Node versions that the project ESLint runs
+ * EXT-01 to EXT-12 on every file, from `eslint-plugin-unicorn`, and the rules for newer Node versions that the project ESLint runs
  * in supports.
  */
 const unicornEntry: Linter.Config = {
@@ -103,7 +108,15 @@ const unicornTestEntry: Linter.Config = {
   rules: pluginSettings("unicorn", UNICORN_TEST_FILE_OFF) as Linter.RulesRecord,
 };
 
-const recommended: Linter.Config[] = [...core, ...typescript, unicornEntry, unicornTestEntry];
+/** BAS-13 to BAS-15 on every file, from the small plugins this package brings. */
+const borrowedEntry: Linter.Config = {
+  name: `${PLUGIN_PREFIX}/recommended/borrowed`,
+  files: ALL_FILES,
+  plugins: { "simple-import-sort": importSort, "import-x": importPath as unknown as ESLint.Plugin, "@eslint-community/eslint-comments": eslintComments },
+  rules: borrowedSettings() as Linter.RulesRecord,
+};
+
+const recommended: Linter.Config[] = [...core, ...typescript, unicornEntry, unicornTestEntry, borrowedEntry];
 
 /** `recommended`, and the rules of this plugin and of `eslint-plugin-unicorn` that need the project service's type information. */
 const recommendedTypeChecked: Linter.Config[] = [
