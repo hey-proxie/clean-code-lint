@@ -1,7 +1,8 @@
 import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
-import { className, classOfBody, keyName, memberFunction, memberName, thisOwner, unwrapTs, walkIntoFunctions } from "../../lib/classes.ts";
+import { className, classOfBody, keyName, memberFunction, memberName, thisOwner, unwrapTs } from "../../lib/classes.ts";
+import { walkIntoFunctions } from "../../lib/walks/node-walk.ts";
 import type { Node } from "../../lib/ast.types.ts";
 import type { ClassMember, ClassNode } from "../../lib/classes.types.ts";
 import type { Body, StaticWrite } from "./no-mutable-static-state.types.ts";

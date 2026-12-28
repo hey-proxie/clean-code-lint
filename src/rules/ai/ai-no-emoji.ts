@@ -1,4 +1,5 @@
 import { defineAiRule } from "../../lib/define-rule.ts";
+import { commentsIn } from "../../lib/comments.ts";
 import type { Rule, SourceCode } from "eslint";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
 import type { Options, Range, RangeCheck } from "./ai-no-emoji.types.ts";
@@ -52,7 +53,7 @@ export default defineAiRule<[Options]>({
 function commentAndStringVisitors(sourceCode: SourceCode, checkRange: RangeCheck, options: Options): Rule.RuleListener {
   const checkNode = (node: unknown) => checkRange(asTs(node).range);
   return {
-    Program() { for (const comment of sourceCode.getAllComments()) checkRange(comment.range!); },
+    Program() { for (const comment of commentsIn(sourceCode)) checkRange(comment.range); },
     Literal(node) {
       if (typeof asTs<TSESTree.Literal>(node).value === "string") checkNode(node);
     },

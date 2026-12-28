@@ -2,6 +2,8 @@
  * What the tests of the plugin against its catalogs, configs and docs share: the docs they read, the registered rules, which
  * config a rule's prefix names, and how to read a markdown table and a config's rules.
  */
+import type { OxlintConfig } from "./configs.types.ts";
+import type { FixRow } from "./catalog.types.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -69,4 +71,15 @@ export function nativeUnicornDefaults(): string[] {
   assert.equal(listed.status, 0, listed.stderr);
   const all: OxlintRule[] = JSON.parse(listed.stdout);
   return all.filter((rule) => rule.scope === "unicorn" && rule.default).map((rule) => rule.value);
+}
+
+/** `row` says "no fix", and its rule has none. */
+export function assertNoFix(row: FixRow): void {
+  assert.equal(row.fix, "no fix", row.name);
+  assert.equal(rules[row.name].meta.fixable, undefined, `${row.name} should have no fix`);
+}
+
+/** Every rule the Oxlint `config` turns on, at its top level and in its `overrides`. */
+export function oxlintRulesOf(config: OxlintConfig): Record<string, unknown> {
+  return Object.assign({}, config.rules ?? {}, ...(config.overrides ?? []).map((override) => override.rules));
 }

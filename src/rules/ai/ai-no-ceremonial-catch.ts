@@ -21,7 +21,8 @@ function isLoggingCall(statement: TSESTree.Statement, loggerNames: Set<string>):
   if (expression.type !== "CallExpression") return false;
   const names = calleeNames(expression.callee);
   if (!names) return false;
-  return (names[0] === "console" && names.length === 2) || loggerNames.has(names.at(-1)!);
+  const [lastName] = names.toReversed();
+  return (names[0] === "console" && names.length === 2) || loggerNames.has(lastName);
 }
 
 /** The names of the chain in `callee`, outermost first: `this.logger.error` gives `this`, `logger`, `error`; `null` for anything else. */

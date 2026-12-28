@@ -1,7 +1,7 @@
 import type { TSESTree } from "../../lib/ast.ts";
 import type { FunctionNode } from "../../lib/ast.types.ts";
 import type { methodOf } from "../../lib/functions.ts";
-import type { FunctionUsage } from "../../lib/functions.types.ts";
+import type { FunctionUsage } from "../../lib/walks/function-usage.types.ts";
 
 export type Parameter = TSESTree.Parameter;
 

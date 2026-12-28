@@ -27,7 +27,7 @@ function isByline(text: string): boolean {
 function reportByline(context: Rule.RuleContext, comment: Comment): void {
   const sourceCode = context.sourceCode;
   context.report({
-    loc: comment.loc!,
+    loc: comment.loc,
     messageId: "byline",
     ...(isOnlyBylines(comment) ? { fix: (fixer: Rule.RuleFixer) => removeComment(fixer, sourceCode, comment) } : {}),
   });

@@ -1,4 +1,4 @@
-import type { FunctionNode, Node } from "./ast.types.ts";
+import type { FunctionNode, Node } from "../ast.types.ts";
 
 /** What a function's own body does with `arguments` and `this`. Arrow functions share their enclosing function's. */
 export interface FunctionUsage {

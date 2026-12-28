@@ -2,23 +2,19 @@ import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
 import { isDirectiveComment, isDocumentComment } from "../../lib/safe-fix.ts";
 import { commentLines, joinLines, replaceCommentText, sourceComments, withoutLines } from "../../lib/comment-text.ts";
+import { runsIn } from "./banner-runs.ts";
 import type { Comment } from "../../lib/ast.types.ts";
 import type { CommentLine } from "../../lib/comment-text.types.ts";
 import type { Banner, BannerOptions, CommentBody, CommentForm, LinePlace, Run, RunDescription } from "./no-position-markers.types.ts";
 
 const DEFAULT_LENGTH = 5;
-const RUN_CHARACTERS = new Set(["/", "*", "-", "=", "#"]);
-
-/** Box-drawing characters (U+2500 to U+257F): the line is part of a diagram. */
-const BOX_DRAWING = /[\u{2500}-\u{257f}]/u;
-const DIAGRAM_EDGE = new Set(["+", "|"]);
 
 function reportBanner(context: Rule.RuleContext, comment: Comment, length: number): void {
   if (isDirectiveComment(comment)) return;
   const banner = findBanner(comment, length);
   if (!banner) return;
   context.report({
-    loc: comment.loc!,
+    loc: comment.loc,
     messageId: "banner",
     data: describeFirstRun(banner),
     fix: (fixer) => replaceCommentText({ fixer, sourceCode: context.sourceCode }, comment, withoutBanner(banner)),
@@ -74,63 +70,6 @@ function withoutBanner({ comment, lines, runs, movedStar }: Banner): string {
   return joinLines(comment, withoutLines(comment, rewritten, emptied));
 }
 
-/** The runs of one punctuation character in `text` at least `length` long that are banners. */
-function runsIn(text: string, length: number): Run[] {
-  if (isDiagramLine(text)) return [];
-  return characterRuns(text).filter((run) => isBannerRun(text, run, length));
-}
-
-/** `text` cut into runs: each run of one of the punctuation characters, and each other character on its own. */
-function characterRuns(text: string): Run[] {
-  const runs: Run[] = [];
-  for (let start = 0, end = 0; start < text.length; start = end) {
-    end = runEnd(text, start);
-    runs.push({ start, end });
-  }
-  return runs;
-}
-
-/**
- * Where the run in `text` that starts at `start` ends: after the last repeat of a punctuation character, or after any
- * other character.
- */
-function runEnd(text: string, start: number): number {
-  let end = start + 1;
-  if (RUN_CHARACTERS.has(text[start])) while (text[end] === text[start]) end += 1;
-  return end;
-}
-
-function isBannerRun(text: string, run: Run, length: number): boolean {
-  return RUN_CHARACTERS.has(text[run.start]) && run.end - run.start >= length && !isNotBanner(text, run.start, run.end);
-}
-
-/**
- * Whether the run from `start` to `end` of `text` is not a banner: an arrow (`----->`, `<-----`), the edge of a diagram
- * box (`+-----+`, `|=====|`), or part of a longer token such as a URL or base64 (`eyJ2/////ZXJz`), with other characters
- * right on both sides of it.
- */
-function isNotBanner(text: string, start: number, end: number): boolean {
-  const before = text[start - 1];
-  const after = text[end];
-  if (isArrowOrBoxEdge(before, after)) return true;
-  return before !== undefined && after !== undefined && /\S/.test(before) && /\S/.test(after);
-}
-
-function isArrowOrBoxEdge(before: string, after: string): boolean {
-  return isArrowHead(before, after) || DIAGRAM_EDGE.has(before) || DIAGRAM_EDGE.has(after);
-}
-
-/** Whether the run is the shaft of an arrow: the character `after` it is `>`, or the one `before` it is `<`. */
-function isArrowHead(before: string, after: string): boolean {
-  return after === ">" || before === "<";
-}
-
-/** Whether the line `text` is part of an ASCII or box-drawing diagram: it starts or ends with `+` or `|`, or draws boxes. */
-function isDiagramLine(text: string): boolean {
-  const trimmed = text.trim();
-  return BOX_DRAWING.test(trimmed) || DIAGRAM_EDGE.has(trimmed[0]) || DIAGRAM_EDGE.has(trimmed.at(-1)!);
-}
-
 /**
  * Whether line `index` of `lines`, in a doc comment (`isDocument`), is only a run under a line of text (a Markdown heading
  * underline), or a Markdown table rule.
@@ -162,7 +101,8 @@ function rewriteLine(line: CommentLine, runs: Run[], place: LinePlace): CommentL
   const content = withoutRuns(line.content, runs);
   if (content.trim() === "") return { ...line, content: "" };
   const prefix = place.first && runs[0].start === 0 ? openingPrefix(line.prefix, place) : line.prefix;
-  const doesRunToClose = place.block && place.last && runs.at(-1)!.end >= line.content.trimEnd().length;
+  const textEnd = line.content.trimEnd().length;
+  const doesRunToClose = place.block && place.last && runs.some((run) => run.end >= textEnd);
   return { prefix, content: doesRunToClose ? withTrailingSpace(content) : content };
 }
 

@@ -159,7 +159,7 @@ export default { extends: [typescript] };
 
 ### `typescript-extended`
 
-`typescript-extended` adds five rules of other plugins, each an `error`: typescript-eslint's `no-explicit-any`, `consistent-type-assertions` (no type assertions at all), `no-non-null-assertion` and `triple-slash-reference` (no `path` or `lib` directive, and `types` only where there is no `import`), on TypeScript files, and `eslint-plugin-promise`'s `promise/prefer-catch`, which reports a `.then()` given a rejection callback, on every file. It lists them one by one rather than using the plugins' presets.
+`typescript-extended` adds two rules of other plugins, each an `error`: typescript-eslint's `consistent-type-assertions` (no type assertions at all), on TypeScript files, and `eslint-plugin-promise`'s `promise/prefer-catch`, which reports a `.then()` given a rejection callback, on every file. It lists them one by one rather than using the plugins' presets.
 
 With ESLint, install `eslint-plugin-promise`, an optional peer dependency that only the two extended configs need:
 
@@ -176,7 +176,7 @@ import cleanCode from "@hey-proxie/clean-code-lint";
 export default [...cleanCode.configs.recommended, ...cleanCode.configs["typescript-extended"]];
 ```
 
-Oxlint runs the same five rules natively, in its `typescript` and `promise` plugins, so nothing more is installed:
+Oxlint runs the same two rules natively, in its `typescript` and `promise` plugins, so nothing more is installed:
 
 <!-- setup: oxlint-typescript-extended -->
 ```ts
@@ -560,10 +560,7 @@ All from `eslint-plugin-unicorn`. The [catalog](docs/catalog-unicorn.md) lists e
 
 | Rule | Setting | Files | Oxlint | Catalog entry |
 | --- | --- | --- | --- | --- |
-| `@typescript-eslint/no-explicit-any` | on | TypeScript | `typescript/no-explicit-any` | TS-01 |
 | `@typescript-eslint/consistent-type-assertions` | `assertionStyle: "never"` | TypeScript | `typescript/consistent-type-assertions` | TS-02 |
-| `@typescript-eslint/no-non-null-assertion` | on | TypeScript | `typescript/no-non-null-assertion` | TS-03 |
-| `@typescript-eslint/triple-slash-reference` | `path: "never"`, `types: "prefer-import"`, `lib: "never"` | TypeScript | `typescript/triple-slash-reference` | TS-13 |
 | `promise/prefer-catch` | on | every file | `promise/prefer-catch` | TS-11 |
 
 ### In `typescript-extended-type-checked`
@@ -663,7 +660,7 @@ Every rule comes from another plugin, and is listed in the [catalog](docs/catalo
 
 ### Built-in rules
 
-`recommended` also turns on these built-in rules, under ESLint and under Oxlint. The catalog gives the reason for each threshold:
+`recommended` also turns on these built-in rules, under ESLint and under Oxlint. The catalog gives the reason for each threshold, and [`docs/catalog-basics.md`](docs/catalog-basics.md) the reason for each `BAS` entry:
 
 | Rule | Setting | Catalog entry |
 | --- | --- | --- |
@@ -672,7 +669,7 @@ Every rule comes from another plugin, and is listed in the [catalog](docs/catalo
 | `max-lines-per-function` | 12, without blank lines and comments; off in test files | FN-01 |
 | `max-depth` | 2 | FN-03 |
 | `complexity` | 15 | FN-02 |
-| `max-lines` | 500 | FMT-01 |
+| `max-lines` | 200 | FMT-01 |
 | `max-classes-per-file` | 1 | CLS-01 |
 | `no-else-return` | `allowElseIf: false` | CD-02 |
 | `no-unneeded-ternary` | on | CD-01 |
@@ -685,6 +682,98 @@ Every rule comes from another plugin, and is listed in the [catalog](docs/catalo
 | `no-empty` | `allowEmptyCatch: false` | FH-08 |
 | `id-denylist` | `l`, `O`, `I`, `klass`, `clazz` | NAM-06, NAM-07 |
 | `@typescript-eslint/prefer-for-of` | on; `typescript/prefer-for-of` in Oxlint | CD-04 |
+| `for-direction` | on | BAS-01 |
+| `no-async-promise-executor` | on | BAS-01 |
+| `no-compare-neg-zero` | on | BAS-01 |
+| `no-cond-assign` | on | BAS-01 |
+| `no-constant-binary-expression` | on | BAS-01 |
+| `no-constant-condition` | on | BAS-01 |
+| `no-dupe-else-if` | on | BAS-01 |
+| `no-duplicate-case` | on | BAS-01 |
+| `no-ex-assign` | on | BAS-01 |
+| `no-loss-of-precision` | on | BAS-01 |
+| `no-self-assign` | on | BAS-01 |
+| `no-sparse-arrays` | on | BAS-01 |
+| `no-unassigned-vars` | on | BAS-01 |
+| `no-unexpected-multiline` | on | BAS-01 |
+| `no-unsafe-finally` | on | BAS-01 |
+| `no-unsafe-optional-chaining` | on | BAS-01 |
+| `require-yield` | on | BAS-01 |
+| `use-isnan` | on | BAS-01 |
+| `valid-typeof` | on | BAS-01 |
+| `no-useless-catch` | on | BAS-02 |
+| `preserve-caught-error` | on | BAS-02 |
+| `no-debugger` | on | BAS-03 |
+| `no-empty-pattern` | on | BAS-03 |
+| `no-empty-static-block` | on | BAS-03 |
+| `no-extra-boolean-cast` | on | BAS-03 |
+| `no-unused-labels` | on | BAS-03 |
+| `no-unused-private-class-members` | on | BAS-03 |
+| `no-useless-assignment` | on | BAS-03 |
+| `no-useless-escape` | on | BAS-03 |
+| `no-control-regex` | on | BAS-04 |
+| `no-empty-character-class` | on | BAS-04 |
+| `no-invalid-regexp` | on | BAS-04 |
+| `no-misleading-character-class` | on | BAS-04 |
+| `no-regex-spaces` | on | BAS-04 |
+| `no-useless-backreference` | on | BAS-04 |
+| `no-case-declarations` | on | BAS-05 |
+| `no-delete-var` | on | BAS-05 |
+| `no-global-assign` | on | BAS-05 |
+| `no-irregular-whitespace` | on | BAS-05 |
+| `no-nonoctal-decimal-escape` | on | BAS-05 |
+| `no-prototype-builtins` | on | BAS-05 |
+| `no-shadow-restricted-names` | on | BAS-05 |
+| `no-octal` | on; not in Oxlint | BAS-05 |
+| `constructor-super` | on, JavaScript files | BAS-06 |
+| `getter-return` | on, JavaScript files | BAS-06 |
+| `no-class-assign` | on, JavaScript files | BAS-06 |
+| `no-const-assign` | on, JavaScript files | BAS-06 |
+| `no-dupe-class-members` | on, JavaScript files | BAS-06 |
+| `no-dupe-keys` | on, JavaScript files | BAS-06 |
+| `no-func-assign` | on, JavaScript files | BAS-06 |
+| `no-import-assign` | on, JavaScript files | BAS-06 |
+| `no-new-native-nonconstructor` | on, JavaScript files | BAS-06 |
+| `no-obj-calls` | on, JavaScript files | BAS-06 |
+| `no-redeclare` | on, JavaScript files | BAS-06 |
+| `no-setter-return` | on, JavaScript files | BAS-06 |
+| `no-this-before-super` | on, JavaScript files | BAS-06 |
+| `no-unsafe-negation` | on, JavaScript files | BAS-06 |
+| `no-with` | on, JavaScript files | BAS-06 |
+| `no-dupe-args` | on, JavaScript files; not in Oxlint | BAS-06 |
+| `no-duplicate-imports` | `{ allowSeparateTypeImports: true }` | BAS-07 |
+| `@typescript-eslint/consistent-type-imports` | on, TypeScript files; `typescript/consistent-type-imports` in Oxlint | BAS-07 |
+| `no-var` | on, TypeScript files | BAS-08 |
+| `prefer-const` | on, TypeScript files | BAS-08 |
+| `prefer-rest-params` | on, TypeScript files | BAS-08 |
+| `prefer-spread` | on, TypeScript files | BAS-08 |
+| `@typescript-eslint/ban-ts-comment` | `{ minimumDescriptionLength: 10 }`, TypeScript files; `typescript/ban-ts-comment` in Oxlint | BAS-09 |
+| `@typescript-eslint/no-extra-non-null-assertion` | on, TypeScript files; `typescript/no-extra-non-null-assertion` in Oxlint | BAS-09 |
+| `@typescript-eslint/no-non-null-asserted-nullish-coalescing` | on, TypeScript files; `typescript/no-non-null-asserted-nullish-coalescing` in Oxlint | BAS-09 |
+| `@typescript-eslint/no-non-null-asserted-optional-chain` | on, TypeScript files; `typescript/no-non-null-asserted-optional-chain` in Oxlint | BAS-09 |
+| `@typescript-eslint/no-unsafe-declaration-merging` | on, TypeScript files; `typescript/no-unsafe-declaration-merging` in Oxlint | BAS-09 |
+| `@typescript-eslint/no-duplicate-enum-values` | on, TypeScript files; `typescript/no-duplicate-enum-values` in Oxlint | BAS-10 |
+| `@typescript-eslint/no-empty-object-type` | on, TypeScript files; `typescript/no-empty-object-type` in Oxlint | BAS-10 |
+| `@typescript-eslint/no-invalid-void-type` | on, TypeScript files; `typescript/no-invalid-void-type` in Oxlint | BAS-10 |
+| `@typescript-eslint/no-misused-new` | on, TypeScript files; `typescript/no-misused-new` in Oxlint | BAS-10 |
+| `@typescript-eslint/no-unnecessary-type-constraint` | on, TypeScript files; `typescript/no-unnecessary-type-constraint` in Oxlint | BAS-10 |
+| `@typescript-eslint/no-unsafe-function-type` | on, TypeScript files; `typescript/no-unsafe-function-type` in Oxlint | BAS-10 |
+| `@typescript-eslint/no-wrapper-object-types` | on, TypeScript files; `typescript/no-wrapper-object-types` in Oxlint | BAS-10 |
+| `@typescript-eslint/prefer-as-const` | on, TypeScript files; `typescript/prefer-as-const` in Oxlint | BAS-10 |
+| `@typescript-eslint/prefer-literal-enum-member` | on, TypeScript files; `typescript/prefer-literal-enum-member` in Oxlint | BAS-10 |
+| `@typescript-eslint/unified-signatures` | on, TypeScript files; `typescript/unified-signatures` in Oxlint | BAS-10 |
+| `@typescript-eslint/no-extraneous-class` | on, TypeScript files; `typescript/no-extraneous-class` in Oxlint | BAS-11 |
+| `@typescript-eslint/no-namespace` | on, TypeScript files; `typescript/no-namespace` in Oxlint | BAS-11 |
+| `@typescript-eslint/no-require-imports` | on, TypeScript files; `typescript/no-require-imports` in Oxlint | BAS-11 |
+| `@typescript-eslint/no-this-alias` | on, TypeScript files; `typescript/no-this-alias` in Oxlint | BAS-11 |
+| `@typescript-eslint/prefer-namespace-keyword` | on, TypeScript files; `typescript/prefer-namespace-keyword` in Oxlint | BAS-11 |
+| `@typescript-eslint/no-array-constructor` | on, TypeScript files; `no-array-constructor` in Oxlint | BAS-12 |
+| `@typescript-eslint/no-dynamic-delete` | on, TypeScript files; `typescript/no-dynamic-delete` in Oxlint | BAS-12 |
+| `@typescript-eslint/no-unused-expressions` | on, TypeScript files; `no-unused-expressions` in Oxlint | BAS-12 |
+| `@typescript-eslint/no-useless-constructor` | on, TypeScript files; `no-useless-constructor` in Oxlint | BAS-12 |
+| `@typescript-eslint/no-explicit-any` | on, TypeScript files; `typescript/no-explicit-any` in Oxlint | TS-01 |
+| `@typescript-eslint/no-non-null-assertion` | on, TypeScript files; `typescript/no-non-null-assertion` in Oxlint | TS-03 |
+| `@typescript-eslint/triple-slash-reference` | `{ path: "never", types: "prefer-import", lib: "never" }`, TypeScript files; `typescript/triple-slash-reference` in Oxlint | TS-13 |
 
 ## The catalog
 

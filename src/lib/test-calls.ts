@@ -30,18 +30,23 @@ export function readTestCall(node: unknown): TestCall | null {
   const read = readCallee(call.callee);
   if (!read) return null;
   if (call.parent?.type === "CallExpression" && call.parent.callee === call && CALLED_MODIFIERS.has(read.modifiers.at(-1)?.name ?? "")) return null;
-  const kind = BASES.get(read.base.name)!.kind;
   const options = call.arguments.find((argument): argument is TSESTree.ObjectExpression => argument.type === "ObjectExpression") ?? null;
   const last = call.arguments.at(-1);
-  return { call, kind, ...read, options, callback: last && isFunction(last) ? last : null };
+  return { call, ...read, options, callback: last && isFunction(last) ? last : null };
 }
 
 /** Reads `callee`, such as `it`, `it.skip`, `it.each(table)` or `it.concurrent.only` …, into a base and its modifiers, or `null`. */
 function readCallee(callee: TSESTree.Node): CalleeParts | null {
-  if (callee.type === "Identifier") return BASES.has(callee.name) ? { base: callee, modifiers: [] } : null;
+  if (callee.type === "Identifier") return readBase(callee);
   if (callee.type === "CallExpression") return readCalledCallee(callee);
   if (isModifierAccess(callee)) return withModifier(readCallee(callee.object), callee.property);
   return null;
+}
+
+/** Reads `identifier` as the base name of a test call, without modifiers yet, or `null` when it names no test function. */
+function readBase(identifier: TSESTree.Identifier): CalleeParts | null {
+  const testBase = BASES.get(identifier.name);
+  return testBase ? { ...testBase, base: identifier, modifiers: [] } : null;
 }
 
 /** Reads a called `callee` such as `it.each(table)`: only a call to a modifier that returns the test function, such as `each`. */
@@ -59,7 +64,7 @@ function isModifierAccess(node: TSESTree.Node): node is TSESTree.MemberExpressio
 
 /** The callee `inner` with `modifier` added after its modifiers, or `null` when `inner` is not a test callee. */
 function withModifier(inner: CalleeParts | null, modifier: TSESTree.Identifier): CalleeParts | null {
-  return inner ? { base: inner.base, modifiers: [...inner.modifiers, modifier] } : null;
+  return inner ? { ...inner, modifiers: [...inner.modifiers, modifier] } : null;
 }
 
 /** Whether `test` is marked as a to-do: `.todo`, or `{ todo: true }` / `{ todo: "reason" }`. */
@@ -96,7 +101,7 @@ export function isSkipped(test: TestCall): boolean {
 
 /** How `test` is disabled: the node that disables it, or `null` when it runs. `.todo` is not counted as disabled. */
 export function disablingNode(test: TestCall): TSESTree.Node | null {
-  if (BASES.get(test.base.name)!.disabledByPrefix) return test.base;
+  if (test.disabledByPrefix) return test.base;
   const skip = test.modifiers.find((modifier) => modifier.name === "skip");
   if (skip) return skip;
   const option = optionProperty(test.options, "skip");

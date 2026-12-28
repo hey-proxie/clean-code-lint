@@ -1,4 +1,5 @@
 import type { Rule, SourceCode } from "eslint";
+import { commentsIn } from "../../lib/comments.ts";
 import { defineRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
 import type { Expression, ReturnForm, Statement } from "./return-boolean-directly.types.ts";
@@ -79,7 +80,7 @@ function isBooleanBySyntax(expression: Expression): boolean {
  * indented by `indent`.
  */
 function keptComments(sourceCode: SourceCode, range: [number, number], indent: string): string {
-  const inside = sourceCode.getAllComments().filter((comment) => comment.range![0] >= range[0] && comment.range![1] <= range[1]);
+  const inside = commentsIn(sourceCode).filter((comment) => comment.range[0] >= range[0] && comment.range[1] <= range[1]);
   return inside.map((comment) => `${sourceCode.getText(comment as never)}\n${indent}`).join("");
 }
 

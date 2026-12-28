@@ -2,7 +2,8 @@ import type { Rule } from "eslint";
 import { defineRule } from "../../lib/define-rule.ts";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { words } from "../../lib/words.ts";
-import { declaredVariables, keyName } from "../../lib/naming.ts";
+import { keyName } from "../../lib/naming.ts";
+import { declaredVariables } from "../../lib/scopes.ts";
 import type { Node } from "../../lib/ast.types.ts";
 import type { ClassNode, MaybeAnnotated, NoiseReport, Property, TypeSuffix } from "./no-noise-words.types.ts";
 
@@ -65,7 +66,8 @@ function noiseOf(name: string | null, annotated: Node): Noise | null {
 function nameNoise(name: string, annotated: Node): NoiseReport | null {
   const parts = words(name);
   if (endsInNoiseVariable(parts)) return { messageId: "variableWord", data: { name } };
-  const suffix = parts.length > 1 ? TYPE_SUFFIX[parts.at(-1)!] : undefined;
+  const [lastWord, ...earlierWords] = parts.toReversed();
+  const suffix = earlierWords.length > 0 ? TYPE_SUFFIX[lastWord] : undefined;
   const type = annotationOf(annotated);
   if (!suffix || !type) return null;
   const isRepeatingType = type.type === suffix.keyword || (type.type === "TSTypeReference" && type.typeName.type === "Identifier" && type.typeName.name === suffix.wrapper);

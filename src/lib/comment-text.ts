@@ -4,8 +4,9 @@
  * triple-slash directive, or make it a directive comment (or stop it being one).
  */
 import type { Rule, SourceCode } from "eslint";
+import { commentsIn } from "./comments.ts";
 import { hasLineBreak, isDirectiveComment, isDocumentComment, removeComment, wholeLinesRange } from "./safe-fix.ts";
-import type { Comment } from "./ast.types.ts";
+import type { Comment, Range } from "./ast.types.ts";
 import type { CommentEdit, CommentFilter, CommentLine, CommentTest, Location } from "./comment-text.types.ts";
 
 /**
@@ -26,23 +27,23 @@ export function commentGroups(sourceCode: SourceCode, standsAlone: CommentTest =
 
 /** Whether `comment` joins the run `group` ends with: both are `joinable` line comments, on consecutive lines. */
 function continuesRun(group: Comment[], comment: Comment, joinable: ReadonlySet<Comment>): boolean {
-  const last = group.at(-1)!;
-  return joinable.has(comment) && joinable.has(last) && last.loc!.end.line + 1 === comment.loc!.start.line;
+  const last = lastComment(group);
+  return joinable.has(comment) && joinable.has(last) && last.loc.end.line + 1 === comment.loc.start.line;
 }
 
 /** Whether nothing but blank space shares the lines of `comment` in the text of `sourceCode`. */
 export function isAloneOnItsLines(sourceCode: SourceCode, comment: Comment): boolean {
-  return wholeLinesRange(sourceCode.text, comment.range![0], comment.range![1]) !== null;
+  return wholeLinesRange(sourceCode.text, comment.range[0], comment.range[1]) !== null;
 }
 
 /** The line and block comments of `sourceCode`, without a hashbang. */
 export function sourceComments(sourceCode: SourceCode): Comment[] {
-  return sourceCode.getAllComments().filter((comment) => comment.type === "Line" || comment.type === "Block");
+  return commentsIn(sourceCode).filter((comment) => comment.type === "Line" || comment.type === "Block");
 }
 
 /** Where the comments of `group` start and end, for the report. */
 export function groupLocation(group: Comment[]): Location {
-  return { start: group[0].loc!.start, end: group.at(-1)!.loc!.end };
+  return { start: group[0].loc.start, end: lastComment(group).loc.end };
 }
 
 /**
@@ -52,7 +53,7 @@ export function groupLocation(group: Comment[]): Location {
 export function keepInRun({ fixer, sourceCode }: CommentEdit, run: Comment[], keep: CommentFilter): Rule.Fix {
   const kept = run.filter(keep);
   if (kept.every((comment) => comment.value.trim() === "")) return removeGroup(fixer, sourceCode, run);
-  const range = wholeLinesRange(sourceCode.text, run[0].range![0], run.at(-1)!.range![1])!;
+  const range = linesOfRun(sourceCode, run);
   const lines = sourceCode.text.slice(range[0], range[1]).split("\n");
   const hasTrailingLineBreak = lines.length > run.length;
   const text = lines.slice(0, run.length).filter((_, index) => keep(run[index], index));
@@ -65,7 +66,21 @@ export function keepInRun({ fixer, sourceCode }: CommentEdit, run: Comment[], ke
  */
 export function removeGroup(fixer: Rule.RuleFixer, sourceCode: SourceCode, group: Comment[]): Rule.Fix {
   if (group.length === 1) return removeComment(fixer, sourceCode, group[0]);
-  return fixer.removeRange(wholeLinesRange(sourceCode.text, group[0].range![0], group.at(-1)!.range![1])!);
+  return fixer.removeRange(linesOfRun(sourceCode, group));
+}
+
+/** The whole lines of `sourceCode` that `run` covers: a run of line comments, each of which is alone on its line. */
+function linesOfRun(sourceCode: SourceCode, run: Comment[]): Range {
+  const lines = wholeLinesRange(sourceCode.text, run[0].range[0], lastComment(run).range[1]);
+  if (!lines) throw new Error("A run of line comments shares a line with code, but only comments alone on their lines join a run.");
+  return lines;
+}
+
+/** The last comment of `group`, which always holds at least one. */
+function lastComment(group: Comment[]): Comment {
+  const last = group.at(-1);
+  if (!last) throw new Error("A group of comments is empty, but every group starts with a comment.");
+  return last;
 }
 
 /** The `lines` that `commentLines` split, joined back with the line break of `comment`. */
@@ -88,7 +103,7 @@ export function withoutLines(comment: Comment, lines: CommentLine[], drop: Set<n
   for (const [index, line] of lines.entries()) {
     if (!drop.has(index)) kept.push(line);
     else if (index === 0) kept.push({ prefix: isDocumentComment(comment) ? "*" : "", content: "" });
-    else if (index === last) kept.push({ prefix: /^[ \t]*/.exec(line.prefix)![0], content: "" });
+    else if (index === last) kept.push({ prefix: textMatchedAtStart(line.prefix, /^[ \t]*/), content: "" });
   }
   return kept;
 }
@@ -101,7 +116,7 @@ export function replaceCommentText({ fixer, sourceCode }: CommentEdit, comment: 
   const lines = commentLines({ ...comment, value } as Comment);
   if (holdsNoText(lines)) return removeComment(fixer, sourceCode, comment);
   const text = rewrittenComment(comment, value);
-  return text === null ? null : fixer.replaceTextRange(comment.range!, text);
+  return text === null ? null : fixer.replaceTextRange(comment.range, text);
 }
 
 /**
@@ -135,9 +150,15 @@ export function commentLines(comment: Comment): CommentLine[] {
   const isDocumentBlock = isDocumentComment(comment);
   return comment.value.split(lineBreakOf(comment)).map((line, index) => {
     const decoration = index === 0 ? (isDocumentBlock ? /^\*[ \t]*/ : /^[ \t]*/) : /^[ \t]*(?:\*(?!\*)[ \t]?)?/;
-    const prefix = decoration.exec(line)![0];
+    const prefix = textMatchedAtStart(line, decoration);
     return { prefix, content: line.slice(prefix.length) };
   });
+}
+
+/** The start of `text` that `pattern`, which is anchored to the start, matches: an empty string when it matches nothing. */
+function textMatchedAtStart(text: string, pattern: RegExp): string {
+  const rest = text.replace(pattern, "");
+  return text.slice(0, text.length - rest.length);
 }
 
 /** Whether `comment` starts with `TODO` or `FIXME`, which `no-warning-comments` reports (CMT-10). */

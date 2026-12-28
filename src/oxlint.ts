@@ -16,10 +16,14 @@
  * DOC-04) have no Oxlint equivalent.
  */
 import {
-  AI_RULES, AI_TEST_FILE_OFF, BUILT_IN_RULES, CALLBACK_ERROR_PATTERN, JSDOC_SYNTAX_RULES, NODE_RULES, OXLINT_JSDOC_RULES, PLUGIN_PREFIX, PROMISE_RULES, REACT_FILES, REACT_HOOKS_RULES, REACT_HOOK_FILES,
-  REACT_JSX_RULES, REACT_RULES, SYNTAX_RULES, TEST_FILES, TEST_FILE_OFF, TEST_FILE_RULES, TS_FILES, TYPESCRIPT_BUILT_IN_RULES, TYPESCRIPT_EXTENDED_RULES, TYPESCRIPT_RULES,
-  UNUSED_PARAMETER_OPTIONS, pluginRules, pluginSettings, prefixed,
+  BUILT_IN_RULES, PLUGIN_PREFIX, PROMISE_RULES, SYNTAX_RULES, TEST_FILES, TEST_FILE_OFF, TEST_FILE_RULES, TS_FILES, TYPESCRIPT_BUILT_IN_RULES, TYPESCRIPT_EXTENDED_RULES,
+  TYPESCRIPT_RULES, UNUSED_PARAMETER_OPTIONS, pluginRules, pluginSettings, prefixed,
 } from "./configs.ts";
+import {
+  AI_RULES, AI_TEST_FILE_OFF, CALLBACK_ERROR_PATTERN, JSDOC_SYNTAX_RULES, NODE_RULES, OXLINT_JSDOC_RULES, REACT_FILES, REACT_HOOKS_RULES, REACT_HOOK_FILES, REACT_JSX_RULES,
+  REACT_RULES,
+} from "./opt-in-rules.ts";
+import { BASIC_TYPESCRIPT_RULES, OXLINT_CORE_NAMES, SHARED_BASIC_RULES, SHARED_TYPESCRIPT_SETTINGS } from "./basic-rules.ts";
 import { PACKAGE_NAME } from "./lib/define-rule.ts";
 import { oldestNodeOf } from "./lib/node-version.ts";
 import { BROWSER_RULES, NODE_UNICORN_RULES, OXLINT_NATIVE_DEFAULTS, OXLINT_NATIVE_BROWSER_DEFAULTS, UNICORN_TEST_FILE_OFF, unicornSettings } from "./unicorn-rules.ts";
@@ -41,9 +45,13 @@ const UNICORN_JS = { name: "unicorn-js", specifier: `${PACKAGE_NAME}/unicorn` };
  */
 const oldestNode = oldestNodeOf(process.cwd());
 
+/** typescript-eslint's rules under the names Oxlint's native copies have. */
+const BASIC_TYPESCRIPT_NATIVE = Object.fromEntries(Object.entries(BASIC_TYPESCRIPT_RULES).map(([name, setting]) => [OXLINT_CORE_NAMES.has(name) ? name : `typescript/${name}`, setting]));
+
 export const recommended = {
   jsPlugins: [{ name: PLUGIN_PREFIX, specifier: `${PACKAGE_NAME}/plugin` }, UNICORN_JS],
   rules: {
+    ...SHARED_BASIC_RULES,
     ...BUILT_IN_RULES,
     ...OXLINT_UNUSED_VARS,
     "typescript/prefer-for-of": "error",
@@ -53,7 +61,10 @@ export const recommended = {
     ...pluginSettings("unicorn-js", unicornSettings(oldestNode)),
     ...nativeCopiesOff(OXLINT_NATIVE_DEFAULTS),
   },
-  overrides: [{ files: TEST_FILES, rules: { ...TEST_FILE_OFF, ...pluginSettings("unicorn-js", UNICORN_TEST_FILE_OFF), ...prefixed(TEST_FILE_RULES) } }],
+  overrides: [
+    { files: TEST_FILES, rules: { ...TEST_FILE_OFF, ...pluginSettings("unicorn-js", UNICORN_TEST_FILE_OFF), ...prefixed(TEST_FILE_RULES) } },
+    { files: TS_FILES, rules: { ...SHARED_TYPESCRIPT_SETTINGS, ...BASIC_TYPESCRIPT_NATIVE } },
+  ],
 };
 
 /** The setting that turns off Oxlint's native copy of each of the rules `names`. */
@@ -79,7 +90,7 @@ export const typescript = {
 };
 
 /**
- * TS-01, TS-02, TS-03 and TS-13 under Oxlint's native `typescript` plugin, as `typescript/<name>` with the same options, on
+ * TS-02 under Oxlint's native `typescript` plugin, as `typescript/<name>` with the same options, on
  * TypeScript files; TS-11 under its native `promise` plugin, on every file.
  */
 export const typescriptExtended = {

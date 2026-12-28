@@ -37,7 +37,7 @@ function narratingComments(sourceCode: SourceCode, firstCodeStart: number, allow
  */
 function licenceHeader(comments: Comment[], firstCodeStart: number): Comment | undefined {
   const [first] = comments;
-  return first && first.range![1] <= firstCodeStart && LICENCE.test(first.value) ? first : undefined;
+  return first && first.range[1] <= firstCodeStart && LICENCE.test(first.value) ? first : undefined;
 }
 
 /** Whether the rule leaves `comment` alone: a tool directive, or one an `allow` pattern matches. */
@@ -50,7 +50,7 @@ function isAllowed(comment: Comment, allow: RegExp[]): boolean {
  * ESLint's `no-empty` asks for the comment. A function's empty body is not one, because its doc comment can say why.
  */
 function isEmptyBlockReason(sourceCode: SourceCode, comment: Comment): boolean {
-  const block = sourceCode.getNodeByRangeIndex(comment.range![0]) as Node | null;
+  const block = sourceCode.getNodeByRangeIndex(comment.range[0]) as Node | null;
   return block?.type === "BlockStatement" && block.body.length === 0 && !FUNCTIONS.has(block.parent?.type ?? "");
 }
 
@@ -59,7 +59,7 @@ function isEmptyBlockReason(sourceCode: SourceCode, comment: Comment): boolean {
  * body, or it is the file's overview, before `firstCodeStart`. A doc comment between statements, or inside a function, narrates.
  */
 function isAttachedDocument(sourceCode: SourceCode, comment: Comment, firstCodeStart: number): boolean {
-  if (comment.range![1] <= firstCodeStart) return true;
+  if (comment.range[1] <= firstCodeStart) return true;
   const next = sourceCode.getTokenAfter(comment as never, { includeComments: false });
   const declaration = next ? declarationStartingAt(sourceCode, next.range[0]) : null;
   return declaration !== null && !insideFunction(declaration);
@@ -111,7 +111,7 @@ export default defineAiRule<[Options]>({
       Program(program) {
         const firstCodeStart = program.body[0]?.range?.[0] ?? context.sourceCode.text.length;
         for (const comment of narratingComments(context.sourceCode, firstCodeStart, allow)) {
-          context.report({ loc: comment.loc!, messageId: "comment", data: { text: shortQuote(comment.value) } });
+          context.report({ loc: comment.loc, messageId: "comment", data: { text: shortQuote(comment.value) } });
         }
       },
     };

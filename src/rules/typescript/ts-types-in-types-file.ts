@@ -2,7 +2,7 @@ import { basename } from "node:path";
 import type { Rule } from "eslint";
 import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { defineTypescriptRule } from "../../lib/define-rule.ts";
-import { lookUp } from "../../lib/naming.ts";
+import { lookUp } from "../../lib/scopes.ts";
 import { pathNames } from "../../lib/path-names.ts";
 import { shortQuote } from "../../lib/quote.ts";
 import type { InlineShape, TypeDeclaration, TypeDefinition } from "./ts-types-in-types-file.types.ts";

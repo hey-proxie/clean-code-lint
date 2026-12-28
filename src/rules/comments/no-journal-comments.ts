@@ -10,7 +10,7 @@ const DEFAULT_DATED_LINES = 3;
 /** A date (`2024-01-31`, `31-Jan-2024`, `1/31/2024`) at the start of a line, then `:` or `-`. */
 const DATED_LINE = /^(?:\d{4}-\d{1,2}-\d{1,2}|\d{1,2}-\p{L}{3,9}-\d{2,4}|\d{1,2}\/\d{1,2}\/\d{2,4})[ \t]*[:-]/u;
 
-const indentation = (text: string) => /^[ \t]*/.exec(text)![0].length;
+const indentation = (text: string) => text.search(/[^ \t]|$/);
 
 /** Words that say an entry records a change, not a fact about a date (a holiday, a date format). */
 const CHANGE_WORD = /\b(?:add(?:ed|s)?|fix(?:ed|es)?|chang(?:ed|es)|remov(?:ed|es)|mov(?:ed|es)|renam(?:ed|es)|updat(?:ed|es)|refactor(?:ed|s)?|re-?organi[sz](?:ed|es)|initial|creat(?:ed|es)|delet(?:ed|es)|implement(?:ed|s)|improv(?:ed|es)|merg(?:ed|es)|releas(?:ed|es)|replac(?:ed|es)|rewr(?:ote|itten)|deprecat(?:ed|es)|clean(?:ed|s)? up|split|extract(?:ed|s)|eliminat(?:ed|es)|requires)\b/i;
@@ -55,21 +55,28 @@ function datedEntries(lines: Line[]): number[][] {
   return collector.entries;
 }
 
-/** Collects the dated entries line by line, remembering the indent of the date of the entry that is still open. */
+/** Collects the dated entries line by line, remembering the entry that is still open and the indent of its date. */
 class EntryCollector {
   readonly entries: number[][] = [];
-  private openIndent: number | null = null;
+  private openEntry: number[] | null = null;
+  private openIndent = 0;
 
   add(line: Line, index: number): void {
     const text = line.content.trim();
     if (DATED_LINE.test(text)) {
-      this.entries.push([index]);
-      this.openIndent = line.indent;
-    } else if (text !== "" && this.openIndent !== null && line.indent > this.openIndent) {
-      this.entries.at(-1)!.push(index);
+      this.startEntry(line, index);
+    } else if (text !== "" && this.openEntry !== null && line.indent > this.openIndent) {
+      this.openEntry.push(index);
     } else {
-      this.openIndent = null;
+      this.openEntry = null;
     }
+  }
+
+  /** Opens an entry at `line`, the dated line at `index`. */
+  private startEntry(line: Line, index: number): void {
+    this.openEntry = [index];
+    this.openIndent = line.indent;
+    this.entries.push(this.openEntry);
   }
 }
 
@@ -89,7 +96,7 @@ function recordsChange(lines: Line[], entry: number[]): boolean {
 
 /** The lines of the block `comment`, each with the column its text starts at, so that entries and their continuations compare. */
 function blockLines(comment: Comment) {
-  const opening = comment.loc!.start.column + 2;
+  const opening = comment.loc.start.column + 2;
   return commentLines(comment).map((line, index) => ({
     indent: (index === 0 ? opening : 0) + line.prefix.length + indentation(line.content),
     content: line.content,
@@ -98,7 +105,7 @@ function blockLines(comment: Comment) {
 
 /** The lines of `run`, a run of line comments, each with the column its text starts at. */
 function runLines(run: Comment[]) {
-  return run.map((comment) => ({ indent: comment.loc!.start.column + 2 + indentation(comment.value), content: comment.value }));
+  return run.map((comment) => ({ indent: comment.loc.start.column + 2 + indentation(comment.value), content: comment.value }));
 }
 
 /**
