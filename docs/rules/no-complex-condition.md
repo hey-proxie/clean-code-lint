@@ -46,7 +46,7 @@ if (isEligibleForDiscount(order, customer, coupon)) {
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `maxOperands` | `3` | The most operands one operator may join in a condition. A mix of `&&` and `||` is reported whatever this is. |
+| `maxOperands` | `3` | The most operands one operator may join in a condition. A mix of `&&` and `\|\|` is reported whatever this is. |
 
 ```js
 "clean-code/no-complex-condition": ["error", { maxOperands: 3 }]

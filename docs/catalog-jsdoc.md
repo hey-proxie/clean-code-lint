@@ -36,28 +36,28 @@ The Fix column is what this catalog asks for. `eslint-plugin-jsdoc` has fixes of
 
 ## Entries
 
-#### DOC-01 · A `@param` names a parameter the function has
+### DOC-01 · A `@param` names a parameter the function has
 
 - **Source:** chapter 5 Comments § Javadocs (and Their Ilk) in Public APIs (bookCTX chunk 9).
 - **Class:** third-party. `eslint-plugin-jsdoc` `jsdoc/check-param-names`. Oxlint 1.92's native `jsdoc` plugin has no `check-param-names`, so this entry is ESLint only.
 - **Setting:** `"error"`. **Files:** `ALL_FILES`.
 - **Why:** a `@param` for a parameter that was renamed or removed describes a function that no longer exists. It is the dishonest comment the book warns of: it still reads as documentation, and an editor still shows it, but it is wrong. The rule reports a `@param` whose name matches no parameter, and `@param` tags out of the parameters' order or repeated.
 
-#### DOC-02 · Every tag is a tag the tools know
+### DOC-02 · Every tag is a tag the tools know
 
 - **Source:** chapter 5 Comments § Javadocs (and Their Ilk) in Public APIs (bookCTX chunk 9).
 - **Class:** third-party. `eslint-plugin-jsdoc` `jsdoc/check-tag-names`. Oxlint runs it natively, as `jsdoc/check-tag-names`.
 - **Setting:** `"error"`. **Files:** `ALL_FILES`.
 - **Why:** a misspelled tag, such as `@retrun`, is silently ignored by every tool that reads doc comments: the editor shows no return description, and the generated documentation leaves it out. The author believes the function is documented, and no reader sees it. The rule reports a tag that is not in the plugin's list of known tags.
 
-#### DOC-03 · A tag that takes no content has none
+### DOC-03 · A tag that takes no content has none
 
 - **Source:** chapter 5 Comments § Javadocs (and Their Ilk) in Public APIs (bookCTX chunk 9).
 - **Class:** third-party. `eslint-plugin-jsdoc` `jsdoc/empty-tags`. Oxlint runs it natively, as `jsdoc/empty-tags`.
 - **Setting:** `"error"`. **Files:** `ALL_FILES`.
 - **Why:** a tag such as `@async`, `@abstract` or `@private` is a flag and takes no content. Text written after it (`@private until the next release`) is misread: tools drop it or take it as part of the tag, so the comment says something different to a tool than to the person who wrote it. The rule reports content on a tag that takes none.
 
-#### DOC-04 · No `{type}` in a TypeScript doc comment
+### DOC-04 · No `{type}` in a TypeScript doc comment
 
 - **Source:** chapter 5 Comments § Javadocs (and Their Ilk) in Public APIs (bookCTX chunk 9).
 - **Class:** third-party. `eslint-plugin-jsdoc` `jsdoc/no-types`. Oxlint 1.92's native `jsdoc` plugin has no `no-types`, so this entry is ESLint only.
@@ -65,7 +65,7 @@ The Fix column is what this catalog asks for. `eslint-plugin-jsdoc` has fixes of
 - **Why:** in TypeScript, a `{type}` in a `@param` or `@returns` tag repeats the type the signature already declares, and the compiler checks only the signature. When the signature changes, the comment's type does not, and it drifts into a misleading comment. The rule reports a `{type}` on a `@param`, `@returns` and similar tags.
 - **Does not report:** a `{type}` in a JavaScript file, where the doc comment's type is the only type information the code has, and TypeScript's checker reads it in a JavaScript project.
 
-#### DOC-05 · A doc comment names every parameter
+### DOC-05 · A doc comment names every parameter
 
 - **Source:** chapter 5 Comments § Javadocs (and Their Ilk) in Public APIs (bookCTX chunk 9); § Redundancy and Imprecision (chunk 10).
 - **Class:** syntax. **Rule:** `jsdoc-names-every-parameter`. Runs under ESLint and Oxlint; Oxlint loads it through `jsPlugins`, as it loads the `node` config's rules.

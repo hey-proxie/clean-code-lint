@@ -8,16 +8,17 @@ import { describe, it } from "node:test";
 
 import css from "@eslint/css";
 import json from "@eslint/json";
+import markdown from "@eslint/markdown";
 import html from "@html-eslint/eslint-plugin";
 import { ESLint, Linter } from "eslint";
 
-import { CSS_RULES, HTML_RULES, JSON_RULES } from "../src/file-rules.ts";
+import { CSS_RULES, HTML_RULES, JSON_RULES, MARKDOWN_RULES } from "../src/file-rules.ts";
 import plugin from "../src/index.ts";
 import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import { filesCatalog, readme, rulesOf, tableCells } from "./plugin-support.ts";
 import { readmeBlock, ROOT, workDirectory } from "./support.ts";
 
-const ENTRIES: Record<string, readonly string[]> = { ...CSS_RULES, ...JSON_RULES, ...HTML_RULES };
+const ENTRIES: Record<string, readonly string[]> = { ...CSS_RULES, ...JSON_RULES, ...HTML_RULES, ...MARKDOWN_RULES };
 const GOOD_PAGE = '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Orders</title></head><body><h1>Orders</h1>BODY</body></html>\n';
 
 /** The rules reported for a good page with `body` in it. */
@@ -27,8 +28,8 @@ function reportedInPage(body: string): Array<string | null> {
 
 /** The rule of each report on `text`, as the file `file`, with every config of the README's setup on. */
 function reported(file: string, text: string): Array<string | null> {
-  const { recommended, css: cssConfig, json: jsonConfig, html: htmlConfig } = plugin.configs;
-  const messages = new Linter().verify(text, [...recommended, ...cssConfig, ...jsonConfig, ...htmlConfig], file);
+  const { recommended, css: cssConfig, json: jsonConfig, html: htmlConfig, markdown: markdownConfig } = plugin.configs;
+  const messages = new Linter().verify(text, [...recommended, ...cssConfig, ...jsonConfig, ...htmlConfig, ...markdownConfig], file);
   assert.deepEqual(messages.filter((message) => message.fatal || message.ruleId === null), []);
   return messages.map((message) => message.ruleId).toSorted((first, second) => compareCodeUnits(String(first), String(second)));
 }
@@ -86,6 +87,15 @@ describe("the html config", () => {
   });
 });
 
+describe("the markdown config", () => {
+  it("reports a link that goes nowhere, a skipped heading and a row that is cut off, and nothing in a good page", () => {
+    assert.deepEqual(reported("page.md", "# Orders\n\n## Open\n\nSee [closed](#closed).\n\n## Closed\n"), []);
+    assert.deepEqual(reported("page.md", "# Orders\n\nSee [closed](#closed) and [open][open].\n"), ["markdown/no-missing-label-refs", "markdown/no-missing-link-fragments"]);
+    assert.deepEqual(reported("page.md", "# Orders\n\n### Open\n"), ["markdown/heading-increment"]);
+    assert.deepEqual(reported("page.md", "# Orders\n\n| Id |\n| --- |\n| 1 | open |\n"), ["markdown/table-column-count"]);
+  });
+});
+
 /** Prints the messages of linting one file of each kind when `process.argv` names the only package that is missing. */
 const WITHOUT_PACKAGE = `
 import { registerHooks } from "node:module";
@@ -98,12 +108,12 @@ const { default: cleanCode } = await import("@hey-proxie/clean-code-lint");
 const { Linter } = await import("eslint");
 function lint(name, text) {
   try {
-    return new Linter().verify(text, cleanCode.configs[name], "file." + name).map((message) => message.message).join();
+    return new Linter().verify(text, cleanCode.configs[name], name === "markdown" ? "file.md" : "file." + name).map((message) => message.message).join();
   } catch (error) {
     return error.message;
   }
 }
-console.log(JSON.stringify({ css: lint("css", "a { color: red; }"), json: lint("json", "{}"), html: lint("html", "<p>a</p>") }));
+console.log(JSON.stringify({ css: lint("css", "a { color: red; }"), json: lint("json", "{}"), html: lint("html", "<p>a</p>"), markdown: lint("markdown", "# A") }));
 `;
 
 /** The configs whose message, when `missing` is the only package that is not installed, says to install it. */
@@ -122,6 +132,7 @@ describe("the css, json and html configs together", () => {
     assert.deepEqual(configsThatAskFor("@eslint/css"), ["css"]);
     assert.deepEqual(configsThatAskFor("@eslint/json"), ["json"]);
     assert.deepEqual(configsThatAskFor("@html-eslint/eslint-plugin"), ["html"]);
+    assert.deepEqual(configsThatAskFor("@eslint/markdown"), ["markdown"]);
   });
 
   it("the README's setup lints one file of each kind", () => {
@@ -161,16 +172,16 @@ function ruleRows(text: string): string[] {
 describe("the catalog of the css, json and html configs", () => {
   it("lists under each entry the rules the configs turn on, and the README counts them", () => {
     for (const [entry, names] of Object.entries(ENTRIES)) assert.deepEqual(catalogRules(entry), [...names], entry);
-    const configured = [plugin.configs.css, plugin.configs.json, plugin.configs.html].flatMap((config) => Object.keys(rulesOf(config)));
+    const configured = [plugin.configs.css, plugin.configs.json, plugin.configs.html, plugin.configs.markdown].flatMap((config) => Object.keys(rulesOf(config)));
     const configuredNames = [...new Set(configured)];
     const entryNames = [...new Set(Object.values(ENTRIES).flat())];
     assert.deepEqual(configuredNames.toSorted(compareCodeUnits), entryNames.toSorted(compareCodeUnits));
-    const counts = readme.split("\n").filter((line) => /^\| (CSS|JSN|HTM)-\d/.test(line)).map((line) => [tableCells(line)[0], tableCells(line)[2]]);
+    const counts = readme.split("\n").filter((line) => /^\| (CSS|JSN|HTM|MDN)-\d/.test(line)).map((line) => [tableCells(line)[0], tableCells(line)[2]]);
     assert.deepEqual(counts, Object.entries(ENTRIES).map(([entry, names]) => [entry, String(names.length)]));
   });
 
-  it("places every rule of the three installed plugins exactly once", () => {
-    const installed = Object.entries({ css, json, html }).flatMap(([prefix, peer]) => currentRules(peer).map((name) => `${prefix}/${name}`));
+  it("places every rule of the four installed plugins exactly once", () => {
+    const installed = Object.entries({ css, json, html, markdown }).flatMap(([prefix, peer]) => currentRules(peer).map((name) => `${prefix}/${name}`));
     const leftOut = ruleRows(filesCatalog.slice(filesCatalog.indexOf("\n## Left out")));
     const placed = [...Object.values(ENTRIES).flat(), ...leftOut].filter((name) => !name.startsWith("unicorn/"));
     assert.deepEqual(placed.toSorted(compareCodeUnits), installed.toSorted(compareCodeUnits));

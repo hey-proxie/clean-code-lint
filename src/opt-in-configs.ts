@@ -6,9 +6,10 @@ import tseslint from "typescript-eslint";
 import { ALL_FILES, PLUGIN_PREFIX, pluginRules, pluginSettings, prefixed,PROMISE_RULES, TEST_FILES, TS_FILES, TYPESCRIPT_EXTENDED_RULES, TYPESCRIPT_TYPE_CHECKED_RULES } from "./configs.ts";
 import {
   AI_RULES, AI_TEST_FILE_OFF, JSDOC_RULES, JSDOC_SYNTAX_RULES, JSDOC_TS_RULES, NODE_EXTENDED_RULES, NODE_RULES, REACT_FILES, REACT_HOOK_FILES,
-  REACT_HOOK_TS_FILES, REACT_HOOKS_RULES, REACT_JSX_RULES, REACT_RULES,
+  REACT_HOOK_TS_FILES, REACT_HOOKS_RULES, REACT_JSX_RULES, REACT_REFRESH_RULES, REACT_RULES,
 REACT_TS_FILES, } from "./opt-in-rules.ts";
-import { PACKAGE_JSON_FILES, PACKAGE_JSON_RULES, PACKAGE_JSON_SYNTAX_RULES } from "./package-json-rules.ts";
+import { ORDER_PREFIX, orderPlugin } from "./package-json-order.ts";
+import { PACKAGE_JSON_FILES, PACKAGE_JSON_RULES, PACKAGE_JSON_SETTINGS, PACKAGE_JSON_SYNTAX_RULES } from "./package-json-rules.ts";
 import { builtOnce, installMessage, loadPeerPlugin } from "./peer-plugin.ts";
 import plugin from "./plugin.ts";
 import { BROWSER_RULES, NODE_UNICORN_RULES } from "./unicorn-rules.ts";
@@ -114,17 +115,20 @@ function reactExtendedHooksConfig(): Linter.Config {
   };
 }
 
-/** RCT-04: the list-key rules on `.jsx` and `.tsx` only. */
+/** RCT-04 and RCT-12: the list-key rules and fast refresh, on `.jsx` and `.tsx` only. */
 function reactExtendedJsxConfig(): Linter.Config {
   return {
     name: `${PLUGIN_PREFIX}/react-extended/jsx`,
     files: REACT_FILES,
-    plugins: { react: loadPeerPlugin("eslint-plugin-react", "react-extended", REACT_JSX_RULES) },
-    rules: pluginRules("react", REACT_JSX_RULES),
+    plugins: {
+      react: loadPeerPlugin("eslint-plugin-react", "react-extended", REACT_JSX_RULES),
+      "react-refresh": loadPeerPlugin("eslint-plugin-react-refresh", "react-extended", Object.keys(REACT_REFRESH_RULES)),
+    },
+    rules: { ...pluginRules("react", REACT_JSX_RULES), ...pluginSettings("react-refresh", REACT_REFRESH_RULES) } as Linter.RulesRecord,
   };
 }
 
-/** RCT-01 to RCT-04: the hooks rules on components and on `use*` hook files, the list-key rules on `.jsx` and `.tsx` only. */
+/** RCT-01 to RCT-04 and RCT-12: the hooks rules on components and on `use*` hook files, the others on `.jsx` and `.tsx` only. */
 export const reactExtended = builtOnce((): Linter.Config[] => [
   reactExtendedHooksConfig(),
   reactExtendedJsxConfig(),
@@ -165,19 +169,19 @@ function packageJsonParser(peer: ESLint.Plugin): Linter.Parser {
   return (parser as Linter.Parser | undefined) ?? { parseForESLint: () => { throw new Error(installMessage("eslint-plugin-package-json", "package-json")); } };
 }
 
-/** The rules of PKG-03 to PKG-06, by their names in `eslint-plugin-package-json`. */
+/** The rules of PKG-03 to PKG-08, by their names in `eslint-plugin-package-json`. */
 const PACKAGE_JSON_PEER_RULES = Object.values(PACKAGE_JSON_RULES).flat();
 
-/** PKG-01 to PKG-06 on every `package.json`. */
+/** PKG-01 to PKG-08 on every `package.json`. */
 export const packageJson = builtOnce((): Linter.Config[] => {
   const peer = loadPeerPlugin("eslint-plugin-package-json", "package-json", PACKAGE_JSON_PEER_RULES);
   return [
     {
       name: `${PLUGIN_PREFIX}/package-json`,
       files: PACKAGE_JSON_FILES,
-      plugins: { "package-json": peer, [PLUGIN_PREFIX]: plugin as unknown as ESLint.Plugin },
+      plugins: { "package-json": peer, [ORDER_PREFIX]: orderPlugin(peer), [PLUGIN_PREFIX]: plugin as unknown as ESLint.Plugin },
       languageOptions: { parser: packageJsonParser(peer) },
-      rules: { ...pluginRules("package-json", PACKAGE_JSON_PEER_RULES), ...prefixed(PACKAGE_JSON_SYNTAX_RULES) },
+      rules: { ...pluginSettings("package-json", PACKAGE_JSON_SETTINGS), [`${ORDER_PREFIX}/order-properties`]: "error", ...prefixed(PACKAGE_JSON_SYNTAX_RULES) } as Linter.RulesRecord,
     },
   ];
 });

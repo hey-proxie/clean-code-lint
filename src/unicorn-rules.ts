@@ -1,8 +1,8 @@
 import { gte } from "semver";
 
-import { UNICORN_MEANING_RULES } from "./unicorn-meaning-rules.ts";
-import { UNICORN_READING_RULES } from "./unicorn-reading-rules.ts";
-import { UNICORN_STYLE_RULES } from "./unicorn-style-rules.ts";
+import { UNICORN_MEANING_RULES } from "./unicorn/unicorn-meaning-rules.ts";
+import { UNICORN_READING_RULES } from "./unicorn/unicorn-reading-rules.ts";
+import { UNICORN_STYLE_RULES } from "./unicorn/unicorn-style-rules.ts";
 
 /**
  * The rules of `eslint-plugin-unicorn` that `recommended` turns on, listed one by one under their entry

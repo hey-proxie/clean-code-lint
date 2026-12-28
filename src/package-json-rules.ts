@@ -70,6 +70,25 @@ export const PACKAGE_JSON_RULES = {
   "PKG-06": [
     "specify-peers-locally",
   ],
+  /** Everything has one place */
+  "PKG-07": [
+    "order-properties",
+    "sort-collections",
+  ],
+  /** Everyone develops with the same versions */
+  "PKG-08": [
+    "restrict-dependency-ranges",
+  ],
 } as const;
+
+/** `exports` is left out of the sorted collections, because its order has a meaning: the first condition that matches is used. */
+const SORTED_COLLECTIONS = ["config", "dependencies", "devDependencies", "optionalDependencies", "overrides", "peerDependencies", "peerDependenciesMeta", "scripts"];
+
+/** The setting of each rule in `PACKAGE_JSON_RULES` but `order-properties`, which `src/package-json-order.ts` wraps: `"error"`, with its options where it has any. */
+export const PACKAGE_JSON_SETTINGS: Record<string, unknown> = {
+  ...Object.fromEntries(Object.values(PACKAGE_JSON_RULES).flat().filter((name) => name !== "order-properties").map((name) => [name, "error"])),
+  "sort-collections": ["error", SORTED_COLLECTIONS],
+  "restrict-dependency-ranges": ["error", [{ forDependencyTypes: ["devDependencies"], rangeType: "pin" }]],
+};
 
 export const PACKAGE_JSON_FILES = ["**/package.json"];

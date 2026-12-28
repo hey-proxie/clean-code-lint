@@ -20,11 +20,13 @@ export type ConfigName =
   | "browser"
   | "react"
   | "react-extended"
+  | "tanstack-query"
   | "jsdoc"
   | "package-json"
   | "css"
   | "json"
-  | "html";
+  | "html"
+  | "markdown";
 
 /** The configs of this plugin, by name. */
 export interface WithConfigs {

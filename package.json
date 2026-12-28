@@ -2,9 +2,6 @@
   "name": "@hey-proxie/clean-code-lint",
   "version": "0.0.0",
   "description": "Lint rules that keep code easy to read and safe to change, for ESLint and Oxlint, with fixes that keep behaviour unchanged.",
-  "license": "Apache-2.0",
-  "type": "module",
-  "packageManager": "pnpm@10.34.5",
   "keywords": [
     "eslint",
     "eslintplugin",
@@ -14,12 +11,14 @@
     "oxlint-plugin",
     "lint"
   ],
+  "homepage": "https://github.com/hey-proxie/clean-code-lint#readme",
+  "bugs": "https://github.com/hey-proxie/clean-code-lint/issues",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/hey-proxie/clean-code-lint.git"
   },
-  "homepage": "https://github.com/hey-proxie/clean-code-lint#readme",
-  "bugs": "https://github.com/hey-proxie/clean-code-lint/issues",
+  "license": "Apache-2.0",
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -55,11 +54,14 @@
     "dist",
     "docs/rules"
   ],
-  "engines": {
-    "node": ">=22.18.0"
-  },
-  "publishConfig": {
-    "access": "public"
+  "scripts": {
+    "build": "rslib build",
+    "changeset": "changeset",
+    "lint": "eslint .",
+    "prepack": "pnpm run build",
+    "pretest": "pnpm run build",
+    "test": "rstest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
@@ -69,10 +71,43 @@
     "espree": "11.2.0",
     "semver": "^7.8.6"
   },
+  "devDependencies": {
+    "@a11ign/toolchain": "0.15.0",
+    "@changesets/cli": "3.0.3",
+    "@eslint/css": "2.0.1",
+    "@eslint/js": "10.0.1",
+    "@eslint/json": "2.1.2",
+    "@eslint/markdown": "9.1.0",
+    "@html-eslint/eslint-plugin": "0.70.0",
+    "@rslib/core": "1.0.6",
+    "@rstest/core": "0.12.6",
+    "@tanstack/eslint-plugin-query": "5.109.0",
+    "@types/estree": "1.0.8",
+    "@types/node": "24.19.2",
+    "@types/semver": "7.8.0",
+    "@typescript-eslint/parser": "8.72.1",
+    "@typescript-eslint/types": "8.72.1",
+    "eslint": "10.14.0",
+    "eslint-plugin-jsdoc": "65.4.2",
+    "eslint-plugin-n": "18.5.0",
+    "eslint-plugin-package-json": "1.15.1",
+    "eslint-plugin-promise": "7.3.0",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.8",
+    "globals": "17.14.0",
+    "jiti": "2.7.0",
+    "oxlint": "1.92.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.1",
+    "yaml": "2.9.1"
+  },
   "peerDependencies": {
     "@eslint/css": ">=2.0.1",
     "@eslint/json": ">=2.1.2",
+    "@eslint/markdown": ">=9.1.0",
     "@html-eslint/eslint-plugin": ">=0.70.0",
+    "@tanstack/eslint-plugin-query": ">=5.109.0",
     "eslint": ">=10.4.0",
     "eslint-plugin-jsdoc": ">=65.0.0",
     "eslint-plugin-n": ">=17.0.0",
@@ -80,6 +115,7 @@
     "eslint-plugin-promise": ">=7.2.0",
     "eslint-plugin-react": ">=7.37.0",
     "eslint-plugin-react-hooks": ">=6.0.0",
+    "eslint-plugin-react-refresh": ">=0.5.0",
     "oxlint": ">=1.92.0",
     "typescript-eslint": "^8.72.1"
   },
@@ -90,7 +126,13 @@
     "@eslint/json": {
       "optional": true
     },
+    "@eslint/markdown": {
+      "optional": true
+    },
     "@html-eslint/eslint-plugin": {
+      "optional": true
+    },
+    "@tanstack/eslint-plugin-query": {
       "optional": true
     },
     "eslint": {
@@ -114,6 +156,9 @@
     "eslint-plugin-react-hooks": {
       "optional": true
     },
+    "eslint-plugin-react-refresh": {
+      "optional": true
+    },
     "oxlint": {
       "optional": true
     },
@@ -121,41 +166,11 @@
       "optional": true
     }
   },
-  "devDependencies": {
-    "@a11ign/toolchain": "0.15.0",
-    "@changesets/cli": "3.0.3",
-    "@eslint/css": "2.0.1",
-    "@eslint/js": "^10.0.1",
-    "@eslint/json": "2.1.2",
-    "@html-eslint/eslint-plugin": "0.70.0",
-    "@rslib/core": "1.0.6",
-    "@rstest/core": "0.12.6",
-    "@types/estree": "1.0.8",
-    "@types/node": "^24.10.1",
-    "@types/semver": "^7.8.0",
-    "@typescript-eslint/parser": "8.72.1",
-    "@typescript-eslint/types": "8.72.1",
-    "eslint": "10.14.0",
-    "eslint-plugin-jsdoc": "65.4.2",
-    "eslint-plugin-n": "18.5.0",
-    "eslint-plugin-package-json": "1.15.1",
-    "eslint-plugin-promise": "7.3.0",
-    "eslint-plugin-react": "7.37.5",
-    "eslint-plugin-react-hooks": "7.1.1",
-    "globals": "^17.14.0",
-    "jiti": "2.7.0",
-    "oxlint": "1.92.0",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "8.72.1",
-    "yaml": "2.9.1"
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=22.18.0"
   },
-  "scripts": {
-    "build": "rslib build",
-    "prepack": "pnpm run build",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
-    "lint": "eslint .",
-    "test": "rstest run",
-    "changeset": "changeset",
-    "pretest": "pnpm run build"
+  "publishConfig": {
+    "access": "public"
   }
 }

@@ -137,7 +137,7 @@ describe("the configs", () => {
   });
 
   it("Oxlint has no typescript-extended-type-checked export, as it has no recommended-type-checked one", () => {
-    assert.deepEqual(Object.keys(oxlintConfigs), ["recommended", "ai", "typescript", "typescript-extended", "node", "node-extended", "browser", "react", "react-extended", "jsdoc"]);
+    assert.deepEqual(Object.keys(oxlintConfigs), ["recommended", "ai", "typescript", "typescript-extended", "node", "node-extended", "browser", "react", "react-extended", "tanstack-query", "jsdoc"]);
     assert.deepEqual(Object.keys(oxlintModule).filter((name) => /type.?checked/i.test(name)), []);
   });
 

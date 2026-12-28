@@ -47,6 +47,7 @@ Approving this pull request approves the items below.
 | `react-hooks/exhaustive-deps` | RCT-02, RCT-03 | react-extended | third-party | none (suggestions in ESLint) |
 | `react/jsx-key` | RCT-04 | react-extended | third-party | none |
 | `react/no-array-index-key` | RCT-04 | react-extended | third-party | none |
+| `react-refresh/only-export-components` | RCT-12 | react-extended | third-party | none |
 | `no-param-reassign` | RCT-05 | recommended | covered (FH-03) | — |
 | `react-no-state-mutation` | RCT-06 | react | syntax | no fix |
 | `react-no-untyped-empty-state` | RCT-07 | react | syntax | no fix |
@@ -144,6 +145,14 @@ Approving this pull request approves the items below.
 - **Quote:** "The **useMemo** and **useCallback** Hooks can be used to memoize values and functions, respectively, and can be used for performance optimization. The examples we used for these Hooks were a little contrived and using **useCallback** didn't improve performance, so remember to check that the use of these Hooks does improve performance."
 - **Class:** not lintable. The test the book asks for is a measurement, which no static rule makes.
 
+#### RCT-12 · A component file exports only components
+
+- **Source:** [`eslint-plugin-react-refresh`](https://github.com/ArnaudBarre/eslint-plugin-react-refresh#readme). The books do not cover it.
+- **Class:** third-party. `react-refresh/only-export-components`. Oxlint runs it natively as `react/only-export-components`.
+- **Why:** When a file also exports a function or a hook, saving it reloads the whole page and loses the state on screen. It also keeps logic out of component files, where a reader does not look for it.
+- **Setting:** `allowConstantExport: true`. A constant beside a component does not stop fast refresh.
+- **Behaviour change of a fix:** no fix.
+
 ## Conflicts with `recommended` and `ai`
 
 Each clash this catalog found, with one proposed resolution. The cases the plan asked to check that turned out not to clash are listed after them, with what was checked.
@@ -181,6 +190,7 @@ Topics not reachable in the search budget, whose coverage in the library is unkn
 | `react-hooks/exhaustive-deps` | `"error"` | `**/*.{jsx,tsx}` | RCT-02, RCT-03 |
 | `react/jsx-key` | `"error"` | `**/*.{jsx,tsx}` | RCT-04 |
 | `react/no-array-index-key` | `"error"` | `**/*.{jsx,tsx}` | RCT-04 |
+| `react-refresh/only-export-components` | `["error", { allowConstantExport: true }]` | `**/*.{jsx,tsx}` | RCT-12 |
 
 Hooks are also called from custom hooks in `.ts` files (`useChecked` in RCT-09's source is one). **Technical choice for the owner to confirm:** the two `react-hooks/` rules apply to `**/*.{js,jsx,ts,tsx}` files whose name starts with `use` as well, so that a custom hook in a `.ts` file is checked; the `react/` rules stay on `.jsx` and `.tsx`.
 
@@ -189,6 +199,7 @@ Hooks are also called from custom hooks in `.ts` files (`useChecked` in RCT-09's
 The pattern is `package.json`'s `peerDependenciesMeta`, where `eslint`, `oxlint` and `typescript-eslint` are already `optional: true`.
 
 - `eslint-plugin-react-hooks`: new, `optional: true`. Version 6 or later, the version `react-design-patterns-…` chunk 3 describes. The exact range is set by the build ticket.
+- `eslint-plugin-react-refresh`: `optional: true`, for RCT-12.
 - `eslint-plugin-react`: new, `optional: true`. Its range is set by the build ticket.
 
 ### Oxlint mapping
@@ -201,5 +212,6 @@ The Oxlint export of `react-extended` uses Oxlint's native `react` plugin (`plug
 | `react-hooks/exhaustive-deps` | `react/exhaustive-deps` | native, checked, including the `async` effect of RCT-03 |
 | `react/jsx-key` | `react/jsx-key` | native, checked |
 | `react/no-array-index-key` | `react/no-array-index-key` | native, checked |
+| `react-refresh/only-export-components` | `react/only-export-components` | native, checked |
 
 "Checked" means: run with Oxlint 1.92.0, the version this repository pins, on 2026-11-06, against a file with the case in it. The ESLint plugins themselves are not installed in this repository, so their behaviour on the same cases is checked by the build ticket.

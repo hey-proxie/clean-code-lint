@@ -16,7 +16,7 @@ import { PACKAGE_JSON_RULES, PACKAGE_JSON_SYNTAX_RULES } from "../src/package-js
 import { packageJsonCatalog, rules, rulesOf, tableCells } from "./plugin-support.ts";
 import { readmeBlock, ROOT, workDirectory } from "./support.ts";
 
-const GOOD = { name: "orders", type: "module", private: true, engines: { node: ">=24" } };
+const GOOD = { name: "orders", private: true, type: "module", engines: { node: ">=24" } };
 
 function withNode(node: unknown): Array<string | null> {
   return ruleIds({ ...GOOD, engines: { node } });
@@ -63,13 +63,21 @@ describe("the package-json config", () => {
   });
 
   it("runs eslint-plugin-package-json's rules, which are silent under a parser they do not know", () => {
-    const manifest = { ...GOOD, type: "wat", version: "one", dependencies: { left: "1" }, devDependencies: { left: "1" } };
+    const manifest = { name: "orders", version: "one", private: true, type: "wat", dependencies: { left: "1.0.0" }, devDependencies: { left: "1.0.0" }, engines: GOOD.engines };
     assert.deepEqual(ruleIds(manifest).toSorted((first, second) => compareCodeUnits(String(first), String(second))), ["package-json/unique-dependencies", "package-json/valid-type", "package-json/valid-version"]);
+  });
+
+  it("asks for one order and for exact dev dependencies, and leaves exports and dependencies alone", () => {
+    assert.deepEqual(ruleIds({ type: "module", name: "orders", private: true, engines: GOOD.engines }), ["package-json-order/order-properties"]);
+    const { engines, ...start } = GOOD;
+    assert.deepEqual(ruleIds({ ...start, dependencies: { right: "1.0.0", left: "^1.0.0" }, engines }), ["package-json/sort-collections"]);
+    assert.deepEqual(ruleIds({ ...start, devDependencies: { left: "^1.0.0" }, engines }), ["package-json/restrict-dependency-ranges"]);
+    assert.deepEqual(ruleIds({ ...start, exports: { require: "./b.cjs", default: "./a.js" }, dependencies: { left: "^1.0.0" }, engines }), []);
   });
 
   it("the README's setup lints package.json and leaves other JSON files alone", () => {
     const work = workDirectory({
-      "eslint.config.mjs": readmeBlock("eslint-package-json"), "project/package.json": '{ "name": "orders", "type": "module", "private": true }', "project/data.json": '{ "a": 1, "a": 2 }',
+      "eslint.config.mjs": readmeBlock("eslint-package-json"), "project/package.json": '{ "name": "orders", "private": true, "type": "module" }', "project/data.json": '{ "a": 1, "a": 2 }',
     });
     try {
       const script = `
@@ -111,7 +119,7 @@ describe("the package-json catalog", () => {
   it("lists exactly the rules the config turns on, with no fix in this plugin's own", () => {
     const names = [...PACKAGE_JSON_SYNTAX_RULES, ...Object.values(PACKAGE_JSON_RULES).flat().map((name) => `package-json/${name}`)];
     assert.deepEqual(inConfig, names);
-    const ruleNames = Object.keys(rulesOf(plugin.configs["package-json"])).map((name) => name.replace("clean-code/", ""));
+    const ruleNames = Object.keys(rulesOf(plugin.configs["package-json"])).map((name) => name.replace("clean-code/", "").replace("package-json-order/", "package-json/"));
     assert.deepEqual(ruleNames.toSorted(compareCodeUnits), names.toSorted(compareCodeUnits));
     for (const name of PACKAGE_JSON_SYNTAX_RULES) assert.equal(rules[name].meta.fixable, undefined, name);
   });

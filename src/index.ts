@@ -26,6 +26,7 @@
  *   Stack it after `recommended`. It needs nothing that `recommended` does not, and it keeps `recommended`'s 12-line functions.
  * - `react-extended`: opt-in, `eslint-plugin-react-hooks`' and `eslint-plugin-react`'s rules that `docs/catalog-react.md` grounds,
  *   listed one by one. Stack it after `react`. Both plugins are optional peer dependencies, loaded only when this config is read.
+ * - `tanstack-query`: opt-in, `@tanstack/eslint-plugin-query`'s rules that `docs/catalog-tanstack-query.md` grounds, listed one by one.
  * - `jsdoc`: opt-in, `eslint-plugin-jsdoc`'s rules that `docs/catalog-jsdoc.md` grounds, which check that a doc comment is
  *   well-formed, listed one by one, on JavaScript and TypeScript files, with `no-types` on TypeScript files only, and this plugin's
  *   `jsdoc-names-every-parameter`, which checks that a doc comment names every parameter. Stack it after
@@ -33,8 +34,8 @@
  * - `package-json`: opt-in, on `package.json` files only, this plugin's two `package-json-` rules and `eslint-plugin-package-json`'s
  *   rules that `docs/catalog-package-json.md` grounds, listed one by one. `eslint-plugin-package-json` is an optional peer dependency,
  *   loaded only when this config is read. Its parser reads the file.
- * - `css`, `json` and `html`: opt-in, on files of that kind only, the rules of `@eslint/css`, `@eslint/json`, `@html-eslint/eslint-plugin`
- *   and `eslint-plugin-unicorn` that `docs/catalog-files.md` grounds, listed one by one. The plugins are optional peer dependencies,
+ * - `css`, `json`, `html` and `markdown`: opt-in, on files of that kind only, the rules of `@eslint/css`, `@eslint/json`,
+ *   `@html-eslint/eslint-plugin`, `@eslint/markdown` and `eslint-plugin-unicorn` that `docs/catalog-files.md` grounds, listed one by one. The plugins are optional peer dependencies,
  *   each loaded only when a config that needs it is read.
  */
 import eslintComments from "@eslint-community/eslint-plugin-eslint-comments";
@@ -50,11 +51,12 @@ import {
   ALL_FILES, BUILT_IN_RULES, JS_UNUSED_VARS, PLUGIN_PREFIX, pluginRules, pluginSettings, prefixed, prefixedOptions,
 SYNTAX_RULES, TEST_FILE_OFF, TEST_FILE_RULES, TEST_FILES, TS_FILES, TS_UNUSED_VARS, TYPE_CHECKED_OPTIONS,
   TYPE_CHECKED_RULES, TYPESCRIPT_BUILT_IN_RULES, TYPESCRIPT_ESLINT_RULES, TYPESCRIPT_RULES, } from "./configs.ts";
-import { css, html, json } from "./file-configs.ts";
+import { css, html, json, markdown } from "./file-configs.ts";
 import type { ConfigName, WithConfigs } from "./index.types.ts";
 import { oldestNodeOf } from "./lib/node-version.ts";
 import { ai, browser, jsdoc, node, nodeExtended, packageJson, react, reactExtended, typescriptExtended, typescriptExtendedTypeChecked } from "./opt-in-configs.ts";
 import plugin from "./plugin.ts";
+import { tanstackQuery } from "./query-config.ts";
 import { UNICORN_TEST_FILE_OFF, UNICORN_TYPE_CHECKED_RULES, unicornSettings } from "./unicorn-rules.ts";
 
 /** The rules of `docs/catalog.md`, on every file, with the test rules on test files. */
@@ -153,6 +155,10 @@ const configs: Record<ConfigName, Linter.Config[]> = {
   get "react-extended"() {
     return reactExtended();
   },
+  /** A getter, so `@tanstack/eslint-plugin-query` is loaded only by a project that reads `tanstack-query`. */
+  get "tanstack-query"() {
+    return tanstackQuery();
+  },
   /** A getter, so `eslint-plugin-jsdoc` is loaded only by a project that reads `jsdoc`. */
   get jsdoc() {
     return jsdoc();
@@ -172,6 +178,10 @@ const configs: Record<ConfigName, Linter.Config[]> = {
   /** A getter, so the plugins `html` needs are loaded only by a project that reads it. */
   get html() {
     return html();
+  },
+  /** A getter, so the plugin `markdown` needs is loaded only by a project that reads it. */
+  get markdown() {
+    return markdown();
   },
 };
 

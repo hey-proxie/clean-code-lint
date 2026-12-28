@@ -83,13 +83,13 @@ describe("the configs", () => {
     assert.deepEqual(plugin.configs.react.flatMap((entry) => Object.keys(entry.plugins ?? {})), [PLUGIN_PREFIX]);
   });
 
-  it("react-extended turns on the hooks rules on components and use* hook files, and the list-key rules on .jsx and .tsx only", () => {
+  it("react-extended turns on the hooks rules on components and use* hook files, and the list-key and fast refresh rules on .jsx and .tsx only", () => {
     const byFiles = plugin.configs["react-extended"].filter((entry) => entry.rules).map((entry) => [entry.files, entry.rules]);
     assert.deepEqual(byFiles, [
       [["**/*.{jsx,tsx}", "**/use*.{js,ts}"], { "react-hooks/rules-of-hooks": "error", "react-hooks/exhaustive-deps": "error" }],
-      [["**/*.{jsx,tsx}"], { "react/jsx-key": "error", "react/no-array-index-key": "error" }],
+      [["**/*.{jsx,tsx}"], { "react/jsx-key": "error", "react/no-array-index-key": "error", "react-refresh/only-export-components": ["error", { allowConstantExport: true }] }],
     ]);
-    assert.deepEqual(plugin.configs["react-extended"].flatMap((entry) => Object.keys(entry.plugins ?? {})), ["react-hooks", "react"]);
+    assert.deepEqual(plugin.configs["react-extended"].flatMap((entry) => Object.keys(entry.plugins ?? {})), ["react-hooks", "react", "react-refresh"]);
     assert.equal(plugin.configs["react-extended"], plugin.configs["react-extended"], "react-extended is built once, like the other configs");
   });
 
@@ -97,7 +97,7 @@ describe("the configs", () => {
     assert.deepEqual(oxlintReactExtended, {
       overrides: [
         { files: ["**/*.{jsx,tsx}", "**/use*.{js,ts}"], plugins: ["react"], rules: { "react/rules-of-hooks": "error", "react/exhaustive-deps": "error" } },
-        { files: ["**/*.{jsx,tsx}"], plugins: ["react"], rules: { "react/jsx-key": "error", "react/no-array-index-key": "error" } },
+        { files: ["**/*.{jsx,tsx}"], plugins: ["react"], rules: { "react/jsx-key": "error", "react/no-array-index-key": "error", "react/only-export-components": ["error", { allowConstantExport: true }] } },
       ],
     });
   });
