@@ -19,7 +19,7 @@ import { BASIC_TYPESCRIPT_RULES, OXLINT_CORE_NAMES, SHARED_BASIC_RULES, SHARED_T
 import { borrowedSettings } from "./borrowed-rules.ts";
 import {
   BUILT_IN_RULES, PLUGIN_PREFIX, pluginRules, pluginSettings, prefixed,
-PROMISE_RULES, SYNTAX_RULES, TEST_FILE_OFF, TEST_FILE_RULES, TEST_FILES, TS_FILES, TYPESCRIPT_BUILT_IN_RULES, TYPESCRIPT_EXTENDED_RULES,
+PROMISE_RULES, SYNTAX_RULES, TEST_FILE_LIMITS, TEST_FILE_RULES, TEST_FILES, TS_FILES, TYPESCRIPT_BUILT_IN_RULES, TYPESCRIPT_EXTENDED_RULES,
   TYPESCRIPT_RULES, UNUSED_PARAMETER_OPTIONS, } from "./configs.ts";
 import { PACKAGE_NAME } from "./lib/define-rule.ts";
 import { oldestNodeOf } from "./lib/node-version.ts";
@@ -74,7 +74,7 @@ export const recommended = {
     ...borrowedSettings(BORROWED_PREFIXES),
   },
   overrides: [
-    { files: TEST_FILES, rules: { ...TEST_FILE_OFF, ...pluginSettings("unicorn-js", UNICORN_TEST_FILE_OFF), ...prefixed(TEST_FILE_RULES) } },
+    { files: TEST_FILES, rules: { ...TEST_FILE_LIMITS, ...pluginSettings("unicorn-js", UNICORN_TEST_FILE_OFF), ...prefixed(TEST_FILE_RULES) } },
     { files: TS_FILES, rules: { ...SHARED_TYPESCRIPT_SETTINGS, ...BASIC_TYPESCRIPT_NATIVE } },
   ],
 };

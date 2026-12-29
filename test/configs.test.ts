@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { Linter } from "eslint";
+import { Linter } from "eslint";
 
 import { PLUGIN_PREFIX, SYNTAX_RULES, TEST_FILE_RULES, TYPE_CHECKED_RULES, TYPESCRIPT_RULES } from "../src/configs.ts";
 import plugin from "../src/index.ts";
@@ -37,8 +37,18 @@ describe("the configs", () => {
     assert.deepEqual(configured["max-params"], ["error", { max: 3, countThis: "never" }]);
     assert.deepEqual(configured["max-lines-per-function"], ["error", { max: 12, skipBlankLines: true, skipComments: true }]);
     assert.deepEqual(configured["max-depth"], ["error", { max: 2 }]);
-    assert.deepEqual(configured["max-lines"], ["error", { max: 200 }]);
+    assert.deepEqual(configured["max-lines"], ["error", { max: 300 }]);
     assert.deepEqual(configured["max-classes-per-file"], ["error", { max: 1 }]);
+  });
+
+  it("a program file may have 300 lines and a test file 500, under both linters", () => {
+    const linter = new Linter();
+    const isTooLong = (filename: string, lines: number): boolean =>
+      linter.verify("\n".repeat(lines), plugin.configs.recommended as Linter.Config[], { filename }).some(({ ruleId }) => ruleId === "max-lines");
+    assert.deepEqual([isTooLong("invoice.ts", 300), isTooLong("invoice.ts", 301)], [false, true]);
+    assert.deepEqual([isTooLong("invoice.test.ts", 500), isTooLong("invoice.test.ts", 501)], [false, true]);
+    assert.deepEqual(oxlintRecommended.rules["max-lines"], ["error", { max: 300 }]);
+    assert.deepEqual(oxlintRecommended.overrides[0].rules["max-lines"], ["error", { max: 500 }]);
   });
 
   it("the type-aware rules are in recommended-type-checked and not in recommended or the Oxlint config", () => {

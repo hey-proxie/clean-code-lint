@@ -24,7 +24,7 @@ Approving this pull request approves the items below. Each one is a choice the b
 2. **Thresholds we chose.** These are marked **Owner sign-off** in their entries and collected under [Thresholds we chose](#thresholds-we-chose).
 3. **Interpretations of a stated threshold, and other choices.** For example, how "indent level" maps to `max-depth`. Each is marked **Owner sign-off** in its entry:
    - interpretations: FN-01, FN-03, FN-04, FN-05 and CLS-01, collected in the second table under [Thresholds we chose](#thresholds-we-chose).
-   - choices: FP-03 (no `no-magic-numbers`), CMT-08 (no issue-key check), CMT-10 (`fixme`), NAM-06 (`I`), FH-03 (accumulators exempt, getOrCreate with a passed-in cache reported), FN-02 (large union switches reported), OBJ-01 (getOrCreate callers reported) and TST-01 (`max-lines-per-function` off in test files).
+   - choices: FP-03 (no `no-magic-numbers`), CMT-08 (no issue-key check), CMT-10 (`fixme`), NAM-06 (`I`), FH-03 (accumulators exempt, getOrCreate with a passed-in cache reported), FN-02 (large union switches reported), OBJ-01 (getOrCreate callers reported) and TST-01 (in test files, `max-lines-per-function` off and `max-lines` at 500).
 4. **Custom rules without an autofix.** Each is listed under [Custom rules with no autofix](#custom-rules-with-no-autofix) with its reason. Its rule doc will carry a "Why there is no autofix" section.
 5. **How the known failures of `@george2f/eslint-plugin-clean-code` are kept out.** See [Regression cases](#regression-cases). Some rules still report a getOrCreate, a fluent setter, a parameter object or a discriminated union in a stated case. Each one is listed there with the reason, for approval.
 6. **Rules that override another acceptance line on purpose.** Some fixes apply only when the whole change fits in one file (FH-01 and others; see [Partial fixes](#custom-rules-with-no-autofix)). For the cases outside that, "the fixed code no longer triggers the rule" does not hold: the rule reports and does not fix.
@@ -38,7 +38,7 @@ Approving this pull request approves the items below. Each one is a choice the b
 | `max-lines-per-function` | FN-01 | recommended | 12 lines (book, interpreted) | built-in: none |
 | `max-depth` | FN-03 | recommended | 2 (book, interpreted) | built-in: none |
 | `complexity` | FN-02 | recommended | 15 (owner sign-off) | built-in: none |
-| `max-lines` | FMT-01 | recommended | 200 (book) | built-in: none |
+| `max-lines` | FMT-01 | recommended | 300, 500 in test files | built-in: none |
 | `max-classes-per-file` | CLS-01 | recommended | 1 (book) | built-in: none |
 | `no-else-return` | CD-02 | recommended | `allowElseIf: false` | built-in fix |
 | `no-unneeded-ternary` | CD-01 | recommended | defaults | built-in fix |
@@ -468,8 +468,8 @@ The README will not say which projects this replaces. The pull request body reco
 - **Chapter:** 6 Formatting § Vertical Formatting. **bookCTX:** chunk 11
 - **Quote:** "It appears to be possible to build significant systems (at the time of this analysis, FitNesse was close to 50,000 lines) out of files that are typically 200 lines long, with an upper limit of 500. Although this should not be a hard-and-fast rule, it should be considered very desirable."
 - **Class:** built-in.
-- **Rule:** `max-lines` with `max: 200`.
-- **Threshold:** 200, the length the book calls typical. It was 500, the book's upper limit, until the owner chose the lower number on 2026-12-28. Blank lines and comments are counted, because the book measures file length.
+- **Rule:** `max-lines` with `max: 300`, and `max: 500` in test files.
+- **Threshold:** 300, chosen by the owner on 2026-12-29. It is between the length the book calls typical, 200, and its upper limit, 500, and it is also ESLint's own default. A test file is a list of cases, so it may reach the 500. Blank lines and comments are counted, because the book measures file length.
 - **Fix:** none (built-in).
 
 #### FMT-02 · Avoid protected variables
@@ -920,8 +920,8 @@ These rules apply to test files only. `recommended` scopes them with `files` glo
 
 - **Chapter:** 14 Testing Disciplines § Keeping Tests Clean; 15 Clean Tests § Dual Standard. **bookCTX:** chunks 23, 24
 - **Quote:** "The moral of the story is simple: Test code is just as important as production code. It is not a second-class citizen. It requires thought, design, and care. It must be kept as clean as production code."
-- **Class:** syntax, as a configuration rule. `recommended` applies every rule to test files too, with one exception.
-- **Exception, for owner sign-off:** in test files, `max-lines-per-function` is off. A `describe(() => { … })` callback is a group of tests, not a function in the book's sense, and four one-line tests already make it longer than 12 lines. ESLint cannot tell that callback apart from other functions, so the rule is turned off for the whole test file. The book measures tests by the Single Act Rule (TST-02), not by line count. Every other rule, `max-block-statements` and `complexity` included, still applies.
+- **Class:** syntax, as a configuration rule. `recommended` applies every rule to test files too, with two exceptions.
+- **Exceptions, for owner sign-off:** in test files, `max-lines` is 500, not 300, because a test file is a list of cases (FMT-01), and `max-lines-per-function` is off. A `describe(() => { … })` callback is a group of tests, not a function in the book's sense, and four one-line tests already make it longer than 12 lines. ESLint cannot tell that callback apart from other functions, so the rule is turned off for the whole test file. The book measures tests by the Single Act Rule (TST-02), not by line count. Every other rule, `max-block-statements` and `complexity` included, still applies.
 
 #### TST-02 · Arrange, Act, Assert; the Single Act Rule
 
@@ -1176,6 +1176,7 @@ These values are this catalog's choices. Approving the pull request approves the
 
 | Entry | Rule | Value | Reason |
 | --- | --- | --- | --- |
+| FMT-01 | `max-lines` | 300, and 500 in test files | The book calls 200 typical and 500 the upper limit. 300 is ESLint's default. |
 | FN-02 | `complexity` | 15 | The book gives no number for decision points. 15 is stricter than ESLint's default of 20, and equals the limit the adopting projects use today. |
 | CMT-06 | `no-journal-comments` | 3 dated lines | One or two dated lines are usually an "as of" note, not a change log. |
 | FH-03 | `no-param-reassign` | `acc` and `accumulator` exempt | A `reduce` accumulator is the callback's own value, not the caller's. |
