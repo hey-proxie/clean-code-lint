@@ -53,7 +53,7 @@ export default [...cleanCode.configs.recommended];
 
 In a project whose `package.json` does not say `"type": "module"`, name the file `eslint.config.mjs`.
 
-`recommended` applies to `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.mts`, `.cts` and `.tsx` files. Three rules apply to test files only: `*.test.*`, `*.spec.*` and files under `__tests__/`. Two rules are off in those files: `max-lines-per-function` and `unicorn/no-global-object-property-assignment`.
+`recommended` applies to `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.mts`, `.cts` and `.tsx` files. Three rules apply to test files only: `*.test.*`, `*.spec.*` and files under `__tests__/`. Two rules are off in those files: `max-lines-per-function` and `unicorn/no-global-object-property-assignment`. `max-lines` allows 500 lines there, not 300.
 
 ### With type information
 
@@ -440,7 +440,7 @@ export default [...recommended, ...css, ...json, ...html, ...markdown];
 
 ## Changing a rule
 
-Every rule is an `error`, and the thresholds are the defaults, with reasons in the [catalog](docs/catalog.md#thresholds-we-chose). To change one, add your own settings after `recommended`. A setting added this way applies to every file. In ESLint that includes test files, where `recommended` turns `max-lines-per-function` off, so to change that rule, give the entry a `files` or `ignores` of its own.
+Every rule is an `error`, and the thresholds are the defaults, with reasons in the [catalog](docs/catalog.md#thresholds-we-chose). To change one, add your own settings after `recommended`. A setting added this way applies to every file. In ESLint that includes test files, where `recommended` turns `max-lines-per-function` off and allows `max-lines` 500, so to change one of those rules, give the entry a `files` or `ignores` of its own.
 
 In ESLint:
 
@@ -716,7 +716,7 @@ Every rule comes from `@tanstack/eslint-plugin-query`, and is listed in the [cat
 | `max-lines-per-function` | 12, without blank lines and comments; off in test files | FN-01 |
 | `max-depth` | 2 | FN-03 |
 | `complexity` | 15 | FN-02 |
-| `max-lines` | 200 | FMT-01 |
+| `max-lines` | 300; 500 in test files | FMT-01 |
 | `max-classes-per-file` | 1 | CLS-01 |
 | `no-else-return` | `allowElseIf: false` | CD-02 |
 | `no-unneeded-ternary` | on | CD-01 |

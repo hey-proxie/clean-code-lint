@@ -4,6 +4,7 @@
  * are built from the same list. Every rule is `"error"` (the catalog's decision). Thresholds a source states are its values; the
  * others are the values the catalog's owner sign-off approved. A custom rule's threshold is its own default.
  */
+import type { Linter } from "eslint";
 
 /** The catalog entry each built-in rule comes from is in the doc comment on its entry. */
 export const BUILT_IN_RULES = {
@@ -15,8 +16,8 @@ export const BUILT_IN_RULES = {
   "max-depth": ["error", { max: 2 }],
   /** FN-02: owner sign-off */
   "complexity": ["error", { max: 15 }],
-  /** FMT-01: "typically 200 lines long" */
-  "max-lines": ["error", { max: 200 }],
+  /** FMT-01: between the book's "typically 200 lines long" and its "upper limit of 500" */
+  "max-lines": ["error", { max: 300 }],
   /** CLS-01: "a single module or class per source file" */
   "max-classes-per-file": ["error", { max: 1 }],
   /** CD-02 */
@@ -137,11 +138,11 @@ export const TYPESCRIPT_TYPE_CHECKED_RULES = ["no-floating-promises", "switch-ex
 const SOURCE_EXTENSIONS = "{js,mjs,cjs,jsx,ts,mts,cts,tsx}";
 export const ALL_FILES = [`**/*.${SOURCE_EXTENSIONS}`];
 export const TS_FILES = ["**/*.{ts,mts,cts,tsx}"];
-/** TST-01: the files the test rules apply to, and where `max-lines-per-function` is off. */
+/** TST-01: the files the test rules apply to, and where `TEST_FILE_LIMITS` holds. */
 export const TEST_FILES = [`**/*.{test,spec}.${SOURCE_EXTENSIONS}`, `**/__tests__/**/*.${SOURCE_EXTENSIONS}`];
 
-/** TST-01's one exception: a `describe` callback is a group of tests, not a function that does one thing. */
-export const TEST_FILE_OFF = { "max-lines-per-function": "off" } as const;
+/** TST-01's two exceptions. A `describe` callback is a group of tests, not a function that does one thing, and a test file is a list of cases, so it may reach the book's upper limit. */
+export const TEST_FILE_LIMITS = { "max-lines-per-function": "off", "max-lines": ["error", { max: 500 }] } satisfies Linter.RulesRecord;
 
 export const PLUGIN_PREFIX = "clean-code";
 

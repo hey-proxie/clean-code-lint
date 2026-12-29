@@ -49,7 +49,7 @@ import { BASIC_TYPESCRIPT_RULES, coreRules,ESLINT_ONLY_BASIC_RULES, ESLINT_ONLY_
 import { borrowedSettings } from "./borrowed-rules.ts";
 import {
   ALL_FILES, BUILT_IN_RULES, JS_UNUSED_VARS, PLUGIN_PREFIX, pluginRules, pluginSettings, prefixed, prefixedOptions,
-SYNTAX_RULES, TEST_FILE_OFF, TEST_FILE_RULES, TEST_FILES, TS_FILES, TS_UNUSED_VARS, TYPE_CHECKED_OPTIONS,
+SYNTAX_RULES, TEST_FILE_LIMITS, TEST_FILE_RULES, TEST_FILES, TS_FILES, TS_UNUSED_VARS, TYPE_CHECKED_OPTIONS,
   TYPE_CHECKED_RULES, TYPESCRIPT_BUILT_IN_RULES, TYPESCRIPT_ESLINT_RULES, TYPESCRIPT_RULES, } from "./configs.ts";
 import { css, html, json, markdown } from "./file-configs.ts";
 import type { ConfigName, WithConfigs } from "./index.types.ts";
@@ -77,7 +77,7 @@ const core: Linter.Config[] = [
       ...SHARED_TYPESCRIPT_SETTINGS, ...coreRules(ESLINT_ONLY_COMPILER_RULES, "off"), ...TS_UNUSED_VARS, ...pluginSettings("@typescript-eslint", BASIC_TYPESCRIPT_RULES),
     } as unknown as Linter.RulesRecord,
   },
-  { name: `${PLUGIN_PREFIX}/recommended/tests`, files: TEST_FILES, rules: { ...TEST_FILE_OFF, ...prefixed(TEST_FILE_RULES) } },
+  { name: `${PLUGIN_PREFIX}/recommended/tests`, files: TEST_FILES, rules: { ...TEST_FILE_LIMITS, ...prefixed(TEST_FILE_RULES) } },
 ];
 
 const typescript: Linter.Config[] = [
