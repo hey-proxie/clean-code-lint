@@ -17,7 +17,7 @@ A file with one main export, when no word of the file's name, or of the director
 
 It does not report:
 
-- a file with several exports, unless `severalExports` is on;
+- a file with several exports, unless `severalExports` is on: `export const { parse, print } = tools;` counts as two;
 - a file with no exports of its own, or that passes on another module's;
 - a file whose one export is `main` or a constant such as `REPO`;
 - `index`, `main`, `cli`, `bin`, `server` and `setup` files;

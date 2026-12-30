@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import type { Rule } from "eslint";
+import type { Rule, SourceCode } from "eslint";
 
 import { asTs, type TSESTree } from "../../lib/ast.ts";
 import { defineRule } from "../../lib/define-rule.ts";
@@ -20,19 +20,19 @@ const FIXTURES = /(?:^|[-_])fixtures?_*$/;
 /** How many letters two words must share at their start to be forms of one word: `parse` and `parser`, `summary` and `summarize`. */
 const SHARED_START = 4;
 
-/** What a module of `body` exports that is declared in it, leaving out what it only passes on from other modules. */
-function ownExports(body: TSESTree.ProgramStatement[]): OwnExport[] {
+/** What a module of `body`, read from `sourceCode`, exports that is declared in it, leaving out what it only passes on from other modules. */
+function ownExports(body: TSESTree.ProgramStatement[], sourceCode: SourceCode): OwnExport[] {
   return body.flatMap((statement) => {
     if (statement.type === "ExportDefaultDeclaration") return defaultName(statement.declaration).map((name) => ({ name, isType: false }));
     if (statement.type !== "ExportNamedDeclaration" || statement.source) return [];
-    return statement.declaration ? declaredExports(statement.declaration) : statement.specifiers.map((specifier) => listedExport(specifier, statement));
+    return statement.declaration ? declaredExports(statement.declaration, sourceCode) : statement.specifiers.map((specifier) => listedExport(specifier, statement));
   });
 }
 
-/** The exports of `declaration`, written after `export`. */
-function declaredExports(declaration: TSESTree.NamedExportDeclarations): OwnExport[] {
+/** The exports of `declaration`, written after `export` in `sourceCode`. */
+function declaredExports(declaration: TSESTree.NamedExportDeclarations, sourceCode: SourceCode): OwnExport[] {
   const isType = declaration.type === "TSInterfaceDeclaration" || declaration.type === "TSTypeAliasDeclaration";
-  return declaredNames(declaration).map((name) => ({ name, isType }));
+  return declaredNames(declaration, sourceCode).map((name) => ({ name, isType }));
 }
 
 /** The export `specifier` of `list` names. Either can say that it is a type: `export { type Row }`, `export type { Row }`. */
@@ -45,9 +45,10 @@ function defaultName(declaration: TSESTree.ExportDefaultDeclaration["declaration
   return "id" in declaration && declaration.id?.type === "Identifier" ? [declaration.id.name] : [];
 }
 
-function declaredNames(declaration: TSESTree.NamedExportDeclarations): string[] {
-  const ids = declaration.type === "VariableDeclaration" ? declaration.declarations.map((variable) => variable.id) : ["id" in declaration ? declaration.id : null];
-  return ids.flatMap((id) => (id?.type === "Identifier" ? id.name : []));
+/** The names `declaration` declares in `sourceCode`, those of a pattern too: `const { parse, print: show } = …` declares `parse` and `show`. */
+function declaredNames(declaration: TSESTree.NamedExportDeclarations, sourceCode: SourceCode): string[] {
+  if (declaration.type === "VariableDeclaration") return sourceCode.getDeclaredVariables(declaration as Rule.Node).map((variable) => variable.name);
+  return "id" in declaration && declaration.id?.type === "Identifier" ? [declaration.id.name] : [];
 }
 
 function exportedName(exported: TSESTree.Identifier | TSESTree.StringLiteral): string {
@@ -81,7 +82,7 @@ export default defineRule<Options>({
     return {
       Program(node) {
         const { body } = asTs<TSESTree.Program>(node);
-        const exports = ownExports(body);
+        const exports = ownExports(body, context.sourceCode);
         const isChecked = severalExports || hasOneMainExport(body, exports);
         if (isChecked && exports.length > 0) reportUnrelatedName(context, exports);
       },
