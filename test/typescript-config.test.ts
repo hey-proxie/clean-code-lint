@@ -45,6 +45,7 @@ function typescriptExpected(): Record<string, string[]> {
     "src/express.ts": ["clean-code/ts-no-module-augmentation"],
     "src/invoice.ts": ["clean-code/ts-types-in-types-file"],
     "src/legacy.ts": ["clean-code/ts-no-amd-dependency"],
+    "src/roster.types.ts": ["clean-code/ts-no-nullable-type-alias"],
     "src/ticket.ts": ["clean-code/ts-no-null-and-undefined"],
   };
 }
@@ -107,7 +108,7 @@ console.log(JSON.stringify({ lengths, typescriptLint, extendedLint }));
 }
 
 describe("the typescript config", () => {
-  it("ESLint: the README's typescript setup reports the definite assignment, the amd-dependency, the augmentation, the inline type, the type with null and undefined, and == null", async () => {
+  it("ESLint: the README's typescript setup reports the definite assignment, the amd-dependency, the augmentation, the inline type, the type with null and undefined, the exported type that may be null, and == null", async () => {
     const reports = await onFixtures(FIXTURES, runEslintWithConfigFile, { eslintConfig: readmeBlock("eslint-typescript") });
     assertNoParseErrors(reports);
     assert.deepEqual(typescriptReports(reports), typescriptExpected());
@@ -129,6 +130,7 @@ describe("the typescript config", () => {
         ["clean-code/ts-no-definite-assignment-assertion", 2],
         ["clean-code/ts-no-module-augmentation", 3],
         ["clean-code/ts-no-null-and-undefined", 1],
+        ["clean-code/ts-no-nullable-type-alias", 2],
         ["clean-code/ts-types-in-types-file", 1],
       ]);
       assertErrorsWithoutFixOrSuggestion(messages);

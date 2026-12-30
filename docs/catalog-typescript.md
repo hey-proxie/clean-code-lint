@@ -60,6 +60,7 @@ Approving this pull request approves the items below.
 | `ts-no-module-augmentation` | TS-15 | typescript | syntax | no fix |
 | `ts-types-in-types-file` | TS-17 | typescript | syntax | no fix |
 | `ts-no-null-and-undefined` | TS-18 | typescript | syntax | no fix |
+| `ts-no-nullable-type-alias` | TS-19 | typescript | syntax | no fix |
 | `@typescript-eslint/switch-exhaustiveness-check` | TS-16 | typescript-extended-type-checked | third-party | none |
 
 ## Entries
@@ -217,6 +218,17 @@ Approving this pull request approves the items below.
 - **Does not report:** a type with one of the two; a `null` further inside the type, as in `labels?: (string | null)[]`; a type that gets the second one from a named type, which only type information shows; `Partial<Row>` of a named type. In atomaut 347 of those have a field that allows `null` (measured on 2026-12-30), 269 of them in tests: they are changes and overrides, where a field left out and `null` say different things.
 - **Where both are meant:** a change to a record, where a field left out keeps its value and `null` clears it. A named union says that better (`{ kind: "keep" } | { kind: "clear" }`). Where the shape is given from outside, as in an API's request, an `eslint-disable-next-line` directive with the reason is right.
 - **Fix:** no fix. Which of the two to keep depends on where the value comes from.
+
+#### TS-19 · Name the empty case of an exported type
+
+- **Source:** a defect measured in [hey-proxie/atomaut](https://github.com/hey-proxie/atomaut) on 2026-12-30, not a book ([ADR 0005](adr/0005-scoped-name-and-reasons-in-our-own-words.md)). 76 of its exported types are a union with `null` or `undefined`, and most need a comment to say what that stands for: `AgentRoster = AgentRow[] | null` is null "when the roster cannot be read", and `LocalVerdict = "convinced" | "not convinced" | null` when the reviewer could not run or gave no verdict. The owner asked for the rule.
+- **Class:** syntax.
+- **Rule:** `ts-no-nullable-type-alias`.
+- **Reports:** a `type` that other files can import, exported where it is declared or in a list, whose own type is a union with `null` or `undefined`.
+- **Does not report:** `Agent | null` where a value is declared, taken or answered, since a reader sees it there; a field, an item or an answer inside the type that may be `null`; a type that stays in its file; `type Nothing = null`; a `null` that comes from another named type, which only type information shows.
+- **With TS-18:** a type with both empty values breaks both rules, and a name for each case settles both.
+- **Existing rules (checked 2026-12-30):** none that fits. `no-new-null` of `@rushstack/eslint-plugin` reports `null` in every type another file can use, fields and parameters included, and not `undefined`. typescript-eslint's `no-type-alias` is deprecated, and is about aliases as such.
+- **Fix:** no fix. What the empty case is called depends on what it means.
 
 ## Conflicts with `recommended` and `ai`
 

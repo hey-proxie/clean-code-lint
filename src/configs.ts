@@ -114,7 +114,7 @@ export const TYPE_CHECKED_OPTIONS = { "no-command-query-mix": ["error", { checkM
  * `docs/catalog-typescript.md`. It applies to `ALL_FILES`, and adds no peer
  * dependency: its third-party rules are in the `-extended` configs only.
  */
-export const TYPESCRIPT_RULES = ["ts-no-amd-dependency", "ts-no-definite-assignment-assertion", "ts-no-module-augmentation", "ts-no-null-and-undefined", "ts-types-in-types-file"] as const;
+export const TYPESCRIPT_RULES = ["ts-no-amd-dependency", "ts-no-definite-assignment-assertion", "ts-no-module-augmentation", "ts-no-null-and-undefined", "ts-no-nullable-type-alias", "ts-types-in-types-file"] as const;
 
 /** TS-06: ESLint core's `eqeqeq`, which Oxlint also runs natively. `"always"` reports `x == null` too (owner sign-off). */
 export const TYPESCRIPT_BUILT_IN_RULES = { eqeqeq: ["error", "always"] } as const;

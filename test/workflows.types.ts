@@ -1,4 +1,4 @@
-export type Trigger = { types?: string[]; branches?: string[] } | null;
+export type Trigger = { types?: string[]; branches?: string[] };
 
 export type Step = { run?: string; uses?: string; with?: { identity?: string } };
 
@@ -6,7 +6,7 @@ export type Concurrency = { group?: string; "cancel-in-progress"?: boolean };
 
 export type Job = { if?: string; permissions?: Record<string, string>; concurrency?: Concurrency; steps?: Step[] };
 
-export type Workflow = { on?: Record<string, Trigger>; jobs?: Record<string, Job> };
+export type Workflow = { on?: Record<string, Trigger | null>; jobs?: Record<string, Job> };
 
 export type Policy = { subject_pattern: string; claim_pattern: Record<string, string>; permissions: Record<string, string> };
 
