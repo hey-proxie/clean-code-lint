@@ -14,13 +14,16 @@ With both, every reader has to check for two empty values and guess whether they
 ## What it reports
 
 - a union that has both, `string | null | undefined`;
-- a parameter, field or property marked `?` whose type allows `null`, `body?: string | null`, because `?` already allows `undefined`.
+- a parameter, field or property marked `?` whose type allows `null`, `body?: string | null`, because `?` already allows `undefined`;
+- a mapped type marked `?` whose type allows `null`, `{ [K in Name]?: string | null }`;
+- a field that allows `null` in an object type written inside `Partial<…>`, `Partial<{ body: string | null }>`, because `Partial` marks it `?`.
 
 It does not report:
 
 - a type with only one of the two;
 - a `null` further inside the type, as in `labels?: (string | null)[]`;
 - an optional method that answers `null`, as in `read?(url: string): string | null`, where the `?` is about the method and not its answer;
+- a named type inside `Partial<…>`, as in `Partial<Row>`, which is how a change to a record or the defaults of a test are written: left out means "as it was" and `null` means "none";
 - a second empty value that comes from a named type, which only type information shows.
 
 ## Examples
