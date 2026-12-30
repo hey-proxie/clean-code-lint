@@ -58,6 +58,7 @@ import tsNoAmdDependency from "./typescript/ts-no-amd-dependency.ts";
 import tsNoDefiniteAssignmentAssertion from "./typescript/ts-no-definite-assignment-assertion.ts";
 import tsNoModuleAugmentation from "./typescript/ts-no-module-augmentation.ts";
 import tsNoNullAndUndefined from "./typescript/ts-no-null-and-undefined.ts";
+import tsNoNullableTypeAlias from "./typescript/ts-no-nullable-type-alias.ts";
 import tsTypesInTypesFile from "./typescript/ts-types-in-types-file.ts";
 
 export const rules: Record<string, CleanCodeRule> = {
@@ -119,5 +120,6 @@ export const rules: Record<string, CleanCodeRule> = {
   "ts-no-definite-assignment-assertion": tsNoDefiniteAssignmentAssertion,
   "ts-no-module-augmentation": tsNoModuleAugmentation,
   "ts-no-null-and-undefined": tsNoNullAndUndefined,
+  "ts-no-nullable-type-alias": tsNoNullableTypeAlias,
   "ts-types-in-types-file": tsTypesInTypesFile,
 };

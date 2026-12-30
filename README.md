@@ -591,6 +591,7 @@ Each plugin comes with this package. The [catalog](docs/catalog-basics.md#entrie
 | [`ts-no-definite-assignment-assertion`](docs/rules/typescript/ts-no-definite-assignment-assertion.md) | Assign a variable or a class field where it is declared, instead of asserting with `!` that it will be. | no |
 | [`ts-no-module-augmentation`](docs/rules/typescript/ts-no-module-augmentation.md) | Wrap a module and export the wrapper, instead of augmenting the module with `declare module "…"`. | no |
 | [`ts-no-null-and-undefined`](docs/rules/typescript/ts-no-null-and-undefined.md) | Let a type say "nothing" in one way: with `null` or with `undefined`, not with both. | no |
+| [`ts-no-nullable-type-alias`](docs/rules/typescript/ts-no-nullable-type-alias.md) | Give the empty case of an exported type a name, instead of `null` or `undefined`. | no |
 | [`ts-types-in-types-file`](docs/rules/typescript/ts-types-in-types-file.md) | Define a type in a types file (`invoice.types.ts`, `index.types.ts` or a shared `types/`), and import it where it is used. | no |
 
 `typescript` also turns on ESLint's `eqeqeq`, as `["error", "always"]`, from TS-06; Oxlint runs it natively under the same name.
