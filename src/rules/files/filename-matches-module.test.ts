@@ -17,7 +17,7 @@ runRuleTests("filename-matches-module", rule, {
     allowed("src/retry-queue.ts", "const drain = 1, queue = 2;\nexport { drain, queue };"),
     allowed("src/table.ts", "export const COLUMNS = 3, tableWidth = 80;"),
     ...["src/index.ts", "src/main.ts", "src/cli.ts", "src/table.test.ts", "rslib.config.ts", "src/table-fixture.ts", "src/table-harness.ts"].map((filename) => allowed(filename, parseLedger)),
-    ...["const width = 80;", "", 'export { parseLedger } from "./ledger.ts";', 'export * from "./ledger.ts";', "export default () => 1;", "export const { width } = size;"].map((code) => allowed("src/table.ts", code)),
+    ...["const width = 80;", "", 'export { parseLedger } from "./ledger.ts";', 'export * from "./ledger.ts";', "export default () => 1;", "export const { tableWidth } = size;", "export const { width, height } = size;", "export const { width } = size;\nexport const height = 2;", "export const [width, height] = size;", "export const { a: { width }, ...rest } = size;"].map((code) => allowed("src/table.ts", code)),
     allowed("src/table.d.ts", "export declare function parseLedger(): void;"),
     ...["export function parse() {}\nexport function print() {}", "export const REPO = 1;", "export function main() {}", "export interface Ledger {}", 'export function parse() {}\nexport * from "./ledger.ts";'].map((code) => allowed("src/table.ts", code)),
     ...["test/fixtures/table.ts", "src/__fixtures__/table.ts", "scripts/isolation-fixtures/table.ts"].map((filename) => allowed(filename, parseLedger)),
@@ -27,7 +27,7 @@ runRuleTests("filename-matches-module", rule, {
   invalid: [
     ...[
       parseLedger, "export class Ledger {}", "export const ledger = 1;", "const ledger = 1;\nexport { ledger };", "const ledger = 1;\nexport default ledger;",
-      "export default function parseLedger() {}", "const table = 1;\nexport { table as ledger };", 'const ledger = 1;\nexport { ledger as "big ledger" };',
+      "export default function parseLedger() {}", "export const { ledger } = books;", "export const { table: ledger = 1 } = books;", "const table = 1;\nexport { table as ledger };", 'const ledger = 1;\nexport { ledger as "big ledger" };',
     ].map((code) => reported(code)),
     { name: "names the file and its first three exports", code: "export const a = 1, b = 2, c = 3, d = 4;", filename: "src/table.ts", options: [{ severalExports: true }], output: null, errors: [{ messageId: "unrelated", data: { name: "table.ts", exports: "`a`, `b`, `c`" } }] },
     ...["export { type Row, parseLedger };", "export { parseLedger };\nexport type { Row };"].map((list) => reported(`interface Row {}\nfunction parseLedger() {}\n${list}`)),
