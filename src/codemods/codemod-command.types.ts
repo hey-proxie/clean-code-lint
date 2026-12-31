@@ -9,6 +9,8 @@ export interface CodemodRequest {
   readonly nameInlineTypes: boolean;
   /** The file that exports `compareCodeUnits`. */
   readonly compareFile?: string;
+  /** Globs of the files to leave alone. */
+  readonly except: readonly string[];
   readonly isDryRun: boolean;
 }
 
@@ -16,7 +18,7 @@ export interface CodemodRequest {
 export interface CodemodResult {
   /** How many types or names it changed. */
   readonly count: number;
-  /** The files left as they were, since the change would cause a type error in them. */
+  /** The files left as they were, since the change would cause a type error in them or needs a person. */
   readonly undone: readonly string[];
 }
 
