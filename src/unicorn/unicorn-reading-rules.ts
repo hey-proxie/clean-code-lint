@@ -26,6 +26,7 @@ export const UNICORN_READING_RULES = {
     "no-duplicate-if-branches",
     "no-lonely-if",
     "no-useless-continue",
+    "no-useless-else",
     "no-useless-switch-case",
   ],
   /** Conditions are positive and simple */
@@ -53,6 +54,7 @@ export const UNICORN_READING_RULES = {
     "prefer-minimal-ternary",
     "prefer-simple-condition-first",
     "prefer-simplified-conditions",
+    "prefer-switch",
   ],
   /** Declare intent when working with collections */
   "EXT-04": [
@@ -120,6 +122,7 @@ export const UNICORN_READING_RULES = {
     "no-global-object-property-assignment",
     "no-immediate-mutation",
     "no-loop-iterable-mutation",
+    "no-process-exit",
     "no-return-array-push",
     "no-this-assignment",
     "no-this-outside-of-class",

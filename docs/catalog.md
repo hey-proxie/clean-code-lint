@@ -40,7 +40,6 @@ Approving this pull request approves the items below. Each one is a choice the b
 | `complexity` | FN-02 | recommended | 15 (owner sign-off) | built-in: none |
 | `max-lines` | FMT-01 | recommended | 300, 500 in test files | built-in: none |
 | `max-classes-per-file` | CLS-01 | recommended | 1 (book) | built-in: none |
-| `no-else-return` | CD-02 | recommended | `allowElseIf: false` | built-in fix |
 | `no-unneeded-ternary` | CD-01 | recommended | defaults | built-in fix |
 | `no-labels` | FH-12 | recommended | none | built-in: none |
 | `no-warning-comments` | CMT-10 | recommended | terms `todo`, `fixme` (owner sign-off) | built-in: none |
@@ -544,7 +543,7 @@ The README will not say which projects this replaces. The pull request body reco
 
 - **Chapter:** 6 Formatting § Conceptual Affinity, applied to files: things that belong together are kept together, and apart from the rest. The limit is this package's own, not the book's.
 - **Class:** syntax. It also reads the names of the files beside the linted one.
-- **Rule:** `max-files-per-directory`. It reports a directory with more than 20 code files directly in it, once, on the first of them. Tests, fixtures, stories, types files (`.types.ts`), declarations and configuration files do not count.
+- **Rule:** `max-files-per-directory`. It reports a directory with more than 20 code files directly in it, once, on the first of them. Tests, what tests share (`.test.support.ts`), fixtures, stories, types files (`.types.ts`), declarations and configuration files do not count.
 - **Threshold:** 20 files, **owner sign-off**: about one screen of a file tree.
 - **Existing rules (checked 2026-12-23):** none found. `eslint-plugin-project-structure` limits how deep folders nest and how long paths are, and `eslint-plugin-check-file` checks how folders are named; neither counts files. ESLint, Oxlint, `eslint-plugin-unicorn` and `eslint-plugin-sonarjs` have no such rule either.
 - **Fix:** none. Moving a file breaks the imports in other files, and which files belong together is a decision about the design.
@@ -999,9 +998,9 @@ These rules apply to test files only. `recommended` scopes them with `files` glo
 
 - **Chapter:** 21 Continuous Design § Unnecessary Else. **bookCTX:** chunk 30
 - **Quote:** "we should at least have the decency to not include the unnecessary `else` keyword. An early return suffices:"
-- **Class:** built-in.
-- **Rule:** `no-else-return` with `allowElseIf: false`.
-- **Fix:** built-in.
+- **Class:** built-in, in `eslint-plugin-unicorn`.
+- **Rule:** `unicorn/no-useless-else`, listed under EXT-02 of [`docs/catalog-unicorn.md`](catalog-unicorn.md). It reports an `else` after `return`, and also after `throw`, `break`, `continue` and `process.exit()`, which ESLint's own `no-else-return` does not.
+- **Fix:** the plugin's own.
 
 #### CD-03 · Braces on a single-statement `if` are optional
 

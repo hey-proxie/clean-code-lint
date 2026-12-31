@@ -21,15 +21,18 @@ const EXPECTED: Record<string, string[]> = {
   "src/builtins.ts": ["prefer-structured-clone"],
   "src/conditions.ts": ["no-negated-condition"],
   "src/effects.ts": ["no-array-sort"],
-  "src/errors.ts": ["error-message"],
+  "src/errors.ts": ["custom-error-definition", "error-message"],
+  "src/exits.ts": ["no-process-exit"],
   "src/functions.ts": ["no-object-as-default-parameter"],
   "src/guard.ts": ["prefer-early-return"],
+  "src/kinds.ts": ["prefer-switch"],
   "src/loops.ts": ["no-for-loop"],
   "src/mistakes.ts": ["no-unsafe-string-replacement"],
   "src/names.ts": ["name-replacements"],
   "src/needless.ts": ["no-unused-builtin-method-return", "no-useless-coercion"],
   "src/promises.ts": ["no-await-in-promise-methods"],
   "src/style.ts": ["no-zero-fractions", "switch-case-braces"],
+  "src/thrown.ts": ["no-useless-else"],
 };
 
 function expectedAs(prefix: string): Record<string, string[]> {
@@ -87,7 +90,7 @@ describe("the rules of eslint-plugin-unicorn in recommended", () => {
     const expected = nativeUnicornDefaults().filter((name) => Object.hasOwn(UNICORN_SETTINGS, name)).toSorted(compareCodeUnits);
     assert.ok(expected.length > 0, "Oxlint listed no native default");
     assert.deepEqual([...OXLINT_NATIVE_DEFAULTS].toSorted(compareCodeUnits), expected);
-    const off = Object.entries(oxlintRecommended.rules).filter(([, setting]) => setting === "off").map(([name]) => name);
+    const off = Object.entries(oxlintRecommended.rules).filter(([name, setting]) => setting === "off" && name.startsWith("unicorn/")).map(([name]) => name);
     assert.deepEqual(off.toSorted(compareCodeUnits), expected.map((name) => `unicorn/${name}`));
   });
 

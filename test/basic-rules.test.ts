@@ -25,6 +25,8 @@ function listedRules(): string[] {
 /** The rule each fixture file breaks. `clean.ts` imports a value and a type from one module, which is two statements on purpose. */
 const EXPECTED = {
   "src/anything.ts": ["@typescript-eslint/no-explicit-any"],
+  "src/circle/order.ts": ["import-x/no-cycle"],
+  "src/circle/row.ts": ["import-x/no-cycle"],
   "src/compiler.ts": ["@typescript-eslint/ban-ts-comment"],
   "src/duplicate-key.js": ["no-dupe-keys"],
   "src/errors.js": ["preserve-caught-error"],
@@ -35,7 +37,7 @@ const EXPECTED = {
   "src/unsorted.ts": ["simple-import-sort/imports"],
 };
 /** The rules the fixtures are about, by either linter's name for them. */
-const SAMPLED = /no-explicit-any|ban-ts-comment|no-dupe-keys|preserve-caught-error|no-duplicate-imports|no-non-null-assertion|extensions$|require-description|simple-import-sort/;
+const SAMPLED = /no-explicit-any|ban-ts-comment|no-dupe-keys|preserve-caught-error|no-duplicate-imports|no-non-null-assertion|extensions$|no-cycle$|require-description|simple-import-sort/;
 
 describe("the basic rules", () => {
   it("ESLint and Oxlint: the README's setup reports the same samples, and nothing in clean.ts", async () => {

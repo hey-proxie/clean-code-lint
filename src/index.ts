@@ -46,7 +46,7 @@ import unicorn from "eslint-plugin-unicorn";
 import tseslint from "typescript-eslint";
 
 import { BASIC_TYPESCRIPT_RULES, coreRules,ESLINT_ONLY_BASIC_RULES, ESLINT_ONLY_COMPILER_RULES, SHARED_BASIC_RULES, SHARED_TYPESCRIPT_SETTINGS } from "./basic-rules.ts";
-import { borrowedSettings } from "./borrowed-rules.ts";
+import { borrowedSettings, IMPORT_PATH_SETTINGS } from "./borrowed-rules.ts";
 import {
   ALL_FILES, BUILT_IN_RULES, JS_UNUSED_VARS, PLUGIN_PREFIX, pluginRules, pluginSettings, prefixed, prefixedOptions,
 SYNTAX_RULES, TEST_FILE_LIMITS, TEST_FILE_RULES, TEST_FILES, TS_FILES, TS_UNUSED_VARS, TYPE_CHECKED_OPTIONS,
@@ -110,11 +110,12 @@ const unicornTestEntry: Linter.Config = {
   rules: pluginSettings("unicorn", UNICORN_TEST_FILE_OFF) as Linter.RulesRecord,
 };
 
-/** BAS-13 to BAS-15 on every file, from the small plugins this package brings. */
+/** BAS-13 to BAS-16 on every file, from the small plugins this package brings. */
 const borrowedEntry: Linter.Config = {
   name: `${PLUGIN_PREFIX}/recommended/borrowed`,
   files: ALL_FILES,
   plugins: { "simple-import-sort": importSort, "import-x": importPath as unknown as ESLint.Plugin, "@eslint-community/eslint-comments": eslintComments },
+  settings: IMPORT_PATH_SETTINGS,
   rules: borrowedSettings() as Linter.RulesRecord,
 };
 

@@ -80,6 +80,7 @@ const ESLINT_PREFIXES: Record<string, string> = {
   "typescript-eslint": "@typescript-eslint",
   typescript: "@typescript-eslint",
   "import-x-js": "import-x",
+  import: "import-x",
   "eslint-comments-js": "@eslint-community/eslint-comments",
   "tanstack-query": "@tanstack/query",
 };

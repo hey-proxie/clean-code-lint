@@ -91,7 +91,7 @@ describe("the README", () => {
     const listed = readmeTable("In `recommended`, from other plugins").map((row) => row.name);
     assert.deepEqual(listed, Object.keys(borrowedSettings()));
     for (const name of listed) assert.ok(Object.hasOwn(rulesOf(plugin.configs.recommended), name), name);
-    const oxlintNames = Object.keys(oxlintRecommended.rules).filter((name) => /^(simple-import-sort|import-x-js|eslint-comments-js)\//.test(name));
+    const oxlintNames = Object.keys(oxlintRecommended.rules).filter((name) => /^(simple-import-sort|import-x-js|eslint-comments-js)\/|^import\/no-cycle$/.test(name));
     for (const name of oxlintNames) assert.ok(readme.includes(`| \`${name}\` | BAS-`), name);
     assert.equal(oxlintNames.length, listed.length);
   });

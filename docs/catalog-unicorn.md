@@ -4,9 +4,9 @@ This catalog is the specification for the part of `recommended` that comes from 
 
 **The test for each rule is which principle it protects**, not how many reports it makes. Many of these principles are in [`docs/catalog.md`](catalog.md) as "not lintable" as a whole: no linter can tell whether a name reveals its intent. These rules check a part of one that can be seen in the code, such as an abbreviation in a name.
 
-`eslint-plugin-unicorn` 81.0.2 has 386 rules, and this catalog places every one: 281 are always on in `recommended`, 1 is on only [with type information](#with-type-information), 10 are on [for newer Node versions](#for-newer-node-versions), 40 are [left out, with the reason](#left-out), and 54 [belong to another language or runtime](#for-other-configs). A test fails when a new version of the plugin adds a rule that is not placed here.
+`eslint-plugin-unicorn` 81.0.2 has 386 rules, and this catalog places every one: 289 are always on in `recommended`, 1 is on only [with type information](#with-type-information), 10 are on [for newer Node versions](#for-newer-node-versions), 32 are [left out, with the reason](#left-out), and 54 [belong to another language or runtime](#for-other-configs). A test fails when a new version of the plugin adds a rule that is not placed here.
 
-Every rule is set to `error` with its default options, except the four under [Settings](#settings) and the one that is off in test files (EXT-05). The plugin's own fixes apply under `--fix`. This package's promise that a fix keeps behaviour unchanged covers its own rules; it does not cover these, so read the diff after a fix.
+Every rule is set to `error` with its default options, except the five under [Settings](#settings) and the one that is off in test files (EXT-05). The plugin's own fixes apply under `--fix`. This package's promise that a fix keeps behaviour unchanged covers its own rules; it does not cover these, so read the diff after a fix.
 
 ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its native copy, which has only some of the rules, so there the same plugin loads through `jsPlugins` as `unicorn-js/<name>`, with every rule.
 
@@ -15,16 +15,16 @@ ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its nativ
 | Entry | Principle | Entries of `catalog.md` | Rules |
 | --- | --- | --- | --- |
 | EXT-01 | Names say what they mean | NAM-01, NAM-12, NAM-14, NAM-15, NAM-16 | 8 |
-| EXT-02 | Return early and keep the main path flat | FN-03, FN-05, CD-02, FMT-05 | 14 |
-| EXT-03 | Conditions are positive and simple | ONE-04, CD-01, FP-02 | 23 |
+| EXT-02 | Return early and keep the main path flat | FN-03, FN-05, CD-02, FMT-05 | 15 |
+| EXT-03 | Conditions are positive and simple | ONE-04, CD-01, FP-02 | 24 |
 | EXT-04 | Declare intent when working with collections | CD-04, CD-06 | 52 |
-| EXT-05 | No hidden side effects | FH-02, FH-04, FH-11, HRM-02 | 14 |
-| EXT-06 | Functions ask for little and do one thing | FN-04, FN-06, NAM-22 | 8 |
-| EXT-07 | Errors keep their meaning | FH-05, FH-07, FH-08 | 7 |
+| EXT-05 | No hidden side effects | FH-02, FH-04, FH-11, HRM-02 | 15 |
+| EXT-06 | Functions ask for little and do one thing | FN-04, FN-06, NAM-22 | 9 |
+| EXT-07 | Errors keep their meaning | FH-05, FH-07, FH-08 | 9 |
 | EXT-08 | Asynchronous code reads top to bottom | CD-06 | 16 |
-| EXT-09 | No dead or needless code | HRM-01, CD-06, FP-06 | 33 |
+| EXT-09 | No dead or needless code | HRM-01, CD-06, FP-06 | 34 |
 | EXT-10 | Use the language's own words | CD-06, FP-02, FP-03 | 50 |
-| EXT-11 | Code does what it appears to do | — | 37 |
+| EXT-11 | Code does what it appears to do | — | 38 |
 | EXT-12 | One way to write it | FMT-08 | 19 |
 
 ## Entries
@@ -65,6 +65,7 @@ ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its nativ
 | `unicorn/no-duplicate-if-branches` | Disallow duplicate adjacent branches in if chains. |
 | `unicorn/no-lonely-if` | Disallow `if` statements as the only statement in `if` blocks without `else`. |
 | `unicorn/no-useless-continue` | Disallow useless `continue` statements. |
+| `unicorn/no-useless-else` | Disallow `else` after a statement that exits. |
 | `unicorn/no-useless-switch-case` | Disallow useless case in switch statements. |
 
 ### EXT-03 · Conditions are positive and simple
@@ -97,6 +98,7 @@ ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its nativ
 | `unicorn/prefer-minimal-ternary` | Prefer moving ternaries into the minimal varying part of an expression. |
 | `unicorn/prefer-simple-condition-first` | Prefer simple conditions first in logical expressions. |
 | `unicorn/prefer-simplified-conditions` | Prefer simplified conditions. |
+| `unicorn/prefer-switch` | Prefer `switch` over multiple `else-if`: three or more that compare one value. |
 
 ### EXT-04 · Declare intent when working with collections
 
@@ -174,6 +176,7 @@ ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its nativ
 | `unicorn/no-global-object-property-assignment` | Disallow assigning properties on the global object. Off in test files, as [its page](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-global-object-property-assignment.md) advises: a test swaps a global, such as `fetch`, for a stand-in and puts it back. |
 | `unicorn/no-immediate-mutation` | Disallow immediate mutation after assignment and initialization immediately after declaration. |
 | `unicorn/no-loop-iterable-mutation` | Disallow mutating a loop iterable during iteration. |
+| `unicorn/no-process-exit` | Disallow `process.exit()` in code that others import. A script with a `#!` line, a process event handler and a worker may still exit, so NODE-04's exit after a fatal error stays right. |
 | `unicorn/no-return-array-push` | Disallow using the return value of `Array#push()` and `Array#unshift()`. |
 | `unicorn/no-this-assignment` | Disallow assigning `this` to a variable. |
 | `unicorn/no-this-outside-of-class` | Disallow `this` outside of classes. |
@@ -190,6 +193,7 @@ ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its nativ
 | `unicorn/consistent-function-scoping` | Move function definitions to the highest possible scope. |
 | `unicorn/max-nested-calls` | Limit the depth of nested calls. |
 | `unicorn/no-object-as-default-parameter` | Disallow the use of objects as default parameters. |
+| `unicorn/no-repeated-call-wrappers` | Disallow repeating the same wrapper at every call to a function. |
 | `unicorn/no-unnecessary-parameters` | Disallow parameters that receive the same value at every call. |
 | `unicorn/no-unreadable-iife` | Disallow unreadable IIFEs. |
 | `unicorn/no-useless-recursion` | Disallow simple recursive function calls that can be replaced with a loop. |
@@ -203,7 +207,9 @@ ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its nativ
 
 | Rule | What it asks for |
 | --- | --- |
+| `unicorn/custom-error-definition` | Enforce correct `Error` subclassing: the class's name ends in `Error`, and its `name` says it. |
 | `unicorn/error-message` | Enforce passing a `message` value when creating a built-in error. |
+| `unicorn/no-caught-error-message-rewrite` | Disallow rewriting the message of a caught error before rethrowing it. |
 | `unicorn/no-instanceof-builtins` | Disallow `instanceof` with built-in objects. |
 | `unicorn/no-useless-error-capture-stack-trace` | Disallow unnecessary `Error.captureStackTrace(…)`. |
 | `unicorn/prefer-aggregate-error` | Prefer `AggregateError` when throwing collected errors. |
@@ -254,6 +260,7 @@ ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its nativ
 | `unicorn/no-unnecessary-string-trim` | Disallow `String#trim()` before `String#startsWith()` or `String#endsWith()`. |
 | `unicorn/no-unused-builtin-method-return` | Disallow ignoring the return value of selected built-in methods. |
 | `unicorn/no-unused-iterator-helper` | Disallow discarding lazy iterator helpers. |
+| `unicorn/no-unused-properties` | Disallow unused object properties. |
 | `unicorn/no-useless-coercion` | Disallow useless type coercions of values that are already of the target type. |
 | `unicorn/no-useless-collection-argument` | Disallow useless values or fallbacks in `Set`, `Map`, `WeakSet`, or `WeakMap`. |
 | `unicorn/no-useless-compound-assignment` | Disallow useless compound assignments such as `x += 0`. |
@@ -361,6 +368,7 @@ ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its nativ
 | `unicorn/no-invalid-well-known-symbol-methods` | Disallow invalid implementations of well-known symbol methods. |
 | `unicorn/no-mismatched-map-key` | Disallow checking a Map key before accessing a different key. |
 | `unicorn/no-misrefactored-assignment` | Disallow misrefactored compound assignments where the target is duplicated in the right-hand side. |
+| `unicorn/no-missing-local-resource` | Disallow references to missing local resources. |
 | `unicorn/no-nonstandard-builtin-properties` | Disallow non-standard properties on built-in objects. |
 | `unicorn/no-object-methods-with-collections` | Disallow `Object` methods with `Map` or `Set`. |
 | `unicorn/no-uncalled-method` | Disallow referencing methods without calling them. |
@@ -412,6 +420,7 @@ ESLint names the rules `unicorn/<name>`. Oxlint reserves that name for its nativ
 - **`unicorn/consistent-boolean-name`**: `checkFunctions: "prohibit"`. A function's name says what it does or asks, so `closeRow` that answers whether it closed is not `didCloseRow`. A function named with a question word must still answer a boolean.
 - **`unicorn/filename-case`**: `order-list.ts` or `OrderList.tsx`. The second is usual for a file that holds one component or class.
 - **`unicorn/no-useless-undefined`**: `checkArguments: false`. In TypeScript, an `undefined` passed to a required parameter cannot be left out.
+- **`unicorn/import-style`**: a function of `node:path` may be imported by its name, as well as the whole module. `join` says what it does, and a variable may then be called `path`.
 
 ## With type information
 
@@ -446,21 +455,18 @@ The config reads the `package.json` nearest to the folder the linter runs in. Wi
 
 | Rule | Why |
 | --- | --- |
-| `unicorn/no-null` | `null` for "there isn't one" is a clear answer that TypeScript makes the caller check. |
-| `unicorn/no-array-callback-reference` | CD-05 asks for named functions in pipelines: `rows.map(toRow)`. This rule bans that. |
-| `unicorn/prefer-switch` | FN-08 and OBJ-05 keep switches rare; this rule adds them. |
-| `unicorn/prefer-ternary` | It turns plain `if` statements into ternaries, where EXT-02 wants an early return. |
-| `unicorn/no-process-exit` | NODE-04 asks for that exit after a fatal error. |
-| `unicorn/expiring-todo-comments` | CMT-10 allows no TODO comments, expiring or not. |
-| `unicorn/no-keyword-prefix` | It reports good names such as `newItem`. |
-| `unicorn/no-unreadable-new-expression` | It reports `new PrimePrinter().run()`, which this package's own documentation shows as correct. |
-| `unicorn/consistent-class-member-order` | FMT-03 and FMT-04 already order a class: fields first, then callers above callees. |
+| `unicorn/no-null` | It asks for `undefined` as the one empty value. `null` for "there isn't one" is a clear answer that TypeScript makes the caller check, and `ts-no-null-and-undefined` already keeps a type to one of the two. |
+| `unicorn/no-array-callback-reference` | CD-05 names the steps of a pipeline, and `rows.map(toRow)` is the shortest way to do it. The danger this rule guards against is real: `map` also passes the index, which a function with a second parameter would use. TypeScript reports many of those cases, and this rule asks for a wrapper at each of the others too. |
+| `unicorn/prefer-ternary` | It leaves a chain of guards alone, but reports `if (test) { return a; } return b;`, which is the early return EXT-02 asks for. Its `only-single-line` option reports that too. |
+| `unicorn/expiring-todo-comments` | It gives a TODO comment a date or version to expire at. CMT-10 allows no TODO comments, so there is none to expire. |
+| `unicorn/no-keyword-prefix` | It asks for `idNew` in place of `newId`. The plugin leaves it off by default. |
+| `unicorn/no-unreadable-new-expression` | It reports `new Date(at).toISOString()`, which reads as it runs, and `new PrimePrinter().run()`, which this package's own documentation shows as correct. The plugin leaves it off by default. |
+| `unicorn/consistent-class-member-order` | It orders methods by who may call them, and FMT-04 by who does call them. Its `order` option can put public methods first, but where a private method calls a public one, no order satisfies both rules. `fields-first` (FMT-03) already keeps fields at the top. |
 
 ### Already covered by this package
 
 | Rule | Why |
 | --- | --- |
-| `unicorn/no-useless-else` | `no-else-return` (CD-02). |
 | `unicorn/prefer-boolean-return` | `return-boolean-directly` (CD-01). |
 | `unicorn/prefer-then-catch` | `promise/prefer-catch` in `typescript-extended` (TS-11). |
 | `unicorn/try-complexity` | `error-handling-is-one-thing` and `max-block-statements` (FH-06, FH-07). |
@@ -494,16 +500,11 @@ The config reads the `package.json` nearest to the folder the linter runs in. Wi
 | `unicorn/no-optional-chaining-on-undeclared-variable` | It needs every global declared, or it reports the ones that exist. |
 | `unicorn/no-incorrect-template-string-interpolation` | Every report read in a real project was a GraphQL query, not a mistake. |
 | `unicorn/comment-content` | Enforce better comment content. |
-| `unicorn/custom-error-definition` | Enforce correct `Error` subclassing. |
 | `unicorn/id-match` | Require identifiers to match a specified regular expression. |
 | `unicorn/no-array-front-mutation` | Disallow front-of-array mutation. |
 | `unicorn/no-async-promise-finally` | Disallow async functions as `Promise#finally()` callbacks. |
-| `unicorn/no-caught-error-message-rewrite` | Disallow rewriting the message of a caught error before rethrowing it. |
-| `unicorn/no-missing-local-resource` | Disallow references to missing local resources. |
-| `unicorn/no-repeated-call-wrappers` | Disallow repeating the same wrapper at every call to a function. |
 | `unicorn/no-two-element-array-literal-loop` | Disallow `for…of` loops over two-element array literals with a single expression statement. |
 | `unicorn/no-unnecessary-default-arguments` | Disallow arguments and JSX props that match their defaults. |
-| `unicorn/no-unused-properties` | Disallow unused object properties. |
 | `unicorn/prefer-json-import` | Prefer JSON imports over reading and parsing JSON files. |
 | `unicorn/string-content` | Enforce better string content. |
 

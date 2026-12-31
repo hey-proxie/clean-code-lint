@@ -127,14 +127,9 @@ function unwrappedCallee(callee: TSESTree.Node): TSESTree.Node {
 
 /** The identifier at the root of `callee`: `equal` in `equal(…)`, `strict` in `strict.equal(…)`, `a` in `a.ok(…)`. */
 function calleeRoot(callee: TSESTree.Node): TSESTree.Identifier | null {
-  let target = callee;
-  while (target.type !== "Identifier") {
-    if (target.type === "MemberExpression") target = target.object;
-    else if (target.type === "CallExpression") target = target.callee;
-    else if (target.type === "ChainExpression" || target.type === "TSNonNullExpression") target = target.expression;
-    else return null;
-  }
-  return target;
+  let target = unwrappedCallee(callee);
+  while (target.type === "MemberExpression") target = unwrappedCallee(target.object);
+  return target.type === "Identifier" ? target : null;
 }
 
 /** The variable `name` refers to in `scope`, found from the innermost scope outwards. */

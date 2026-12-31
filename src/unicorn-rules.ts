@@ -48,12 +48,14 @@ export const NEWER_NODE_RULES = {
  *   `didCloseRow`. `prohibit` keeps the other half: a function named with a question word answers a boolean.
  * - `no-useless-undefined` (EXT-09): an `undefined` passed to a required parameter cannot be left out in TypeScript.
  * - `filename-case` (EXT-12): a file is named `order-list.ts`, or `OrderList.tsx` after the component or class it holds.
+ * - `import-style` (EXT-12): a function of `node:path` may also be imported by its name, since `join` says what it does.
  */
 const UNICORN_OPTIONS = {
   "name-replacements": { replacements: { application: false, applications: false, configuration: false, i: false, j: false, props: false, ref: false, refs: false } },
   "consistent-boolean-name": { checkFunctions: "prohibit" },
   "no-useless-undefined": { checkArguments: false },
   "filename-case": { cases: { kebabCase: true, pascalCase: true } },
+  "import-style": { styles: { path: { named: true } } },
 } as const;
 
 /**
