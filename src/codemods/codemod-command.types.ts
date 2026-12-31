@@ -7,6 +7,8 @@ export interface CodemodRequest {
   readonly paths: readonly string[];
   readonly project: string;
   readonly nameInlineTypes: boolean;
+  /** The file that exports `compareCodeUnits`. */
+  readonly compareFile?: string;
   readonly isDryRun: boolean;
 }
 

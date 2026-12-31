@@ -490,6 +490,7 @@ A fix changes one file. A codemod makes a change that needs several, such as mov
 | --- | --- | --- |
 | `move-types` | [`ts-types-in-types-file`](docs/rules/typescript/ts-types-in-types-file.md) | Moves types to the types file beside their module |
 | `full-names` | [`unicorn/name-replacements`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/name-replacements.md) | Writes abbreviated names in full, and picks between two meanings by the type |
+| `array-sorting` | [`unicorn/no-array-sort`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-array-sort.md), [`unicorn/require-array-sort-compare`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/require-array-sort-compare.md) | Turns `sort()` of a new array into `toSorted()`, and names the order texts are sorted in |
 
 Commit your work, then run it in the directory of the project's `tsconfig.json`:
 
@@ -501,6 +502,8 @@ npx @hey-proxie/clean-code-lint codemod move-types
 Give it paths to change only those files or directories. `--project <file>` names another `tsconfig.json`, and `--inline` also names and moves the shapes written in signatures and assertions. Run `eslint --fix` and your tests after it.
 
 `full-names` renames variables, parameters and types inside one file. `dir` becomes `directory` where it holds text, `res` becomes `response` where its type is one, and what a `catch` gives becomes `error`. It leaves a name whose type does not decide, one that other files use, and the names of properties.
+
+`array-sorting` changes no result. It leaves an array that something else can see, and numbers sorted as texts, which can be a mistake. `toSorted` needs `ES2023` or later as the `lib` or `target` in `tsconfig.json`. With `--compare src/compare-code-units.ts` it passes `compareCodeUnits` from that file wherever texts are sorted without a compare function, and writes the file when it is not there.
 
 It needs `typescript` 5.9 or later, `typescript-eslint` and ESLint in the project.
 

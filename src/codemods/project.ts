@@ -1,5 +1,5 @@
 /** A project's TypeScript files, held in memory, so that a codemod can change many of them and TypeScript sees each change at once. */
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import ts from "typescript";
@@ -36,14 +36,30 @@ export class Project {
   #host(options: ts.CompilerOptions): ts.LanguageServiceHost {
     return {
       ...DISK,
+      ...this.#scripts(),
+      directoryExists: (directory) => this.#hasDirectory(directory),
+      fileExists: (file) => this.#texts.has(file) || ts.sys.fileExists(file),
+      getCompilationSettings: () => options,
+      getCurrentDirectory: () => this.root,
+      readFile: (file) => this.text(file),
+    };
+  }
+
+  /** The files TypeScript has to read, each with a version that goes up when it changes. */
+  #scripts(): Pick<ts.LanguageServiceHost, "getScriptFileNames" | "getScriptSnapshot" | "getScriptVersion"> {
+    return {
       getScriptFileNames: () => this.files(),
       getScriptVersion: (file) => String(this.#versions.get(file) ?? 0),
       getScriptSnapshot: (file) => snapshotOf(this.text(file)),
-      getCompilationSettings: () => options,
-      getCurrentDirectory: () => this.root,
-      fileExists: (file) => this.#texts.has(file) || ts.sys.fileExists(file),
-      readFile: (file) => this.text(file),
     };
+  }
+
+  /**
+   * Whether `directory` is there, or will be for a file that is not saved yet.
+   * @param directory its path
+   */
+  #hasDirectory(directory: string): boolean {
+    return ts.sys.directoryExists(directory) || this.#texts.keys().some((file) => file.startsWith(`${directory}/`));
   }
 
   files(): string[] {
@@ -85,7 +101,10 @@ export class Project {
 
   /** Writes each changed file to the disk. */
   save(): void {
-    for (const file of this.changed()) writeFileSync(file, this.#texts.get(file) ?? "");
+    for (const file of this.changed()) {
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(file, this.#texts.get(file) ?? "");
+    }
   }
 
   /** The files whose text is not what is on the disk. */
@@ -103,8 +122,7 @@ export class Project {
 }
 
 /** The questions the disk alone can answer. */
-const DISK: Pick<ts.LanguageServiceHost, "directoryExists" | "getDefaultLibFileName" | "getDirectories" | "readDirectory" | "realpath" | "useCaseSensitiveFileNames"> = {
-  directoryExists: (directory) => ts.sys.directoryExists(directory),
+const DISK: Pick<ts.LanguageServiceHost, "getDefaultLibFileName" | "getDirectories" | "readDirectory" | "realpath" | "useCaseSensitiveFileNames"> = {
   getDefaultLibFileName: (options) => ts.getDefaultLibFilePath(options),
   getDirectories: (directory) => ts.sys.getDirectories(directory),
   readDirectory: (...search) => ts.sys.readDirectory(...search),

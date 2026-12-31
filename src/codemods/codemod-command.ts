@@ -2,21 +2,24 @@
 import path from "node:path";
 import { parseArgs } from "node:util";
 
+import { arraySorting } from "./array-sorting/array-sorting.ts";
 import type { Codemod, CodemodReport, CodemodRequest } from "./codemod-command.types.ts";
 import { fullNames } from "./full-names/full-names.ts";
 import { moveTypes } from "./move-types/move-types.ts";
 import { Project } from "./project.ts";
 
 /** The codemods there are, by the name they are asked for. */
-const CODEMODS: ReadonlyMap<string, Codemod> = new Map<string, Codemod>([["move-types", moveTypes], ["full-names", fullNames]]);
+const CODEMODS: ReadonlyMap<string, Codemod> = new Map<string, Codemod>([["move-types", moveTypes], ["full-names", fullNames], ["array-sorting", arraySorting]]);
 
 export const USAGE = `Usage: npx @hey-proxie/clean-code-lint codemod <name> [paths…] [options]
 
-  move-types   Moves the types that ts-types-in-types-file reports to types files, and mends the imports.
-  full-names   Writes the names that unicorn/name-replacements reports in full, where the type says which name is right.
+  move-types      Moves the types that ts-types-in-types-file reports to types files, and mends the imports.
+  full-names      Writes the names that unicorn/name-replacements reports in full, where the type says which name is right.
+  array-sorting   Turns sort() of a new array into toSorted(), and with --compare names the order texts are sorted in.
 
 Options:
   --inline            For move-types: also names the shapes written in signatures and assertions, and moves them.
+  --compare <file>    For array-sorting: the file that exports compareCodeUnits. It is written when it is not there.
   --project <file>    The tsconfig.json of the project. Default: tsconfig.json
   --dry-run           Says what would change, and changes nothing.
   --help              Shows this text.
@@ -31,11 +34,11 @@ export function codemodRequest(words: string[]): CodemodRequest | undefined {
   const { positionals, values } = parseArgs({
     args: words,
     allowPositionals: true,
-    options: { inline: { type: "boolean" }, project: { type: "string" }, "dry-run": { type: "boolean" }, help: { type: "boolean" } },
+    options: { inline: { type: "boolean" }, compare: { type: "string" }, project: { type: "string" }, "dry-run": { type: "boolean" }, help: { type: "boolean" } },
   });
   const [command, name, ...paths] = positionals;
   if (command !== "codemod" || !CODEMODS.has(name) || values.help) return undefined;
-  return { name, paths, project: values.project ?? "tsconfig.json", nameInlineTypes: values.inline ?? false, isDryRun: values["dry-run"] ?? false };
+  return { name, paths, project: values.project ?? "tsconfig.json", nameInlineTypes: values.inline ?? false, compareFile: values.compare, isDryRun: values["dry-run"] ?? false };
 }
 
 export function runCodemod(request: CodemodRequest): CodemodReport {
