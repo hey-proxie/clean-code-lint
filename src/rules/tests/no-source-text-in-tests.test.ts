@@ -15,6 +15,9 @@ runRuleTests("no-source-text-in-tests", rule, {
     { name: "a declaration file", code: "readFileSync(new URL('./index.d.ts', import.meta.url), 'utf8');", filename },
     { name: "code that is data for a test", code: "readFileSync(new URL('./fixtures/input.ts', import.meta.url), 'utf8');", filename },
     { name: "someone else's code", code: "readFileSync(new URL('./vendor/sdk.js', import.meta.url), 'utf8');", filename },
+    { name: "code in a folder of test data", code: "readFileSync(new URL('./test-data/input.ts', import.meta.url), 'utf8');", filename },
+    { name: "code in a `testdata` folder", code: "readFileSync(new URL('./testdata/input.ts', import.meta.url), 'utf8');", filename },
+    { name: "`new.target`, which is no place", code: "function Page() { readFileSync(join(new.target, 'server.ts'), 'utf8'); }", filename },
     { name: "importing the code", code: "const server = await import(new URL('./server.ts', import.meta.url).href);", filename },
     { name: "a `let`, whose value may have changed", code: "let place = import.meta.url; readFileSync(new URL('./server.ts', place), 'utf8');", filename },
     {

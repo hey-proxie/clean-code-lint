@@ -24,7 +24,7 @@ It does not report:
 
 - a file the test wrote itself, such as one in a temporary folder,
 - a declaration file (`.d.ts`) or a minified file (`.min.js`),
-- a path with a folder named `dist`, `build`, `out`, `coverage`, `node_modules`, `vendor`, `fixture`, `fixtures`, `__fixtures__` or `__snapshots__`,
+- a path with a folder named `dist`, `build`, `out`, `coverage`, `node_modules`, `vendor`, `fixture`, `fixtures`, `__fixtures__`, `test-data`, `testdata` or `__snapshots__`,
 - a path that comes from a parameter, an import, a destructured value or a `let`, which cannot be told from the file alone,
 - a read through a helper function of your own.
 

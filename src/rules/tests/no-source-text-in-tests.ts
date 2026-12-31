@@ -16,7 +16,7 @@ const SOURCE_FILE = /\.(?:[cm]?[jt]s|[jt]sx)$/;
 const NOT_SOURCE = /\.(?:d\.[cm]?ts|min\.[cm]?js)$/;
 
 /** Folders whose files are written by a build, come from someone else or are data for tests. */
-const NOT_SOURCE_FOLDER = /(?:^|\/)(?:dist|build|out|coverage|node_modules|vendor|__fixtures__|fixtures?|__snapshots__)(?:\/|$)/;
+const NOT_SOURCE_FOLDER = /(?:^|\/)(?:dist|build|out|coverage|node_modules|vendor|__fixtures__|fixtures?|test-?data|__snapshots__)(?:\/|$)/;
 
 /** Names that stand for the test file's own place. */
 const OWN_PLACE = new Set(["__dirname", "__filename"]);
@@ -99,7 +99,7 @@ function writtenValue(declarator: TSESTree.VariableDeclarator): TSESTree.Node[] 
 
 /** Whether `node` stands for where the test file is: `import.meta`, `__dirname` or `__filename`. */
 function isOwnPlace(node: TSESTree.Node): boolean {
-  if (node.type === "MetaProperty") return true;
+  if (node.type === "MetaProperty") return node.meta.name === "import";
   return node.type === "Identifier" && OWN_PLACE.has(node.name);
 }
 
