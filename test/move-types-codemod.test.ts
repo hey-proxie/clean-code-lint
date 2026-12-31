@@ -125,6 +125,18 @@ describe("codemod move-types", () => {
     assert.equal(files["src/size.ts"], "export const size = 1;\n");
   });
 
+  for (const field of ["exports", "main", "module", "types", "typings"]) {
+    it(`reads the file a package offers from ${field}, and no other file keeps its types`, () => {
+      const files = codemod({
+        "package.json": JSON.stringify({ type: "module", [field]: field.startsWith("typ") ? "./dist/one.d.ts" : "./dist/one.mjs" }),
+        "src/one.ts": `export interface One { id: number }\nexport const one = 1;\n`,
+        "src/two.ts": `export interface Two { id: number }\nexport const two = 2;\n`,
+      }, []);
+      assert.match(files["src/one.ts"], /export type \{ One \} from "\.\/one\.types\.ts";/);
+      assert.equal(files["src/two.ts"], "export const two = 2;\n");
+    });
+  }
+
   it("keeps every exported type in a package whose entry is not found", () => {
     const files = codemod({ "package.json": `{ "type": "module", "main": "./bundle.js" }`, "one.ts": `export interface One { id: number }\nexport const one = 1;\n` }, []);
     assert.match(files["one.ts"], /export type \{ One \} from "\.\/one\.types\.ts";/);
