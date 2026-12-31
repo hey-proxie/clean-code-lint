@@ -107,6 +107,6 @@ function report(context: Rule.RuleContext, definition: TypeDefinition): void {
 }
 
 /** The types file that goes with `file`: `invoice.types.ts` for `invoice.ts`, `invoice.tsx` and `invoice.test.ts`. */
-function typesFileFor(file: string): string {
+export function typesFileFor(file: string): string {
   return `${file.replace(/(?:\.(?:test|spec))?\.[^.]+$/, "")}.types.ts`;
 }

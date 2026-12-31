@@ -49,6 +49,11 @@ describe("the published package", () => {
     }
   });
 
+  it("has the command clean-code-lint, and lists typescript, which only the command needs, as an optional peer dependency", () => {
+    assert.deepEqual(packageJson.bin, { "clean-code-lint": "./dist/cli.mjs" });
+    assertOptionalPeerDependency("typescript");
+  });
+
   it("lists eslint-plugin-package-json as an optional peer dependency, and tests with it as a dev dependency", () => {
     assertOptionalPeerDependency("eslint-plugin-package-json");
   });
@@ -84,7 +89,7 @@ describe("the published package", () => {
     const packed = spawnSync("npm", ["pack", "--dry-run", "--ignore-scripts", "--json"], { cwd: ROOT, encoding: "utf8" });
     assert.equal(packed.status, 0, packed.stderr);
     const files = new Set((JSON.parse(packed.stdout) as Array<PackResult>)[0].files.map((file) => file.path));
-    const expected = ["README.md", "LICENSE", "package.json", "dist/index.mjs", "dist/plugin.mjs", "dist/oxlint.mjs", "dist/index.d.ts"];
+    const expected = ["README.md", "LICENSE", "package.json", "dist/index.mjs", "dist/plugin.mjs", "dist/oxlint.mjs", "dist/cli.mjs", "dist/index.d.ts"];
     for (const path of [...expected, ...Object.keys(rules).map(documentPath)]) assert.ok(files.has(path), `${path} is not in the package`);
     for (const path of files) assert.match(path, /^(dist\/|docs\/rules\/|README\.md$|LICENSE$|package\.json$)/);
   });

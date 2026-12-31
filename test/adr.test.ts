@@ -25,7 +25,7 @@ describe("the ADRs", () => {
   const texts = citingFiles().map((path) => ({ path, text: readFileSync(path, "utf8") }));
   const cited = (pattern: RegExp) => texts.filter(({ text }) => pattern.test(text)).map(({ path }) => path.slice(ROOT.length));
 
-  it("docs/adr/ holds ADRs 0001 to 0007, numbered by date", () => {
+  it("docs/adr/ holds ADRs 0001 to 0008, numbered by date", () => {
     assert.deepEqual(adrFiles, [
       "0001-own-plugin-replaces-george2f.md",
       "0002-eslint-and-oxlint-shared-rule-api.md",
@@ -34,6 +34,7 @@ describe("the ADRs", () => {
       "0005-scoped-name-and-reasons-in-our-own-words.md",
       "0006-unicorn-rules-by-principle-and-language.md",
       "0007-one-recommended-preset.md",
+      "0008-codemods-for-changes-a-fix-cannot-make.md",
     ]);
   });
 
