@@ -557,6 +557,7 @@ Every rule's page says why the rule matters, and where it comes from; an `ai` ru
 | --- | --- | --- |
 | [`no-disabled-tests`](docs/rules/no-disabled-tests.md) | Don't turn failing tests off; a test that must stay off carries its reason in a comment. | no |
 | [`no-shared-test-state`](docs/rules/no-shared-test-state.md) | A test does not assign variables declared outside it, so no test sets up the conditions for the next. | no |
+| [`no-source-text-in-tests`](docs/rules/no-source-text-in-tests.md) | A test runs the code it checks, and does not read the code's source as text. | no |
 | [`test-asserts`](docs/rules/test-asserts.md) | Every test asserts, so it passes or fails by itself. | no |
 
 ### In `recommended-type-checked` only
