@@ -91,4 +91,6 @@ npx @hey-proxie/clean-code-lint codemod move-types
 
 It moves each named type this rule reports to its types file, with its doc comment, and mends the imports and exports of every file that uses it. A file is left as it was, and named at the end, where the move would cause a type error.
 
+A file that other packages import from keeps exporting the types that leave it. The codemod reads which files those are from `exports`, `main` and `types` in `package.json`. Where it cannot find the source of one of them, each file of that package keeps its exports.
+
 With `--inline` it also gives a name to each shape written where it is used, and moves that too. `report(options: { name: string }): { ok: boolean }` becomes `report(options: ReportOptions): ReportResult`. A shape in an assertion gets a name from its properties, such as `WithId`. Read those names: they are a start, and you know better what a shape is for.

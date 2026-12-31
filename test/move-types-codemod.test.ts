@@ -103,6 +103,36 @@ describe("codemod move-types", () => {
     assert.deepEqual(files, source);
   });
 
+  it("keeps the types a package offers where its users import them from", () => {
+    const manifest = JSON.stringify({ name: "marks", type: "module", exports: { ".": { types: "./dist/index.d.ts", default: "./dist/index.mjs" }, "./*": "./dist/parts/*.mjs" } });
+    const files = codemod({
+      "package.json": manifest,
+      "src/index.ts": `import { size } from "./size.ts";\n\nexport interface Mark { id: number }\ninterface Own { id: number }\nexport const mark: Mark & Own = { id: size };\n`,
+      "src/parts/one.ts": `export interface One { id: number }\nexport const one: One = { id: 1 };\n`,
+      "src/size.ts": `export interface Size { id: number }\nexport const size = 1;\n`,
+    }, ["move-types"]);
+    assert.match(files["src/index.ts"], /^export type \{ Mark \} from "\.\/index\.types\.ts";$/m);
+    assert.match(files["src/parts/one.ts"], /^export type \{ One \} from "\.\/one\.types\.ts";$/m);
+    assert.equal(files["src/size.ts"], "export const size = 1;\n");
+  });
+
+  for (const field of ["exports", "main", "module", "types", "typings"]) {
+    it(`reads the file a package offers from ${field}, and no other file keeps its types`, () => {
+      const files = codemod({
+        "package.json": JSON.stringify({ type: "module", [field]: field.startsWith("typ") ? "./dist/one.d.ts" : "./dist/one.mjs" }),
+        "src/one.ts": `export interface One { id: number }\nexport const one = 1;\n`,
+        "src/two.ts": `export interface Two { id: number }\nexport const two = 2;\n`,
+      }, ["move-types"]);
+      assert.match(files["src/one.ts"], /export type \{ One \} from "\.\/one\.types\.ts";/);
+      assert.equal(files["src/two.ts"], "export const two = 2;\n");
+    });
+  }
+
+  it("keeps every exported type in a package whose entry is not found", () => {
+    const files = codemod({ "package.json": `{ "type": "module", "main": "./bundle.js" }`, "one.ts": `export interface One { id: number }\nexport const one = 1;\n` }, ["move-types"]);
+    assert.match(files["one.ts"], /export type \{ One \} from "\.\/one\.types\.ts";/);
+  });
+
   it("leaves a type that another file adds to", () => {
     const source = {
       "mark.ts": `export interface Mark { id: number }\nexport const mark = {} as Mark;\n`,
