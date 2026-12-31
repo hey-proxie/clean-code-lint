@@ -1,4 +1,6 @@
-The command has a fourth codemod, `document-comments`, for `ai-no-inline-comments`. It turns a comment right above a declaration, or at the top of a file, into a doc comment, and leaves the others. At the top of a file an empty line may follow the comment; below the first line of code it may not. `test/document-comments-codemod.test.ts` runs the built command on small projects and has TypeScript check each result.
+The command has a fourth codemod, `document-comments`, for `ai-no-inline-comments`. It turns a `//` comment that `ai-no-inline-comments` reports into a doc comment when it is right above a declaration, or at the top of a file. At the top of a file an empty line may follow the comment; below the first line of code it may not. A comment right below a doc comment is joined to it.
+
+These it leaves as they are, because a person has to decide: a comment inside a function; one at the end of a line of code, or going on from such a one; one next to a doc comment that has tags, or right above another doc comment; a heading drawn with dashes; and code that was commented out. `test/document-comments-codemod.test.ts` runs the built command on small projects and has TypeScript check each result.
 
 Acceptance:
 

@@ -37,6 +37,11 @@ describe("codemod document-comments", () => {
     assert.equal(converted(tagged), tagged);
   });
 
+  it("leaves a comment right above a doc comment", () => {
+    const text = `export const first = 1;\n// Set in May.\n/** The limit. */\nexport const LIMIT = 1;\n`;
+    assert.equal(converted(text), text);
+  });
+
   it("writes no text that ends the comment or reads as a tag", () => {
     assert.equal(converted(`export const a = 1;\n// Finds src/**/*.ts with\n// @scope/tool in it.\nexport const b = 1;\n`), `export const a = 1;\n/**\n * Finds src/**\\/*.ts with\n * \`@scope/tool\` in it.\n */\nexport const b = 1;\n`);
   });
