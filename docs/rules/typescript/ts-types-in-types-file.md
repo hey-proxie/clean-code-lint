@@ -80,3 +80,15 @@ export function acceptanceReport(body: string | null, run: CommandRunner, deps: 
 ## Why there is no autofix
 
 A fix changes one file, and this change needs two. An inline type also needs a name, and whether it belongs to the file, its directory or the whole project is a decision about the design.
+
+## The codemod
+
+The package has a command that makes the change across files:
+
+```bash
+npx @hey-proxie/clean-code-lint codemod move-types
+```
+
+It moves each named type this rule reports to its types file, with its doc comment, and mends the imports and exports of every file that uses it. A file is left as it was, and named at the end, where the move would cause a type error.
+
+With `--inline` it also gives a name to each shape written where it is used, and moves that too. `report(options: { name: string }): { ok: boolean }` becomes `report(options: ReportOptions): ReportResult`. A shape in an assertion gets a name from its properties, such as `WithId`. Read those names: they are a start, and you know better what a shape is for.

@@ -482,6 +482,25 @@ export default {
 
 The built-in rules keep their own behaviour, including the fixes some of them have. The fixes that `no-unused-vars` offers for unused imports and variables are turned off, because they can remove an import that has side effects.
 
+## Codemods
+
+A fix changes one file. A codemod makes a change that needs several, such as moving a type and mending every import of it.
+
+| Codemod | For the rule | What it does |
+| --- | --- | --- |
+| `move-types` | [`ts-types-in-types-file`](docs/rules/typescript/ts-types-in-types-file.md) | Moves types to the types file beside their module |
+
+Commit your work, then run it in the directory of the project's `tsconfig.json`:
+
+```bash
+npx @hey-proxie/clean-code-lint codemod move-types --dry-run
+npx @hey-proxie/clean-code-lint codemod move-types
+```
+
+Give it paths to change only those files or directories. `--project <file>` names another `tsconfig.json`, and `--inline` also names and moves the shapes written in signatures and assertions. Run `eslint --fix` and your tests after it.
+
+It needs `typescript` 5.9 or later, `typescript-eslint` and ESLint in the project.
+
 ## Rules
 
 Every rule's page says why the rule matters, and where it comes from; an `ai` rule's page names the AI pattern and its harm. Every page says what the rule reports, what it leaves alone, and how its fix works or why it has none.
