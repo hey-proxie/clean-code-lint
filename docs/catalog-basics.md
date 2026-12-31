@@ -209,3 +209,11 @@ Node and the browser load `./load.ts` and not `./load`. With the extension there
 | Rule | Files | Setting | Oxlint | What it reports |
 | --- | --- | --- | --- | --- |
 | [`@eslint-community/eslint-comments/require-description`](https://eslint-community.github.io/eslint-plugin-eslint-comments/rules/require-description.html) | every file | on | `eslint-comments-js/require-description` | A comment that turns a rule off and does not say why. |
+
+### BAS-16 · Files do not import each other in a circle
+
+When two files import each other, neither can be read, tested or moved without the other, and which of them runs first depends on who asked. An import of a type alone does not count, because nothing of it is left when the code runs.
+
+| Rule | Files | Setting | Oxlint | What it reports |
+| --- | --- | --- | --- | --- |
+| [`import-x/no-cycle`](https://github.com/un-ts/eslint-plugin-import-x/blob/master/docs/rules/no-cycle.md) | every file | `{ ignoreExternal: true }` | `import/no-cycle`, its native copy | An import that leads back to the file it stands in. |

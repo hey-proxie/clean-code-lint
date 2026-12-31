@@ -16,20 +16,27 @@ import type { Report } from "./support.types.ts";
 
 const FIXTURES = path.join(ROOT, "test", "fixtures", "unicorn");
 
-/** The rule each fixture file breaks, by its name without a prefix. `clean.ts` breaks none. */
+/** The rule each fixture file breaks, by its name without a prefix. `clean.ts` breaks none, and nor does `paths.ts`, which imports a function of `node:path` by its name. */
 const EXPECTED: Record<string, string[]> = {
   "src/builtins.ts": ["prefer-structured-clone"],
   "src/conditions.ts": ["no-negated-condition"],
   "src/effects.ts": ["no-array-sort"],
-  "src/errors.ts": ["error-message"],
+  "src/errors.ts": ["custom-error-definition", "error-message"],
+  "src/exits.ts": ["no-process-exit"],
   "src/functions.ts": ["no-object-as-default-parameter"],
   "src/guard.ts": ["prefer-early-return"],
+  "src/kinds.ts": ["prefer-switch"],
   "src/loops.ts": ["no-for-loop"],
   "src/mistakes.ts": ["no-unsafe-string-replacement"],
   "src/names.ts": ["name-replacements"],
   "src/needless.ts": ["no-unused-builtin-method-return", "no-useless-coercion"],
   "src/promises.ts": ["no-await-in-promise-methods"],
+  "src/resources.ts": ["no-missing-local-resource"],
+  "src/rewritten.ts": ["no-caught-error-message-rewrite"],
   "src/style.ts": ["no-zero-fractions", "switch-case-braces"],
+  "src/thrown.ts": ["no-useless-else"],
+  "src/unused.ts": ["no-unused-properties"],
+  "src/wrapped.ts": ["no-repeated-call-wrappers"],
 };
 
 function expectedAs(prefix: string): Record<string, string[]> {
@@ -78,6 +85,11 @@ describe("the rules of eslint-plugin-unicorn in recommended", () => {
     assert.deepEqual(lintNames("export const doubled = (rows: number[]) => rows.map((row, i) => row * i);"), []);
   });
 
+  it("lets a function of node:path be imported by its name, and still asks for the named import of node:util", () => {
+    assert.deepEqual(lintNames('import { join } from "node:path";\nexport const file = join("a", "b");\n'), []);
+    assert.deepEqual(lintNames('import util from "node:util";\nexport const text = util.inspect(1);\n'), ["unicorn/import-style"]);
+  });
+
   it("asks a question word of a variable that holds a boolean, but not of a function that does something and answers whether it did", () => {
     assert.deepEqual(lintNames("export function closeRow(id: number): boolean { return id > 0; }"), []);
     assert.deepEqual(lintNames("export function hasRow(id: number): number { return id; }"), ["unicorn/consistent-boolean-name"]);
@@ -87,7 +99,7 @@ describe("the rules of eslint-plugin-unicorn in recommended", () => {
     const expected = nativeUnicornDefaults().filter((name) => Object.hasOwn(UNICORN_SETTINGS, name)).toSorted(compareCodeUnits);
     assert.ok(expected.length > 0, "Oxlint listed no native default");
     assert.deepEqual([...OXLINT_NATIVE_DEFAULTS].toSorted(compareCodeUnits), expected);
-    const off = Object.entries(oxlintRecommended.rules).filter(([, setting]) => setting === "off").map(([name]) => name);
+    const off = Object.entries(oxlintRecommended.rules).filter(([name, setting]) => setting === "off" && name.startsWith("unicorn/")).map(([name]) => name);
     assert.deepEqual(off.toSorted(compareCodeUnits), expected.map((name) => `unicorn/${name}`));
   });
 

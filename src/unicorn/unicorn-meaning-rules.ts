@@ -5,6 +5,7 @@ export const UNICORN_MEANING_RULES = {
     "consistent-function-scoping",
     "max-nested-calls",
     "no-object-as-default-parameter",
+    "no-repeated-call-wrappers",
     "no-unnecessary-parameters",
     "no-unreadable-iife",
     "no-useless-recursion",
@@ -13,7 +14,9 @@ export const UNICORN_MEANING_RULES = {
   ],
   /** Errors keep their meaning */
   "EXT-07": [
+    "custom-error-definition",
     "error-message",
+    "no-caught-error-message-rewrite",
     "no-instanceof-builtins",
     "no-useless-error-capture-stack-trace",
     "prefer-aggregate-error",
@@ -54,6 +57,7 @@ export const UNICORN_MEANING_RULES = {
     "no-unnecessary-string-trim",
     "no-unused-builtin-method-return",
     "no-unused-iterator-helper",
+    "no-unused-properties",
     "no-useless-coercion",
     "no-useless-collection-argument",
     "no-useless-compound-assignment",
@@ -151,6 +155,7 @@ export const UNICORN_MEANING_RULES = {
     "no-invalid-well-known-symbol-methods",
     "no-mismatched-map-key",
     "no-misrefactored-assignment",
+    "no-missing-local-resource",
     "no-nonstandard-builtin-properties",
     "no-object-methods-with-collections",
     "no-uncalled-method",

@@ -56,10 +56,20 @@ const BORROWED_JS = [
   { name: "eslint-comments-js", specifier: `${PACKAGE_NAME}/comments` },
 ];
 
-/** The prefixes in Oxlint of the plugins whose own names it could take for a native plugin's. */
-const BORROWED_PREFIXES = { "import-x": "import-x-js", "@eslint-community/eslint-comments": "eslint-comments-js" };
+/**
+ * The names in Oxlint of the plugins whose own names it could take for a native plugin's, and of the one rule that is its native copy:
+ * `import/no-cycle` follows imports through its own reading of the project, which a rule loaded through `jsPlugins` cannot.
+ */
+const BORROWED_NAMES = { "import-x": "import-x-js", "import-x/no-cycle": "import/no-cycle", "@eslint-community/eslint-comments": "eslint-comments-js" };
+
+/** Oxlint's own default plugins, which naming any plugin replaces, and `import` for `import/no-cycle`. */
+const NATIVE_PLUGINS = ["typescript", "unicorn", "oxc", "import"];
+
+/** The rules Oxlint turns on by itself with its `import` plugin. ESLint's `recommended` has neither. */
+const NATIVE_IMPORT_OFF = { "import/default": "off", "import/namespace": "off" };
 
 export const recommended = {
+  plugins: NATIVE_PLUGINS,
   jsPlugins: [{ name: PLUGIN_PREFIX, specifier: `${PACKAGE_NAME}/plugin` }, UNICORN_JS, ...BORROWED_JS],
   rules: {
     ...SHARED_BASIC_RULES,
@@ -71,7 +81,8 @@ export const recommended = {
     ...prefixed(TYPESCRIPT_RULES),
     ...pluginSettings("unicorn-js", unicornSettings(oldestNode)),
     ...nativeCopiesOff(OXLINT_NATIVE_DEFAULTS),
-    ...borrowedSettings(BORROWED_PREFIXES),
+    ...NATIVE_IMPORT_OFF,
+    ...borrowedSettings(BORROWED_NAMES),
   },
   overrides: [
     { files: TEST_FILES, rules: { ...TEST_FILE_LIMITS, ...pluginSettings("unicorn-js", UNICORN_TEST_FILE_OFF), ...prefixed(TEST_FILE_RULES) } },

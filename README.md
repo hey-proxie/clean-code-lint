@@ -7,7 +7,7 @@ The rules catch what makes code hard to read, test and change: names that mislea
 - 37 rules of its own, and the built-in rules that check size and shape (function length, parameters, nesting, complexity, file length), with the defaults explained in the [catalog](docs/catalog.md).
 - One codebase for ESLint and Oxlint: every rule's tests run under both.
 - TypeScript, JavaScript, JSX and TSX.
-- 281 rules of `eslint-plugin-unicorn`, each chosen for the clean code principle it protects: no abbreviations, early returns, no hand-written index loops, no hidden mutation, and more.
+- 289 rules of `eslint-plugin-unicorn`, each chosen for the clean code principle it protects: no abbreviations, early returns, no hand-written index loops, no hidden mutation, and more.
 - An opt-in `ai` config, with five more rules for the habits of AI-generated code. `recommended` does not turn it on.
 - Five rules for the TypeScript type system, one of which keeps types in types files, and strict equality. They are in `recommended`, and in a `typescript` config of their own. Opt-in `typescript-extended` and `typescript-extended-type-checked` companions that add typescript-eslint's and `eslint-plugin-promise`'s rules for type assertions, `any`, directives and promises.
 - An opt-in `node` config, with four rules for Node's event loop and error model, and a `node-extended` companion that adds four rules of `eslint-plugin-n` and `eslint-plugin-unicorn`.
@@ -95,7 +95,7 @@ and run `oxlint -c oxlint.config.ts`. The Oxlint config has the same rules as ES
 
 ## The rules of `eslint-plugin-unicorn` in `recommended`
 
-`recommended` includes 281 rules of `eslint-plugin-unicorn`. They ask for full names instead of abbreviations, guard clauses instead of nesting, `for…of` instead of index loops, and copies instead of changes to a caller's value. [`docs/catalog-unicorn.md`](docs/catalog-unicorn.md) gives the principle behind each, and the reason for every rule of the plugin that is left out. The plugin comes with this package, so there is nothing to install. If your own config also loads it as `unicorn`, use the same version, because ESLint refuses two different plugins under one name.
+`recommended` includes 289 rules of `eslint-plugin-unicorn`. They ask for full names instead of abbreviations, guard clauses instead of nesting, `for…of` instead of index loops, and copies instead of changes to a caller's value. [`docs/catalog-unicorn.md`](docs/catalog-unicorn.md) gives the principle behind each, and the reason for every rule of the plugin that is left out. The plugin comes with this package, so there is nothing to install. If your own config also loads it as `unicorn`, use the same version, because ESLint refuses two different plugins under one name.
 
 In Oxlint the rules are named `unicorn-js/<name>`, because Oxlint reserves `unicorn`.
 
@@ -550,16 +550,16 @@ All from `eslint-plugin-unicorn`. The [catalog](docs/catalog-unicorn.md) lists e
 | Entry | Principle | Rules | For example |
 | --- | --- | --- | --- |
 | EXT-01 | Names say what they mean | 8 | `name-replacements`, `consistent-boolean-name` |
-| EXT-02 | Return early and keep the main path flat | 14 | `prefer-early-return`, `prefer-continue` |
-| EXT-03 | Conditions are positive and simple | 23 | `no-negated-condition`, `no-nested-ternary` |
+| EXT-02 | Return early and keep the main path flat | 15 | `prefer-early-return`, `prefer-continue` |
+| EXT-03 | Conditions are positive and simple | 24 | `no-negated-condition`, `no-nested-ternary` |
 | EXT-04 | Declare intent when working with collections | 52 | `no-for-loop`, `prefer-array-find` |
-| EXT-05 | No hidden side effects | 14 | `no-array-sort`, `no-top-level-assignment-in-function` |
-| EXT-06 | Functions ask for little and do one thing | 8 | `max-nested-calls`, `no-object-as-default-parameter` |
-| EXT-07 | Errors keep their meaning | 7 | `prefer-type-error`, `error-message` |
+| EXT-05 | No hidden side effects | 15 | `no-array-sort`, `no-top-level-assignment-in-function` |
+| EXT-06 | Functions ask for little and do one thing | 9 | `max-nested-calls`, `no-object-as-default-parameter` |
+| EXT-07 | Errors keep their meaning | 9 | `prefer-type-error`, `error-message` |
 | EXT-08 | Asynchronous code reads top to bottom | 16 | `prefer-await`, `no-await-in-promise-methods` |
-| EXT-09 | No dead or needless code | 33 | `no-useless-coercion`, `no-unused-builtin-method-return` |
+| EXT-09 | No dead or needless code | 34 | `no-useless-coercion`, `no-unused-builtin-method-return` |
 | EXT-10 | Use the language's own words | 50 | `prefer-structured-clone`, `prefer-string-slice` |
-| EXT-11 | Code does what it appears to do | 37 | `require-array-sort-compare`, `no-unsafe-string-replacement` |
+| EXT-11 | Code does what it appears to do | 38 | `require-array-sort-compare`, `no-unsafe-string-replacement` |
 | EXT-12 | One way to write it | 19 | `no-barrel-files`, `filename-case` |
 
 ### In `recommended`, from other plugins
@@ -571,6 +571,7 @@ Each plugin comes with this package. The [catalog](docs/catalog-basics.md#entrie
 | `simple-import-sort/imports` | `simple-import-sort/imports` | BAS-13 |
 | `simple-import-sort/exports` | `simple-import-sort/exports` | BAS-13 |
 | `import-x/extensions` | `import-x-js/extensions` | BAS-14 |
+| `import-x/no-cycle` | `import/no-cycle` | BAS-16 |
 | `@eslint-community/eslint-comments/require-description` | `eslint-comments-js/require-description` | BAS-15 |
 
 ### In `ai`
@@ -719,7 +720,6 @@ Every rule comes from `@tanstack/eslint-plugin-query`, and is listed in the [cat
 | `complexity` | 15 | FN-02 |
 | `max-lines` | 300; 500 in test files | FMT-01 |
 | `max-classes-per-file` | 1 | CLS-01 |
-| `no-else-return` | `allowElseIf: false` | CD-02 |
 | `no-unneeded-ternary` | on | CD-01 |
 | `no-labels` | on | FH-12 |
 | `no-warning-comments` | terms `todo` and `fixme` | CMT-10 |

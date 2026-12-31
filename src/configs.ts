@@ -21,7 +21,6 @@ export const BUILT_IN_RULES = {
   /** CLS-01: "a single module or class per source file" */
   "max-classes-per-file": ["error", { max: 1 }],
   /** CD-02 */
-  "no-else-return": ["error", { allowElseIf: false }],
   /** CD-01 */
   "no-unneeded-ternary": "error",
   /** FH-12 */
