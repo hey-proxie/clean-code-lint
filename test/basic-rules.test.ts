@@ -22,7 +22,7 @@ function listedRules(): string[] {
   return Array.from(page.matchAll(/^\| \[`([^`]+)`\]/gm), (match) => match[1]).toSorted(compareCodeUnits);
 }
 
-/** The rule each fixture file breaks. `clean.ts` imports a value and a type from one module, which is two statements on purpose. */
+/** The rule each fixture file breaks. `clean.ts` imports a value and a type from one module, which is two statements on purpose. The files of `typed-circle` break none: one of them imports only a type. */
 const EXPECTED = {
   "src/anything.ts": ["@typescript-eslint/no-explicit-any"],
   "src/circle/order.ts": ["import-x/no-cycle"],

@@ -16,7 +16,7 @@ import type { Report } from "./support.types.ts";
 
 const FIXTURES = path.join(ROOT, "test", "fixtures", "unicorn");
 
-/** The rule each fixture file breaks, by its name without a prefix. `clean.ts` breaks none. */
+/** The rule each fixture file breaks, by its name without a prefix. `clean.ts` breaks none, and nor does `paths.ts`, which imports a function of `node:path` by its name. */
 const EXPECTED: Record<string, string[]> = {
   "src/builtins.ts": ["prefer-structured-clone"],
   "src/conditions.ts": ["no-negated-condition"],
@@ -31,8 +31,12 @@ const EXPECTED: Record<string, string[]> = {
   "src/names.ts": ["name-replacements"],
   "src/needless.ts": ["no-unused-builtin-method-return", "no-useless-coercion"],
   "src/promises.ts": ["no-await-in-promise-methods"],
+  "src/resources.ts": ["no-missing-local-resource"],
+  "src/rewritten.ts": ["no-caught-error-message-rewrite"],
   "src/style.ts": ["no-zero-fractions", "switch-case-braces"],
   "src/thrown.ts": ["no-useless-else"],
+  "src/unused.ts": ["no-unused-properties"],
+  "src/wrapped.ts": ["no-repeated-call-wrappers"],
 };
 
 function expectedAs(prefix: string): Record<string, string[]> {
@@ -79,6 +83,11 @@ describe("the rules of eslint-plugin-unicorn in recommended", () => {
     assert.deepEqual(lintNames("export function run(ctx: string, err: string) { return [ctx, err]; }"), ["unicorn/name-replacements", "unicorn/name-replacements"]);
     assert.deepEqual(lintNames("export function run(application: string, configuration: string, props: string, ref: string) { return [application, configuration, props, ref]; }"), []);
     assert.deepEqual(lintNames("export const doubled = (rows: number[]) => rows.map((row, i) => row * i);"), []);
+  });
+
+  it("lets a function of node:path be imported by its name, and still asks for the named import of node:util", () => {
+    assert.deepEqual(lintNames('import { join } from "node:path";\nexport const file = join("a", "b");\n'), []);
+    assert.deepEqual(lintNames('import util from "node:util";\nexport const text = util.inspect(1);\n'), ["unicorn/import-style"]);
   });
 
   it("asks a question word of a variable that holds a boolean, but not of a function that does something and answers whether it did", () => {
