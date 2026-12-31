@@ -3,7 +3,8 @@ import path from "node:path";
 
 import ts from "typescript";
 
-import type { ModuleFiles, TextEdit } from "./index.types.ts";
+import type { TextEdit } from "../index.types.ts";
+import type { ModuleFiles } from "./index.types.ts";
 import { namedElements } from "./mend-imports.ts";
 import type { MovedTypes } from "./mend-references.types.ts";
 

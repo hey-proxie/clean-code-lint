@@ -5,7 +5,7 @@ Acceptance:
 ```bash
 set -euo pipefail
 pnpm run build
-npx rstest run test/move-types-codemod.test.ts
+npx rstest run test/move-types-codemod.test.ts test/full-names-codemod.test.ts
 npx tsc --noEmit -p tsconfig.json
 npx eslint .
 ```

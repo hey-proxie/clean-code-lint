@@ -2,16 +2,21 @@
 import path from "node:path";
 import { parseArgs } from "node:util";
 
-import type { CodemodReport, CodemodRequest } from "./codemod-command.types.ts";
+import type { Codemod, CodemodReport, CodemodRequest } from "./codemod-command.types.ts";
+import { fullNames } from "./full-names/full-names.ts";
 import { moveTypes } from "./move-types/move-types.ts";
-import { Project } from "./move-types/project.ts";
+import { Project } from "./project.ts";
 
-export const USAGE = `Usage: npx @hey-proxie/clean-code-lint codemod move-types [paths…] [options]
+/** The codemods there are, by the name they are asked for. */
+const CODEMODS: ReadonlyMap<string, Codemod> = new Map<string, Codemod>([["move-types", moveTypes], ["full-names", fullNames]]);
+
+export const USAGE = `Usage: npx @hey-proxie/clean-code-lint codemod <name> [paths…] [options]
 
   move-types   Moves the types that ts-types-in-types-file reports to types files, and mends the imports.
+  full-names   Writes the names that unicorn/name-replacements reports in full, where the type says which name is right.
 
 Options:
-  --inline            Also names the shapes written in signatures and assertions, and moves them.
+  --inline            For move-types: also names the shapes written in signatures and assertions, and moves them.
   --project <file>    The tsconfig.json of the project. Default: tsconfig.json
   --dry-run           Says what would change, and changes nothing.
   --help              Shows this text.
@@ -29,7 +34,7 @@ export function codemodRequest(words: string[]): CodemodRequest | undefined {
     options: { inline: { type: "boolean" }, project: { type: "string" }, "dry-run": { type: "boolean" }, help: { type: "boolean" } },
   });
   const [command, name, ...paths] = positionals;
-  if (command !== "codemod" || name !== "move-types" || values.help) return undefined;
+  if (command !== "codemod" || !CODEMODS.has(name) || values.help) return undefined;
   return { name, paths, project: values.project ?? "tsconfig.json", nameInlineTypes: values.inline ?? false, isDryRun: values["dry-run"] ?? false };
 }
 
@@ -37,10 +42,10 @@ export function runCodemod(request: CodemodRequest): CodemodReport {
   const project = new Project(request.project);
   const wanted = request.paths.map((each) => path.resolve(each));
   const files = project.files().filter((file) => isInProject(project.root, file) && isWanted(file, wanted));
-  const result = moveTypes(project, files, { nameInlineTypes: request.nameInlineTypes });
+  const result = CODEMODS.get(request.name)?.(project, files, request) ?? { count: 0, undone: [] };
   const changed = project.changed();
   if (!request.isDryRun) project.save();
-  return { ...result, root: project.root, isDryRun: request.isDryRun, changed };
+  return { ...result, name: request.name, root: project.root, isDryRun: request.isDryRun, changed };
 }
 
 function isInProject(root: string, file: string): boolean {
@@ -61,10 +66,9 @@ function isInside(directory: string, file: string): boolean {
  * @param report what the codemod did
  */
 export function reportText(report: CodemodReport): string {
-  const { moved, undone, changed, root } = report;
-  const [move, change] = report.isDryRun ? ["Would move", "would change"] : ["Moved", "changed"];
-  const summary = `${move} ${moved} types. ${changed.length} files ${change}.`;
+  const { name, count, undone, changed, root } = report;
+  const summary = `${name}: ${count} ${report.isDryRun ? "to change" : "changed"}, in ${changed.length} files.`;
   if (undone.length === 0) return summary;
-  const names = undone.map((file) => `  ${path.relative(root, file)}`);
-  return [summary, "Left as they were, since moving their types would cause a type error:", ...names].join("\n");
+  const files = undone.map((file) => `  ${path.relative(root, file)}`);
+  return [summary, "Left as they were, since the change would cause a type error:", ...files].join("\n");
 }

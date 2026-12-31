@@ -3,7 +3,7 @@ import path from "node:path";
 
 import ts from "typescript";
 
-import { edited } from "./text-edits.ts";
+import { edited } from "../text-edits.ts";
 
 const RELATIVE_IMPORT = /\bfrom\s+(["'])\.{1,2}\/[^"']*?(\.[cm]?[jt]s)?["']/;
 

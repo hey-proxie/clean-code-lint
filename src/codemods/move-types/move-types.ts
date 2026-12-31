@@ -4,18 +4,19 @@ import path from "node:path";
 import ts from "typescript";
 
 import { typesFileFor } from "../../rules/typescript/ts-types-in-types-file.ts";
+import type { CodemodResult } from "../codemod-command.types.ts";
+import type { Project } from "../project.ts";
+import { edited, withDeclarations } from "../text-edits.ts";
+import { filesThatName, withoutNewErrors } from "../type-errors.ts";
 import { isEntryPoint } from "./entry-points.ts";
 import { exportedAgain } from "./export-again.ts";
 import { cutTypes, movableTypes } from "./gather-types.ts";
-import type { ModuleFiles, MoveTypesOptions, MoveTypesResult, NamedType, ReportedType, TypeEdits, TypesChange } from "./index.types.ts";
+import type { ModuleFiles, MoveTypesOptions, NamedType, ReportedType, TypeEdits } from "./index.types.ts";
 import { droppedImports, withoutOwnNames } from "./mend-imports.ts";
 import { mendedReferences } from "./mend-references.ts";
 import { moveToTypesFile } from "./move-to-types-file.ts";
 import { nameInlineTypes } from "./name-inline-types.ts";
-import type { Project } from "./project.ts";
 import { reportedTypes } from "./reported-types.ts";
-import { edited, withDeclarations } from "./text-edits.ts";
-import { countTypeErrors, filesThatName } from "./type-errors.ts";
 
 /**
  * Moves the types of each of `files`, and leaves a file as it was where that would cause a type error.
@@ -23,9 +24,9 @@ import { countTypeErrors, filesThatName } from "./type-errors.ts";
  * @param files the paths of the files
  * @param options what else to move
  */
-export function moveTypes(project: Project, files: readonly string[], options: MoveTypesOptions): MoveTypesResult {
+export function moveTypes(project: Project, files: readonly string[], options: MoveTypesOptions): CodemodResult {
   const counts = files.map((file) => moveTypesOf(project, file, options));
-  return { moved: counts.reduce((sum: number, count) => sum + (count ?? 0), 0), undone: files.filter((_, index) => counts[index] === null) };
+  return { count: counts.reduce((sum: number, count) => sum + (count ?? 0), 0), undone: files.filter((_, index) => counts[index] === null) };
 }
 
 /**
@@ -37,7 +38,7 @@ export function moveTypes(project: Project, files: readonly string[], options: M
 function moveTypesOf(project: Project, file: string, options: MoveTypesOptions): number | null {
   if (typesIn(project, file).length === 0) return 0;
   const module = { file, typesFile: typesFileOf(file) };
-  return withoutNewErrors(project, module, () => {
+  return withoutNewErrors(project, [...filesThatName(project, file), module.typesFile], () => {
     if (options.nameInlineTypes) nameInlineTypesOf(project, module);
     return moveNamedTypes(project, module);
   });
@@ -53,22 +54,6 @@ function typesFileOf(file: string): string {
 
 function typesIn(project: Project, file: string): ReportedType[] {
   return reportedTypes(project.root, project.parsed(file));
-}
-
-/**
- * What `change` gives, or `null` when it caused a type error and was taken back.
- * @param project the project it changes
- * @param module the module whose types it moves
- * @param change makes the change
- */
-function withoutNewErrors(project: Project, module: ModuleFiles, change: TypesChange): number | null {
-  const affected = [...new Set([...filesThatName(project, module.file), module.typesFile])];
-  const before = affected.map((file) => ({ file, text: project.text(file) }));
-  const errors = countTypeErrors(project, affected);
-  const result = change();
-  if (countTypeErrors(project, affected) <= errors) return result;
-  for (const { file, text } of before) project.restore(file, text);
-  return null;
 }
 
 function nameInlineTypesOf(project: Project, { file, typesFile }: ModuleFiles): void {

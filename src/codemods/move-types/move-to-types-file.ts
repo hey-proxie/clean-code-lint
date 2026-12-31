@@ -1,9 +1,9 @@
 /** Moves the last declarations of a file to its types file, with TypeScript's own "Move to file", which also mends every import of them. */
 import ts from "typescript";
 
+import type { Project } from "../project.ts";
+import { edited } from "../text-edits.ts";
 import type { ModuleFiles } from "./index.types.ts";
-import type { Project } from "./project.ts";
-import { edited } from "./text-edits.ts";
 
 const REFACTOR = "Move to file";
 

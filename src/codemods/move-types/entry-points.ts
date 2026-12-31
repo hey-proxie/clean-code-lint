@@ -1,7 +1,7 @@
 /** Finds the files a package is used through. What they export is read outside the project, where no type check can see that it is gone. */
 import path from "node:path";
 
-import type { Project } from "./project.ts";
+import type { Project } from "../project.ts";
 
 const ENTRY_FIELDS = ["exports", "main", "module", "types", "typings"];
 

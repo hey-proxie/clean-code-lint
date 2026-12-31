@@ -1,7 +1,8 @@
 /** Gives each shape written where it is used a name, and puts its definition at the end of the file, from where it can move. */
 import ts from "typescript";
 
-import type { ParsedFile, ReportedType, TextEdit, TypeEdits } from "./index.types.ts";
+import type { ParsedFile, TextEdit } from "../index.types.ts";
+import type { ReportedType, TypeEdits } from "./index.types.ts";
 import type { NamedShape } from "./name-inline-types.types.ts";
 import { isNamedType } from "./node-kinds.ts";
 import { shapeName,sharedShapeName } from "./shape-name.ts";
