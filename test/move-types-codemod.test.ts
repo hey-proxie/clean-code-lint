@@ -10,6 +10,8 @@ import { compareCodeUnits } from "../src/lib/code-unit-order.ts";
 import type { CodemodRun } from "./move-types-codemod.types.ts";
 import { readTree, ROOT, workDirectory } from "./support.ts";
 
+/** What a project is set up with, and no codemod changes. */
+const SETTINGS = new Set(["package.json", "tsconfig.json"]);
 const TSCONFIG = JSON.stringify({ compilerOptions: { strict: true, noEmit: true, target: "es2024", module: "nodenext", allowImportingTsExtensions: true, types: [] } });
 const COMMAND = path.join(ROOT, "dist", "cli.mjs");
 
@@ -110,6 +112,24 @@ describe("codemod move-types", () => {
     assert.deepEqual(files, source);
   });
 
+  it("keeps the types a package offers where its users import them from", () => {
+    const manifest = JSON.stringify({ name: "marks", type: "module", exports: { ".": { types: "./dist/index.d.ts", default: "./dist/index.mjs" }, "./*": "./dist/parts/*.mjs" } });
+    const files = codemod({
+      "package.json": manifest,
+      "src/index.ts": `import { size } from "./size.ts";\n\nexport interface Mark { id: number }\ninterface Own { id: number }\nexport const mark: Mark & Own = { id: size };\n`,
+      "src/parts/one.ts": `export interface One { id: number }\nexport const one: One = { id: 1 };\n`,
+      "src/size.ts": `export interface Size { id: number }\nexport const size = 1;\n`,
+    }, []);
+    assert.match(files["src/index.ts"], /^export type \{ Mark \} from "\.\/index\.types\.ts";$/m);
+    assert.match(files["src/parts/one.ts"], /^export type \{ One \} from "\.\/one\.types\.ts";$/m);
+    assert.equal(files["src/size.ts"], "export const size = 1;\n");
+  });
+
+  it("keeps every exported type in a package whose entry is not found", () => {
+    const files = codemod({ "package.json": `{ "type": "module", "main": "./bundle.js" }`, "one.ts": `export interface One { id: number }\nexport const one = 1;\n` }, []);
+    assert.match(files["one.ts"], /export type \{ One \} from "\.\/one\.types\.ts";/);
+  });
+
   it("leaves a type that another file adds to", () => {
     const source = {
       "mark.ts": `export interface Mark { id: number }\nexport const mark = {} as Mark;\n`,
@@ -144,7 +164,7 @@ function codemod(files: Record<string, string>, options: string[] = []): Record<
 }
 
 function run(files: Record<string, string>, options: string[]): CodemodRun {
-  const project = workDirectory({ ...files, "tsconfig.json": TSCONFIG });
+  const project = workDirectory({ "package.json": '{"type":"module"}', ...files, "tsconfig.json": TSCONFIG });
   try {
     return runIn(project.dir, options);
   } finally {
@@ -155,7 +175,7 @@ function run(files: Record<string, string>, options: string[]): CodemodRun {
 function runIn(directory: string, options: string[]): CodemodRun {
   const { status, stdout, stderr } = spawnSync(process.execPath, [COMMAND, "codemod", "move-types", ...options], { cwd: directory, encoding: "utf8" });
   assert.equal(status, 0, stderr);
-  const files = Object.entries(readTree(directory)).filter(([name]) => name !== "tsconfig.json");
+  const files = Object.entries(readTree(directory)).filter(([name]) => !SETTINGS.has(name));
   return { stdout, files: Object.fromEntries(files), typeErrors: typeErrors(directory) };
 }
 

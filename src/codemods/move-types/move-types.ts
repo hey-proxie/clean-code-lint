@@ -1,9 +1,11 @@
 /** `move-types`: moves each type `ts-types-in-types-file` reports to the types file beside its module, and mends the imports. */
 import path from "node:path";
 
-import type ts from "typescript";
+import ts from "typescript";
 
 import { typesFileFor } from "../../rules/typescript/ts-types-in-types-file.ts";
+import { isEntryPoint } from "./entry-points.ts";
+import { exportedAgain } from "./export-again.ts";
 import { cutTypes, movableTypes } from "./gather-types.ts";
 import type { ModuleFiles, MoveTypesOptions, MoveTypesResult, NamedType, ReportedType, TypeEdits, TypesChange } from "./index.types.ts";
 import { droppedImports, withoutOwnNames } from "./mend-imports.ts";
@@ -81,7 +83,12 @@ function moveNamedTypes(project: Project, module: ModuleFiles): number {
   if (types.length === 0) return 0;
   gatherAtEnd(project, module.file, cutTypes(parsed, types));
   moveLastTypes(project, module, types);
+  if (isEntryPoint(project, module.file)) project.write(module.file, exportedAgain(project.parsed(module.file).source, module.typesFile, exportedNames(types)));
   return types.length;
+}
+
+function exportedNames(types: readonly NamedType[]): string[] {
+  return types.filter((type) => type.modifiers?.some(({ kind }) => kind === ts.SyntaxKind.ExportKeyword)).map((type) => type.name.text);
 }
 
 function gatherAtEnd(project: Project, file: string, { edits, declarations }: TypeEdits): void {
