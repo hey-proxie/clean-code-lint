@@ -85,6 +85,7 @@ Approving this pull request approves the items below. Each one is a choice the b
 | `no-disabled-tests` | TST-07 | recommended | none | no fix |
 | `test-asserts` | TST-05 | recommended | none | no fix |
 | `no-shared-test-state` | TST-04 | recommended | none | no fix |
+| `no-source-text-in-tests` | TST-09 | recommended | none | no fix |
 | `law-of-demeter` | OBJ-01 | recommended-type-checked | none | no fix |
 | `no-container-in-name` | NAM-03 | recommended-type-checked | none | no fix |
 | `predicate-returns-boolean` | NAM-12 | recommended-type-checked | none | no fix |
@@ -974,7 +975,9 @@ These rules apply to test files only. `recommended` scopes them with `files` glo
 
 - **Chapter:** 13 Clean Classes § Simpler Testing; 15 Clean Tests § Test Design. **bookCTX:** chunks 22, 24
 - **Quote (chunk 24):** "The principles and rules of software design apply to the tests as much as they apply to the production code. Coupling must be minimized. One change to the signature of a function in the production code must not cause hundreds of tests to be altered, just as it must not cause hundreds of other modules to be altered."
-- **Class:** not lintable. Coupling between tests and production code is measured across many files, and the book permits testing private details "as a last resort".
+- **Class:** custom rule, for the closest coupling there is: a test that reads the source as text. Coupling in general is measured across many files, and the book permits testing private details "as a last resort".
+- **Rule:** `no-source-text-in-tests` reports `readFileSync` and `readFile` in a test file when the path is to a program file of the repository.
+- **Fix:** none. The test has to be written again, against what the code does.
 
 #### TST-10 · Test coverage: 100% is the goal, but never a gate
 
@@ -1228,6 +1231,7 @@ Each rule's doc page will have a "Why there is no autofix" section with the reas
 | `no-disabled-tests` | Removing `.skip` runs a failing test, which changes what the suite does. |
 | `test-asserts` | The missing assertion has to say what the test expects. |
 | `no-shared-test-state` | Moving state into each test or a hook restructures the file. |
+| `no-source-text-in-tests` | The test has to be written again, against what the code does. |
 | `law-of-demeter` | The remedy moves behaviour into another class. |
 | `no-container-in-name` | The right name depends on what the grouping is. |
 | `predicate-returns-boolean` | Needs either a new name or a different return type, which changes callers. |

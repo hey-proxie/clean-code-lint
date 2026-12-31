@@ -94,7 +94,7 @@ export const SYNTAX_RULES = [
 ] as const;
 
 /** Custom rules for test files only (TST-04, TST-05, TST-07), in `recommended`. */
-export const TEST_FILE_RULES = ["no-disabled-tests", "no-shared-test-state", "test-asserts"] as const;
+export const TEST_FILE_RULES = ["no-disabled-tests", "no-shared-test-state", "no-source-text-in-tests", "test-asserts"] as const;
 
 /** Custom rules that need type information, in `recommended-type-checked` only. */
 export const TYPE_CHECKED_RULES = [

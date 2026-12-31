@@ -53,6 +53,7 @@ import reactNoStateMutation from "./react/react-no-state-mutation.ts";
 import reactNoUntypedEmptyState from "./react/react-no-untyped-empty-state.ts";
 import noDisabledTests from "./tests/no-disabled-tests.ts";
 import noSharedTestState from "./tests/no-shared-test-state.ts";
+import noSourceTextInTests from "./tests/no-source-text-in-tests.ts";
 import testAsserts from "./tests/test-asserts.ts";
 import tsNoAmdDependency from "./typescript/ts-no-amd-dependency.ts";
 import tsNoDefiniteAssignmentAssertion from "./typescript/ts-no-definite-assignment-assertion.ts";
@@ -98,6 +99,7 @@ export const rules: Record<string, CleanCodeRule> = {
   "no-pure-delegator": noPureDelegator,
   "no-redundant-comments": noRedundantComments,
   "no-shared-test-state": noSharedTestState,
+  "no-source-text-in-tests": noSourceTextInTests,
   "no-side-effects-in-predicates": noSideEffectsInPredicates,
   "no-subtype-check": noSubtypeCheck,
   "no-trivial-accessors": noTrivialAccessors,
