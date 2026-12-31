@@ -1,7 +1,7 @@
 /** Mends two faults "Move to file" can leave in imports: a name imported from the module it no longer is in, and an import dropped though `{ name }` still reads it. */
 import ts from "typescript";
 
-import type { TextEdit } from "./index.types.ts";
+import type { TextEdit } from "../index.types.ts";
 import type { NamedImport } from "./mend-imports.types.ts";
 
 /**

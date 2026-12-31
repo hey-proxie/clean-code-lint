@@ -1,7 +1,8 @@
 /** Puts the types of a file that are to move at its end, one after the other, since TypeScript moves one stretch of a file at a time. */
 import ts from "typescript";
 
-import type { NamedType, ParsedFile, ReportedType, TypeEdits } from "./index.types.ts";
+import type { ParsedFile } from "../index.types.ts";
+import type { NamedType, ReportedType, TypeEdits } from "./index.types.ts";
 import { isNamedType } from "./node-kinds.ts";
 import { canStandAlone, outerTypeParameters } from "./type-references.ts";
 

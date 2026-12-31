@@ -1,6 +1,7 @@
-/** Counts the type errors a change can cause: in the files it touched, and in those that import the file whose types moved. */
+/** Takes back a change that causes a type error, in the files it touches or in those that import them. */
 import path from "node:path";
 
+import type { ProjectChange } from "./index.types.ts";
 import type { Project } from "./project.ts";
 
 /** "Not under rootDir" and "not listed": what TypeScript says of a file outside the `tsconfig.json`, such as a new types file beside a test. */
@@ -17,7 +18,23 @@ export function filesThatName(project: Project, file: string): string[] {
   return project.files().filter((each) => each === file || name.test(project.text(each) ?? ""));
 }
 
-export function countTypeErrors(project: Project, files: readonly string[]): number {
+/**
+ * What `change` gives, or `null` when it caused a type error and was taken back.
+ * @param project the project it changes
+ * @param files the files it can change or break
+ * @param change makes the change
+ */
+export function withoutNewErrors(project: Project, files: readonly string[], change: ProjectChange): number | null {
+  const affected = [...new Set(files)];
+  const before = affected.map((file) => ({ file, text: project.text(file) }));
+  const errors = countTypeErrors(project, affected);
+  const result = change();
+  if (countTypeErrors(project, affected) <= errors) return result;
+  for (const { file, text } of before) project.restore(file, text);
+  return null;
+}
+
+function countTypeErrors(project: Project, files: readonly string[]): number {
   const count = (file: string): number => {
     const diagnostics = [...project.service.getSyntacticDiagnostics(file), ...project.service.getSemanticDiagnostics(file)];
     return diagnostics.filter(({ code }) => !NOT_ABOUT_TYPES.has(code)).length;
