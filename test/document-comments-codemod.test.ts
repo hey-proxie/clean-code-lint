@@ -20,8 +20,8 @@ describe("codemod document-comments", () => {
   });
 
   it("takes an empty line after a comment at the top of a file, and not below the first line of code", () => {
-    const text = (overview: string): string => `${overview}\n\nexport const first = 1;\n\n// About both of these.\n\nexport const second = 2;\n`;
-    assert.equal(converted(text("// About the file.")), text("/** About the file. */"));
+    const rest = `\n\nexport const first = 1;\n\n// About both of these.\n\nexport const second = 2;\n`;
+    assert.equal(converted(`// About the file.${rest}`), `/** About the file. */${rest}`);
   });
 
   it("does so for members and properties, and keeps their indent", () => {
