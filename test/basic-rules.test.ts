@@ -22,7 +22,7 @@ function listedRules(): string[] {
   return Array.from(page.matchAll(/^\| \[`([^`]+)`\]/gm), (match) => match[1]).toSorted(compareCodeUnits);
 }
 
-/** The rule each fixture file breaks. `clean.ts` imports a value and a type from one module, which is two statements on purpose. The files of `typed-circle` break none: one of them imports only a type. */
+/** The rule each fixture file breaks. `clean.ts` imports a value and a type from one module, which is two statements on purpose. The files of `typed-circle` break none: one of them imports only a type. The two of `mixed-circle` are a JavaScript and a TypeScript file, which need a parser each. */
 const EXPECTED = {
   "src/anything.ts": ["@typescript-eslint/no-explicit-any"],
   "src/circle/order.ts": ["import-x/no-cycle"],
@@ -32,6 +32,8 @@ const EXPECTED = {
   "src/errors.js": ["preserve-caught-error"],
   "src/imports.ts": ["no-duplicate-imports"],
   "src/missing.ts": ["@typescript-eslint/no-non-null-assertion"],
+  "src/mixed-circle/price.js": ["import-x/no-cycle"],
+  "src/mixed-circle/tax.ts": ["import-x/no-cycle"],
   "src/no-extension.ts": ["import-x/extensions"],
   "src/undescribed.ts": ["@eslint-community/eslint-comments/require-description"],
   "src/unsorted.ts": ["simple-import-sort/imports"],

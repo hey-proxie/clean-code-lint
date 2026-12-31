@@ -46,12 +46,13 @@ import unicorn from "eslint-plugin-unicorn";
 import tseslint from "typescript-eslint";
 
 import { BASIC_TYPESCRIPT_RULES, coreRules,ESLINT_ONLY_BASIC_RULES, ESLINT_ONLY_COMPILER_RULES, SHARED_BASIC_RULES, SHARED_TYPESCRIPT_SETTINGS } from "./basic-rules.ts";
-import { borrowedSettings, IMPORT_PATH_SETTINGS } from "./borrowed-rules.ts";
+import { borrowedSettings } from "./borrowed-rules.ts";
 import {
   ALL_FILES, BUILT_IN_RULES, JS_UNUSED_VARS, PLUGIN_PREFIX, pluginRules, pluginSettings, prefixed, prefixedOptions,
 SYNTAX_RULES, TEST_FILE_LIMITS, TEST_FILE_RULES, TEST_FILES, TS_FILES, TS_UNUSED_VARS, TYPE_CHECKED_OPTIONS,
   TYPE_CHECKED_RULES, TYPESCRIPT_BUILT_IN_RULES, TYPESCRIPT_ESLINT_RULES, TYPESCRIPT_RULES, } from "./configs.ts";
 import { css, html, json, markdown } from "./file-configs.ts";
+import { IMPORT_PATH_SETTINGS } from "./import-path-settings.ts";
 import type { ConfigName, WithConfigs } from "./index.types.ts";
 import { oldestNodeOf } from "./lib/node-version.ts";
 import { ai, browser, jsdoc, node, nodeExtended, packageJson, react, reactExtended, typescriptExtended, typescriptExtendedTypeChecked } from "./opt-in-configs.ts";
