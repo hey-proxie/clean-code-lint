@@ -19,6 +19,11 @@ describe("codemod document-comments", () => {
     assert.equal(files["a.ts"], `#!/usr/bin/env node\n/**\n * Reads the prices.\n * They are in cents.\n */\nimport path from "./b.ts";\n\n/** The longest wait. */\nexport const LIMIT = path;\n`);
   });
 
+  it("takes an empty line after a comment at the top of a file, and not below the first line of code", () => {
+    const text = (overview: string): string => `${overview}\n\nexport const first = 1;\n\n// About both of these.\n\nexport const second = 2;\n`;
+    assert.equal(converted(text("// About the file.")), text("/** About the file. */"));
+  });
+
   it("does so for members and properties, and keeps their indent", () => {
     assert.equal(
       converted(`export class Box {\n  // How wide.\n  // In mm.\n  readonly width = 1;\n}\n\nexport const SIZES = {\n  /* The smallest. */\n  small: 1,\n};\n`),

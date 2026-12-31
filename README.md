@@ -506,7 +506,7 @@ Give it paths to change only those files or directories. `--project <file>` name
 
 `array-sorting` changes no result. It leaves an array that something else can see, and numbers sorted as texts, which can be a mistake. `toSorted` needs `ES2023` or later as the `lib` or `target` in `tsconfig.json`. With `--compare src/compare-code-units.ts` it passes `compareCodeUnits` from that file wherever texts are sorted without a compare function, and writes the file when it is not there.
 
-`document-comments` keeps every word. It joins a comment to a doc comment right above it that has no tags. It leaves comments inside functions, at the end of a line or before an empty line, headings drawn with dashes, and code that was commented out.
+`document-comments` keeps every word. It joins a comment to a doc comment right above it that has no tags. A comment at the top of a file becomes its overview, with or without an empty line after it. Below the first line of code, a comment before an empty line is left as it is. So are comments inside functions and at the end of a line, headings drawn with dashes, and code that was commented out.
 
 It needs `typescript` 5.9 or later, `typescript-eslint` and ESLint in the project.
 
