@@ -1,4 +1,4 @@
-import type { MoveTypesResult } from "./move-types/index.types.ts";
+import type { Project } from "./project.ts";
 
 /** What the command line asks for. */
 export interface CodemodRequest {
@@ -10,8 +10,20 @@ export interface CodemodRequest {
   readonly isDryRun: boolean;
 }
 
+/** What a codemod did. */
+export interface CodemodResult {
+  /** How many types or names it changed. */
+  readonly count: number;
+  /** The files left as they were, since the change would cause a type error in them. */
+  readonly undone: readonly string[];
+}
+
+/** Changes the files of a project, given by their paths. */
+export type Codemod = (project: Project, files: readonly string[], request: CodemodRequest) => CodemodResult;
+
 /** What a codemod did, to print. */
-export interface CodemodReport extends MoveTypesResult {
+export interface CodemodReport extends CodemodResult {
+  readonly name: string;
   readonly root: string;
   readonly isDryRun: boolean;
   readonly changed: readonly string[];

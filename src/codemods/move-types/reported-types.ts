@@ -6,7 +6,8 @@ import ts from "typescript";
 import tseslint from "typescript-eslint";
 
 import rule from "../../rules/typescript/ts-types-in-types-file.ts";
-import type { ParsedFile, ReportedType } from "./index.types.ts";
+import type { ParsedFile } from "../index.types.ts";
+import type { ReportedType } from "./index.types.ts";
 import { isNamedType, isShape } from "./node-kinds.ts";
 
 const RULE = "clean-code/ts-types-in-types-file";
