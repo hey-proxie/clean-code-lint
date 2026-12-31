@@ -212,7 +212,7 @@ Node and the browser load `./load.ts` and not `./load`. With the extension there
 
 ### BAS-16 · Files do not import each other in a circle
 
-When two files import each other, neither can be read, tested or moved without the other, and which of them runs first depends on who asked. An import of a type alone does not count, because nothing of it is left when the code runs.
+When two files import each other, neither can be read, tested or moved without the other, and which of them runs first depends on who asked. An import of a type alone does not count, because nothing of it is left when the code runs. An `import()` inside a function counts. An imported TypeScript file is read with TypeScript's parser whatever kind of file imports it, so a circle through a `.js` file or an `.astro` page is found too.
 
 | Rule | Files | Setting | Oxlint | What it reports |
 | --- | --- | --- | --- | --- |

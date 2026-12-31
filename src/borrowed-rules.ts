@@ -12,9 +12,6 @@ export const BORROWED_RULES = {
   "@eslint-community/eslint-comments": { "require-description": "error" },
 } as const;
 
-/** The files `import-x/no-cycle` follows an import into. The plugin's own default is JavaScript alone, so it would see no circle in TypeScript. */
-export const IMPORT_PATH_SETTINGS = { "import-x/extensions": [".js", ".mjs", ".cjs", ".jsx", ".ts", ".mts", ".cts", ".tsx"] } as const;
-
 /**
  * The settings of `BORROWED_RULES` in one object, each as `<plugin>/<rule>`. `names` gives another name for a plugin, or for one rule by its
  * full name, where a linter has one.
