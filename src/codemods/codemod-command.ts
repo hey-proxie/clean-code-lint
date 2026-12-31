@@ -4,18 +4,21 @@ import { parseArgs } from "node:util";
 
 import { arraySorting } from "./array-sorting/array-sorting.ts";
 import type { Codemod, CodemodReport, CodemodRequest } from "./codemod-command.types.ts";
+import { documentComments } from "./document-comments/document-comments.ts";
 import { fullNames } from "./full-names/full-names.ts";
 import { moveTypes } from "./move-types/move-types.ts";
 import { Project } from "./project.ts";
 
 /** The codemods there are, by the name they are asked for. */
-const CODEMODS: ReadonlyMap<string, Codemod> = new Map<string, Codemod>([["move-types", moveTypes], ["full-names", fullNames], ["array-sorting", arraySorting]]);
+const CODEMODS: ReadonlyMap<string, Codemod> = new Map<string, Codemod>([["move-types", moveTypes], ["full-names", fullNames], ["array-sorting", arraySorting], ["document-comments", documentComments]]);
 
 export const USAGE = `Usage: npx @hey-proxie/clean-code-lint codemod <name> [paths…] [options]
 
   move-types      Moves the types that ts-types-in-types-file reports to types files, and mends the imports.
   full-names      Writes the names that unicorn/name-replacements reports in full, where the type says which name is right.
   array-sorting   Turns sort() of a new array into toSorted(), and with --compare names the order texts are sorted in.
+  document-comments
+                  Turns comments above a declaration, and at the top of a file, into doc comments.
 
 Options:
   --inline            For move-types: also names the shapes written in signatures and assertions, and moves them.

@@ -491,6 +491,7 @@ A fix changes one file. A codemod makes a change that needs several, such as mov
 | `move-types` | [`ts-types-in-types-file`](docs/rules/typescript/ts-types-in-types-file.md) | Moves types to the types file beside their module |
 | `full-names` | [`unicorn/name-replacements`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/name-replacements.md) | Writes abbreviated names in full, and picks between two meanings by the type |
 | `array-sorting` | [`unicorn/no-array-sort`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-array-sort.md), [`unicorn/require-array-sort-compare`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/require-array-sort-compare.md) | Turns `sort()` of a new array into `toSorted()`, and names the order texts are sorted in |
+| `document-comments` | [`ai-no-inline-comments`](docs/rules/ai/ai-no-inline-comments.md) | Turns comments above a declaration, and at the top of a file, into doc comments |
 
 Commit your work, then run it in the directory of the project's `tsconfig.json`:
 
@@ -504,6 +505,8 @@ Give it paths to change only those files or directories. `--project <file>` name
 `full-names` renames variables, parameters and types inside one file. `dir` becomes `directory` where it holds text, `res` becomes `response` where its type is one, and what a `catch` gives becomes `error`. It leaves a name whose type does not decide, one that other files use, and the names of properties.
 
 `array-sorting` changes no result. It leaves an array that something else can see, and numbers sorted as texts, which can be a mistake. `toSorted` needs `ES2023` or later as the `lib` or `target` in `tsconfig.json`. With `--compare src/compare-code-units.ts` it passes `compareCodeUnits` from that file wherever texts are sorted without a compare function, and writes the file when it is not there.
+
+`document-comments` keeps every word. It joins a comment to a doc comment right above it that has no tags. A comment at the top of a file becomes its overview, with or without an empty line after it. Below the first line of code, a comment before an empty line is left as it is. So are comments inside functions and at the end of a line, headings drawn with dashes, and code that was commented out.
 
 It needs `typescript` 5.9 or later, `typescript-eslint` and ESLint in the project.
 
