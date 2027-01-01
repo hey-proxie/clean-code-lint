@@ -28,6 +28,13 @@ describe("codemod rstest-imports", () => {
     assert.equal(changed(before), `import { test as check, beforeAll as setUp, afterAll } from "@rstest/core";\n\nsetUp(() => {});\nafterAll(() => {});\ncheck("a", () => {\n  const after = { before: 1 };\n  void after.before;\n});\n`);
   });
 
+  it("writes one import when the file takes something from rstest already", () => {
+    const after = changed(`import { test } from "node:test";\nimport { beforeEach } from "@rstest/core";\n\nbeforeEach(() => {});\ntest("a", () => {});\n`);
+    assert.equal(after, `import { beforeEach, test } from "@rstest/core";\n\nbeforeEach(() => {});\ntest("a", () => {});\n`);
+    const types = changed(`/** What the file is for. */\nimport type { TestContext } from "@rstest/core";\nimport { test } from "node:test";\n\ntest("a", (context: TestContext) => context.skip());\n`);
+    assert.equal(types, `/** What the file is for. */\nimport { type TestContext, test } from "@rstest/core";\n\ntest("a", (context: TestContext) => context.skip());\n`);
+  });
+
   it("writes `skip` as a modifier, since rstest would read past the option and run the test", () => {
     const before = `import test from "node:test";\n\nconst reason: string | undefined = "no browser";\nconst isMac: boolean = true;\ntest("a", { skip: reason, timeout: 5 }, () => {});\ntest("b", { skip: isMac }, () => {});\ntest("c", { skip: true }, () => {});\ntest("d", { skip: false }, () => {});\n`;
     const after = changed(before).split("\n").slice(4);

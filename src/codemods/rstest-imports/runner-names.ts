@@ -55,10 +55,29 @@ function importedNames(clause: ts.ImportClause | undefined): RunnerName[] {
  */
 export function importEdits(parsed: ParsedFile, runner: RunnerImport): TextEdit[] {
   const { declaration, names } = runner;
-  const specifiers = names.map((name) => specifierText(name));
-  const start = declaration.getStart(parsed.source);
-  const text = `import { ${[...new Set(specifiers)].join(", ")} } from "@rstest/core";`;
-  return [{ start, end: declaration.end, text }, ...names.filter((name) => isRenamed(name)).flatMap((name) => renames(parsed, name))];
+  const present = rstestImport(parsed.source);
+  const specifiers = [...new Set([...(present ? specifiersOf(present) : []), ...names.map((name) => specifierText(name))])];
+  const written = { start: declaration.getStart(parsed.source), end: declaration.end, text: `import { ${specifiers.join(", ")} } from "@rstest/core";` };
+  const removed = present ? [{ start: present.getStart(parsed.source), end: nextLine(parsed.source.text, present.end), text: "" }] : [];
+  return [written, ...removed, ...names.filter((name) => isRenamed(name)).flatMap((name) => renames(parsed, name))];
+}
+
+/** Where the line of `text` after `end` starts, when nothing else follows on the same line. */
+function nextLine(text: string, end: number): number {
+  return text[end] === "\n" ? end + 1 : end;
+}
+
+/** The import `source` has of rstest already, which the new one takes the place of. */
+function rstestImport(source: ts.SourceFile): ts.ImportDeclaration | undefined {
+  const imports = source.statements.filter((statement) => ts.isImportDeclaration(statement));
+  return imports.find(({ importClause, moduleSpecifier }) => moduleSpecifier.getText(source).slice(1, -1) === "@rstest/core" && importClause?.namedBindings?.kind === ts.SyntaxKind.NamedImports);
+}
+
+function specifiersOf({ importClause }: ts.ImportDeclaration): string[] {
+  const bindings = importClause?.namedBindings;
+  if (!bindings || !ts.isNamedImports(bindings)) return [];
+  const isType = importClause.phaseModifier === ts.SyntaxKind.TypeKeyword;
+  return bindings.elements.map((element) => `${isType ? "type " : ""}${element.getText()}`);
 }
 
 /** How the import writes `name`: under rstest's word, unless the file gave it a name of its own. */
