@@ -8,6 +8,10 @@
 # a rule cannot pass under one and be skipped under the other. `package` stays off a draft pull request; `gate` accepts its `skipped`
 # only there.
 #
+# A RUN ENDS AT ITS FIRST FAILURE (HEY-680): each job has an `end-<job>` beside it, which GitHub skips while that job is well. It holds `actions: write` to cancel the run,
+# so it does nothing else: no checkout, no install, no code of this repository. A job cut at its time limit reads `cancelled`, where `failure()` is false, hence the `needs`
+# results. Only a pull request's run is ended, never one in the merge queue. `gate` then runs even on the cancelled run, and `run-verdict` says why it was ended.
+#
 # No `push` trigger: `auto-arm.yml`'s own `push` trigger is what runs after a merge (a11ign/a11ign#4139).
 name: ci
 
@@ -27,14 +31,28 @@ jobs:
   # What the repository must always hold, whatever else lands.
   repository:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # The check's warning about a job that became slower reads the job times.
+      actions: read
     steps:
       - uses: actions/checkout@v7
       - name: The Apache-2.0 LICENSE is present
         run: grep -q "Apache License" LICENSE && grep -q "Version 2.0" LICENSE
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.21.0
+      # Here and not in `package`, which a draft skips. This job installs nothing, so the package is named with its version.
+      - name: Every job has a time limit, a newer push ends the older run, and a run ends at its first failure
+        run: npx --yes --package @hey-proxie/toolchain@0.25.1 workflow-check
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   package:
     if: github.event_name == 'merge_group' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -55,13 +73,42 @@ jobs:
       - name: Test under ESLint 10 and the pinned Oxlint
         run: pnpm run test
 
-  # THE REQUIRED CHECK. `if: always()` because a job whose need failed is SKIPPED, and a skipped required check counts as passed; the step
-  # accepts `success` ONLY, so a job that was skipped or cancelled fails the gate.
-  gate:
-    needs: [repository, package]
-    if: always() && !cancelled()
+  end-repository:
+    needs: repository
+    if: ${{ github.event_name == 'pull_request' && !cancelled() && (needs.repository.result == 'failure' || needs.repository.result == 'cancelled') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
     steps:
+      - uses: hey-proxie/toolchain/actions/end-run@f81d657a4bd937ed265f09cda00db647228a4c25 # v0.25.1
+        with: { failed-job: repository }
+
+  end-package:
+    needs: package
+    if: ${{ github.event_name == 'pull_request' && !cancelled() && (needs.package.result == 'failure' || needs.package.result == 'cancelled') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - uses: hey-proxie/toolchain/actions/end-run@f81d657a4bd937ed265f09cda00db647228a4c25 # v0.25.1
+        with: { failed-job: package }
+
+  # THE REQUIRED CHECK. `always()` because a job whose need failed is SKIPPED, and a skipped required check counts as passed; the last step
+  # accepts `success` ONLY (and `skipped` on a draft), so a job that was skipped or cancelled fails the gate. It also runs when the run was
+  # cancelled, and begins with `run-verdict`, which never lets an ended run read green and cancels this run when a newer one took over. A fork's
+  # and Dependabot's runs are never ended early, so there a cancel skips it. The `end-` jobs are needed only so that it judges a run after it was
+  # ended; their results are not read.
+  gate:
+    needs: [repository, package, end-repository, end-package]
+    if: ${{ always() && (!cancelled() || (github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.fork != true)) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - uses: hey-proxie/toolchain/actions/run-verdict@f81d657a4bd937ed265f09cda00db647228a4c25 # v0.25.1
       - name: Every job ran, and ran clean
         run: |
           draft="${{ github.event.pull_request.draft }}"
