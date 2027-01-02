@@ -4,7 +4,8 @@ name: release
 # repositories of this organisation share (`release-per-merge.yml` in hey-proxie/toolchain), which:
 #   1. waits for `gate` (ci.yml's required check) to have succeeded on the merged sha, and refuses any other ref than `main`;
 #   2. builds the release commit on no branch: the last tag's version and changelog, the released changesets removed, then `changeset version`;
-#   3. publishes it with `changeset publish`, by npm trusted publishing (OIDC, with provenance), from the `npm-publish` environment;
+#   3. publishes it with `changeset publish`, by npm trusted publishing (OIDC, with provenance), from the `npm-publish` environment, refusing first a
+#      package it cannot list an SBOM for, and then attests that SBOM against the published tarball;
 #   4. pushes the tag `vX.Y.Z` (never forced) and creates the GitHub Release from the CHANGELOG entry.
 # `main` is never written: its `version` and CHANGELOG.md lag the last tag, and nothing reads them. `prepack` builds `dist/` before the
 # publish packs it.
@@ -37,13 +38,15 @@ jobs:
       contents: write
       # Reading `gate` on the merged sha.
       checks: read
-      # The OIDC token for npm trusted publishing; the called workflow grants it to its `publish` job only.
+      # The OIDC token for npm trusted publishing and for the SBOM attestation; the called workflow grants it to its `publish` and `attest` jobs only.
       id-token: write
+      # The SBOM attestation. GitHub refuses to start the run when the caller grants less than a called job asks for; only the `attest` job asks.
+      attestations: write
     # ONE RELEASE AT A TIME, AND NEVER CANCELLED IN FLIGHT: a publish cancelled half way cannot be rolled back.
     concurrency:
       group: release
       cancel-in-progress: false
-    uses: hey-proxie/toolchain/.github/workflows/release-per-merge.yml@86b985c3182f8a9ea5d5ab5602915b2c5ce4140a
+    uses: hey-proxie/toolchain/.github/workflows/release-per-merge.yml@f81d657a4bd937ed265f09cda00db647228a4c25 # v0.25.1
     with:
       kind: npm
       gate-check: gate

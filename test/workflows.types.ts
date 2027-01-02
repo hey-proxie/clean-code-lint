@@ -4,7 +4,7 @@ export type Step = { run?: string; uses?: string; with?: { identity?: string } }
 
 export type Concurrency = { group?: string; "cancel-in-progress"?: boolean };
 
-export type Job = { if?: string; permissions?: Record<string, string>; concurrency?: Concurrency; steps?: Step[] };
+export type Job = { needs?: string[]; if?: string; permissions?: Record<string, string>; concurrency?: Concurrency; steps?: Step[] };
 
 export type Workflow = { on?: Record<string, Trigger | null>; jobs?: Record<string, Job> };
 
