@@ -1,6 +1,6 @@
 {
   "name": "@hey-proxie/clean-code-lint",
-  "version": "0.0.0",
+  "version": "0.7.0",
   "description": "Lint rules that keep code easy to read and safe to change, for ESLint and Oxlint, with fixes that keep behaviour unchanged.",
   "keywords": [
     "eslint",
