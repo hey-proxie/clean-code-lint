@@ -99,7 +99,7 @@ describe("codemod move-types", () => {
       "mark.types.ts": `export enum Mark { On }\n`,
     };
     const { stdout, files } = run(source, ["move-types"]);
-    assert.match(stdout, /would cause a type error:\n {2}mark\.ts\n/);
+    assert.match(stdout, /would cause a type error or needs a person:\n {2}mark\.ts\n/);
     assert.deepEqual(files, source);
   });
 
